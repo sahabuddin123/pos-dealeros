@@ -161,12 +161,15 @@ class VariationTemplateController extends Controller
                     $values = $request->input('edit_variation_values');
                     foreach ($values as $key => $value) {
                         if (! empty($value)) {
-                            $variation_val = VariationValueTemplate::find($key);
+                            $variation_val = VariationValueTemplate::where('variation_template_id', $variation->id)->findOrFail($key);
 
                             if ($variation_val->name != $value) {
                                 $variation_val->name = $value;
                                 $data[] = $variation_val;
                                 Variation::where('variation_value_id', $key)
+                                    ->whereHas('product', function ($q) use ($business_id) {
+                                        $q->where('business_id', $business_id);
+                                    })
                                     ->update(['name' => $value]);
                             }
                         }

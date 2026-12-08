@@ -202,7 +202,7 @@ class EssentialsAllowanceAndDeductionController extends Controller
             $input = $request->only(['description', 'type', 'amount', 'amount_type', 'applicable_date']);
             $input['amount'] = $this->moduleUtil->num_uf($input['amount']);
             $input['applicable_date'] = ! empty($input['applicable_date']) ? $this->essentialsUtil->uf_date($input['applicable_date']) : null;
-            $allowance = EssentialsAllowanceAndDeduction::findOrFail($id);
+            $allowance = EssentialsAllowanceAndDeduction::where('business_id', $business_id)->findOrFail($id);
             $allowance->update($input);
 
             $allowance->employees()->sync($request->input('employees'));
@@ -214,7 +214,7 @@ class EssentialsAllowanceAndDeductionController extends Controller
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
             $output = ['success' => false,
-                'msg' => 'File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage(),
+                'msg' => __('messages.something_went_wrong'),
             ];
         }
 

@@ -124,10 +124,11 @@ class AccountController extends Controller
                                 @endif'
                             )
                             ->editColumn('name', function ($row) {
+                                $name = e($row->name);
                                 if ($row->is_closed == 1) {
-                                    return $row->name.' <small class="label pull-right bg-red no-print">'.__('account.closed').'</small><span class="print_section">('.__('account.closed').')</span>';
+                                    return $name.' <small class="label pull-right bg-red no-print">'.__('account.closed').'</small><span class="print_section">('.__('account.closed').')</span>';
                                 } else {
-                                    return $row->name;
+                                    return $name;
                                 }
                             })
                             ->editColumn('balance', function ($row) {
@@ -159,7 +160,7 @@ class AccountController extends Controller
                                 if (! empty($row->account_details)) {
                                     foreach ($row->account_details as $account_detail) {
                                         if (! empty($account_detail['label']) && ! empty($account_detail['value'])) {
-                                            $html .= $account_detail['label'].' : '.$account_detail['value'].'<br>';
+                                            $html .= e($account_detail['label']).' : '.e($account_detail['value']).'<br>';
                                         }
                                     }
                                 }

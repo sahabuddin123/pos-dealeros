@@ -105,6 +105,8 @@ class RepairStatusController extends Controller
         try {
             $input = $request->only(['name', 'color', 'sort_order',
                     'sms_template', 'email_subject', 'email_body']);
+            $color = trim((string) ($input['color'] ?? ''));
+            $input['color'] = preg_match('/^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{2,20})$/', $color) ? $color : null;
             $input['is_completed_status'] = !empty($request->get('is_completed_status')) ? 1 : 0;
             $input['business_id'] = $business_id;
 
@@ -162,6 +164,8 @@ class RepairStatusController extends Controller
             try {
                 $input = $request->only(['name', 'color', 'sort_order',
                     'sms_template', 'email_subject', 'email_body']);
+                $color = trim((string) ($input['color'] ?? ''));
+                $input['color'] = preg_match('/^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{2,20})$/', $color) ? $color : null;
                 $input['is_completed_status'] = !empty($request->get('is_completed_status')) ? 1 : 0;
                 $status = RepairStatus::where('business_id', $business_id)->findOrFail($id);
                 $status->update($input);

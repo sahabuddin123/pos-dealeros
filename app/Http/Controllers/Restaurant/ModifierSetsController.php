@@ -221,7 +221,7 @@ class ModifierSetsController extends Controller
             $modifer_set = Product::where('business_id', $business_id)
                     ->where('id', $id)
                     ->where('type', 'modifier')
-                    ->first();
+                    ->firstOrFail();
             $modifer_set->update(['name' => $input['name']]);
 
             //Get the dummy product variation

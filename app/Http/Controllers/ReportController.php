@@ -1602,10 +1602,10 @@ class ReportController extends Controller
                 // })
                 ->editColumn('ref_no', function ($row) {
                     return '<button type="button" data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'show'], [$row->transaction_id])
-                            .'" class="btn btn-link btn-modal" data-container=".view_modal"  >'.$row->ref_no.'</button>';
+                            .'" class="btn btn-link btn-modal" data-container=".view_modal"  >'.e($row->ref_no).'</button>';
                 })
                 ->editColumn('stock_left', function ($row) {
-                    return '<span data-is_quantity="true" class="display_currency stock_left" data-currency_symbol=false data-orig-value="'.$row->stock_left.'" data-unit="'.$row->unit.'" >'.$row->stock_left.'</span> '.$row->unit;
+                    return '<span data-is_quantity="true" class="display_currency stock_left" data-currency_symbol=false data-orig-value="'.$row->stock_left.'" data-unit="'.e($row->unit).'" >'.$row->stock_left.'</span> '.e($row->unit);
                 })
                 ->addColumn('edit', function ($row) {
                     $html = '<button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline  tw-dw-btn-primary stock_expiry_edit_btn" data-transaction_id="'.$row->transaction_id.'" data-purchase_line_id="'.$row->purchase_line_id.'"> <i class="fa fa-edit"></i> '.__('messages.edit').
@@ -1896,13 +1896,13 @@ class ReportController extends Controller
                 })
                  ->editColumn('ref_no', function ($row) {
                      return '<a data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'show'], [$row->transaction_id])
-                            .'" href="#" data-container=".view_modal" class="btn-modal">'.$row->ref_no.'</a>';
+                            .'" href="#" data-container=".view_modal" class="btn-modal">'.e($row->ref_no).'</a>';
                  })
                  ->editColumn('purchase_qty', function ($row) {
-                     return '<span data-is_quantity="true" class="display_currency purchase_qty" data-currency_symbol=false data-orig-value="'.(float) $row->purchase_qty.'" data-unit="'.$row->unit.'" >'.(float) $row->purchase_qty.'</span> '.$row->unit;
+                     return '<span data-is_quantity="true" class="display_currency purchase_qty" data-currency_symbol=false data-orig-value="'.(float) $row->purchase_qty.'" data-unit="'.e($row->unit).'" >'.(float) $row->purchase_qty.'</span> '.e($row->unit);
                  })
                  ->editColumn('quantity_adjusted', function ($row) {
-                     return '<span data-is_quantity="true" class="display_currency quantity_adjusted" data-currency_symbol=false data-orig-value="'.(float) $row->quantity_adjusted.'" data-unit="'.$row->unit.'" >'.(float) $row->quantity_adjusted.'</span> '.$row->unit;
+                     return '<span data-is_quantity="true" class="display_currency quantity_adjusted" data-currency_symbol=false data-orig-value="'.(float) $row->quantity_adjusted.'" data-unit="'.e($row->unit).'" >'.(float) $row->quantity_adjusted.'</span> '.e($row->unit);
                  })
                  ->editColumn('subtotal', function ($row) {
                      return '<span class="row_subtotal"  
@@ -2360,7 +2360,7 @@ class ReportController extends Controller
                 ->editColumn('stock', function ($row) {
                     $stock = $row->stock ? $row->stock : 0;
 
-                    return '<span data-is_quantity="true" class="display_currency total_stock" data-currency_symbol=false data-orig-value="'.(float) $stock.'" data-unit="'.$row->unit.'" >'.(float) $stock.'</span> '.$row->unit;
+                    return '<span data-is_quantity="true" class="display_currency total_stock" data-currency_symbol=false data-orig-value="'.(float) $stock.'" data-unit="'.e($row->unit).'" >'.(float) $stock.'</span> '.e($row->unit);
                 })
                 ->editColumn('product', function ($row) {
                     if ($row->variation_name != 'DUMMY') {
@@ -2371,16 +2371,16 @@ class ReportController extends Controller
                 })
                 ->editColumn('total_sold', function ($row) {
                     if ($row->total_sold) {
-                        return '<span data-is_quantity="true" class="display_currency total_sold" data-currency_symbol=false data-orig-value="'.(float) $row->total_sold.'" data-unit="'.$row->unit.'" >'.(float) $row->total_sold.'</span> '.$row->unit;
+                        return '<span data-is_quantity="true" class="display_currency total_sold" data-currency_symbol=false data-orig-value="'.(float) $row->total_sold.'" data-unit="'.e($row->unit).'" >'.(float) $row->total_sold.'</span> '.e($row->unit);
                     } else {
-                        return '0'.' '.$row->unit;
+                        return '0'.' '.e($row->unit);
                     }
                 })
                 ->editColumn('total_adjusted', function ($row) {
                     if ($row->total_adjusted) {
-                        return '<span data-is_quantity="true" class="display_currency total_adjusted" data-currency_symbol=false data-orig-value="'.(float) $row->total_adjusted.'" data-unit="'.$row->unit.'" >'.(float) $row->total_adjusted.'</span> '.$row->unit;
+                        return '<span data-is_quantity="true" class="display_currency total_adjusted" data-currency_symbol=false data-orig-value="'.(float) $row->total_adjusted.'" data-unit="'.e($row->unit).'" >'.(float) $row->total_adjusted.'</span> '.e($row->unit);
                     } else {
-                        return '0'.' '.$row->unit;
+                        return '0'.' '.e($row->unit);
                     }
                 })
                 ->editColumn('exp_date', function ($row) {
@@ -3868,7 +3868,7 @@ class ReportController extends Controller
             $datatable->filterColumn(
                  'product',
                  function ($query, $keyword) {
-                     $query->whereRaw("IF(P.type='variable', CONCAT(P.name, ' - ', PV.name, ' - ', V.name, ' (', V.sub_sku, ')'), CONCAT(P.name, ' (', P.sku, ')')) LIKE '%{$keyword}%'");
+                     $query->whereRaw("IF(P.type='variable', CONCAT(P.name, ' - ', PV.name, ' - ', V.name, ' (', V.sub_sku, ')'), CONCAT(P.name, ' (', P.sku, ')')) LIKE ?", ["%{$keyword}%"]);
                  });
         }
         $raw_columns = ['gross_profit'];

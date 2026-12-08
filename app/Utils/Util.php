@@ -658,7 +658,7 @@ class Util
      */
     public function generateToken()
     {
-        return md5(rand(1, 10).microtime());
+        return bin2hex(random_bytes(16));
     }
 
     /**
@@ -1306,17 +1306,7 @@ class Util
      */
     public function getUserIpAddr()
     {
-        if (! empty($_SERVER['HTTP_CLIENT_IP'])) {
-            //ip from share internet
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
-        } elseif (! empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            //ip pass from proxy
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } else {
-            $ip = $_SERVER['REMOTE_ADDR'];
-        }
-
-        return $ip;
+        return request()->ip() ?: ($_SERVER['REMOTE_ADDR'] ?? '');
     }
 
     /**

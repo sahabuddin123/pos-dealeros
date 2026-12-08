@@ -291,9 +291,9 @@ class AccountReportsController extends Controller
                         $details = '';
 
                         if ($row->contact_type == 'supplier') {
-                            $details = '<b>'.__('role.supplier').':</b> '.$row->contact_name;
+                            $details = '<b>'.__('role.supplier').':</b> '.e($row->contact_name);
                         } else {
-                            $details = '<b>'.__('role.customer').':</b> '.$row->contact_name;
+                            $details = '<b>'.__('role.customer').':</b> '.e($row->contact_name);
                         }
 
                         return $details;
@@ -315,13 +315,13 @@ class AccountReportsController extends Controller
                         return $account;
                     })
                     ->addColumn('transaction_number', function ($row) {
-                        $html = $row->ref_no;
+                        $html = e($row->ref_no);
                         if ($row->type == 'sell') {
                             $html = '<button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline  tw-dw-btn-info btn-modal"
-                                    data-href="'.action([\App\Http\Controllers\SellController::class, 'show'], [$row->transaction_id]).'" data-container=".view_modal">'.$row->invoice_no.'</button>';
+                                    data-href="'.action([\App\Http\Controllers\SellController::class, 'show'], [$row->transaction_id]).'" data-container=".view_modal">'.e($row->invoice_no).'</button>';
                         } elseif ($row->type == 'purchase') {
                             $html = '<button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline  tw-dw-btn-info btn-modal"
-                                    data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'show'], [$row->transaction_id]).'" data-container=".view_modal">'.$row->ref_no.'</button>';
+                                    data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'show'], [$row->transaction_id]).'" data-container=".view_modal">'.e($row->ref_no).'</button>';
                         }
 
                         return $html;

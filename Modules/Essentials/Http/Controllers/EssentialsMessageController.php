@@ -87,7 +87,7 @@ class EssentialsMessageController extends Controller
                 $input = $request->only(['message', 'location_id']);
                 $input['business_id'] = $business_id;
                 $input['user_id'] = $user_id;
-                $input['message'] = nl2br($input['message']);
+                $input['message'] = nl2br(e($input['message']));
 
                 $output = [
                     'success' => true,
@@ -96,8 +96,11 @@ class EssentialsMessageController extends Controller
 
                 if (! empty($input['message'])) {
                     //Get last message sent to the same users
-                    $last_message = EssentialsMessage::where('location_id', $input['location_id'])
-                                                    ->orWhereNull('location_id')
+                    $last_message = EssentialsMessage::where('business_id', $business_id)
+                                                    ->where(function ($q) use ($input) {
+                                                        $q->where('location_id', $input['location_id'])
+                                                            ->orWhereNull('location_id');
+                                                    })
                                                     ->orderBy('created_at', 'desc')
                                                     ->first();
 
@@ -114,7 +117,7 @@ class EssentialsMessageController extends Controller
 
                 $output = [
                     'success' => false,
-                    'msg' => 'File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage(),
+                    'msg' => __('messages.something_went_wrong'),
                 ];
             }
 

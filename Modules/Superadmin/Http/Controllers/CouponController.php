@@ -95,7 +95,7 @@ class CouponController extends Controller
         }
         
         try {
-            $input =  $request->except(['_token']);
+            $input = $request->only(['coupon_code', 'discount_type', 'discount', 'expiry_date', 'applied_on_packages', 'applied_on_business']);
             $input['applied_on_packages'] = $input['applied_on_packages'] = empty($input['applied_on_packages']) ? null : json_encode($input['applied_on_packages']);
             $input['applied_on_business'] = $input['applied_on_business'] = empty($input['applied_on_business']) ? null : json_encode($input['applied_on_business']);
             if (!empty($input['expiry_date'])) {
@@ -170,7 +170,7 @@ class CouponController extends Controller
         }
 
         try {
-            $input =  $request->except(['_token']);
+            $input = $request->only(['coupon_code', 'discount_type', 'discount', 'expiry_date', 'applied_on_packages', 'applied_on_business']);
 
             $input['applied_on_packages'] = $input['applied_on_packages'] = empty($input['applied_on_packages']) ? null : json_encode($input['applied_on_packages']);
 

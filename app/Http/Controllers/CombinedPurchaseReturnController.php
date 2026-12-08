@@ -289,7 +289,7 @@ class CombinedPurchaseReturnController extends Controller
                 foreach ($products as $product) {
                     $unit_price = $this->productUtil->num_uf($product['unit_price']);
                     if (! empty($product['purchase_line_id'])) {
-                        $return_line = PurchaseLine::find($product['purchase_line_id']);
+                        $return_line = PurchaseLine::where('transaction_id', $purchase_return->id)->findOrFail($product['purchase_line_id']);
                         $updated_purchase_lines[] = $return_line->id;
 
                         $this->productUtil->decreaseProductQuantity(

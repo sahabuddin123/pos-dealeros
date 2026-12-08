@@ -4059,20 +4059,22 @@ class TransactionUtil extends Util
             $query->where('purchase.created_by', $filters['user_id']);
         }
 
+        $safe_date = \Carbon::parse($date)->format('Y-m-d');
+
         //If opening
         if ($is_opening) {
-            $next_day = \Carbon::createFromFormat('Y-m-d', $date)->addDay()->format('Y-m-d');
+            $next_day = \Carbon::createFromFormat('Y-m-d', $safe_date)->addDay()->format('Y-m-d');
 
-            $query->where(function ($query) use ($date, $next_day) {
-                $query->whereRaw("date(transaction_date) <= '$date'")
-                    ->orWhereRaw("date(transaction_date) = '$next_day' AND purchase.type='opening_stock' ");
+            $query->where(function ($query) use ($safe_date, $next_day) {
+                $query->whereRaw('date(transaction_date) <= ?', [$safe_date])
+                    ->orWhereRaw("date(transaction_date) = ? AND purchase.type='opening_stock'", [$next_day]);
             });
         } else {
-            $query->whereRaw("date(transaction_date) <= '$date'");
+            $query->whereRaw('date(transaction_date) <= ?', [$safe_date]);
         }
 
-        $query->select(
-            DB::raw("SUM((purchase_lines.quantity - purchase_lines.quantity_returned - purchase_lines.quantity_adjusted -
+        $query->selectRaw(
+            "SUM((purchase_lines.quantity - purchase_lines.quantity_returned - purchase_lines.quantity_adjusted -
                             (SELECT COALESCE(SUM(tspl.quantity - tspl.qty_returned), 0) FROM 
                             transaction_sell_lines_purchase_lines AS tspl
                             JOIN transaction_sell_lines as tsl ON 
@@ -4080,8 +4082,9 @@ class TransactionUtil extends Util
                             JOIN transactions as sale ON 
                             tsl.transaction_id=sale.id 
                             WHERE tspl.purchase_line_id = purchase_lines.id AND 
-                            date(sale.transaction_date) <= '$date') ) * $price_query_part
-                        ) as stock")
+                            date(sale.transaction_date) <= ?) ) * $price_query_part
+                        ) as stock",
+            [$safe_date]
         );
 
         //Check for permitted locations of a user

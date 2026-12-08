@@ -40,8 +40,6 @@ class InstallController extends Controller
             include_once __DIR__.'/MacActivationKeyChecker.php';
             $this->macActivationKeyChecker = $mac_is_enabled;
         }
-
-        $this->installSettings();
     }
 
     /**
@@ -49,7 +47,6 @@ class InstallController extends Controller
      */
     private function installSettings()
     {
-        config(['app.debug' => true]);
         Artisan::call('config:clear');
         Artisan::call('cache:clear');
     }
@@ -270,6 +267,8 @@ class InstallController extends Controller
 
     public function installAlternate(Request $request)
     {
+        $this->isInstalled();
+
         try {
             $this->installSettings();
 
@@ -293,11 +292,17 @@ class InstallController extends Controller
 
     public function success()
     {
+        $this->isInstalled();
+
         return view('install.success');
     }
 
     public function updateConfirmation()
     {
+        if (! auth()->check() || ! auth()->user()->can('superadmin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $installUtil = new installUtil();
         $db_version = $installUtil->getSystemInfo('db_version');
 
@@ -312,6 +317,10 @@ class InstallController extends Controller
     //Updating
     public function update(Request $request)
     {
+        if (! auth()->check() || ! auth()->user()->can('superadmin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
         //Check if db_version is same as app_verison then 404
         //If app_version > db_version - run update script.
         //Else there is some problem.
@@ -362,9 +371,14 @@ class InstallController extends Controller
             ];
 
             return redirect('login')->with('status', $output);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
-            exit($e->getMessage());
+            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+
+            return redirect('login')->with('status', [
+                'success' => 0,
+                'msg' => __('messages.something_went_wrong'),
+            ]);
         }
     }
 }

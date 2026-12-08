@@ -100,13 +100,13 @@ class DeviceModelController extends Controller
                     return $checklist;
                 })
                 ->editColumn('device_id', function ($row) {
-                    return optional($row->Device)->name;
+                    return e(optional($row->Device)->name);
                 })
                 ->editColumn('brand_id', function ($row) {
-                    return optional($row->Brand)->name;
+                    return e(optional($row->Brand)->name);
                 })
                 ->removeColumn('id')
-                ->rawColumns(['action', 'repair_checklist', 'device_id', 'brand_id'])
+                ->rawColumns(['action', 'repair_checklist'])
                 ->make(true);
         }
     }

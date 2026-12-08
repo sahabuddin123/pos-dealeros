@@ -85,7 +85,7 @@ class DocumentShareController extends Controller
             $existing_user_id = [0];
             $existing_role_id = [0];
 
-            $document_obj = Document::find($document['document_id']);
+            $document_obj = Document::where('business_id', $business_id)->findOrFail($document['document_id']);
 
             if (! empty($document['user'])) {
                 foreach ($document['user'] as $key => $user_id) {

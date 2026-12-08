@@ -136,13 +136,13 @@ class ToDoController extends Controller
                     }
                 )
                 ->editColumn('task', function ($row) use ($priorities) {
-                    $html = '<a href="'.action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'show'], [$row->id]).'" >'.$row->task.'</a> <br>
+                    $html = '<a href="'.action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'show'], [$row->id]).'" >'.e($row->task).'</a> <br>
                         <a data-href="'.action([\Modules\Essentials\Http\Controllers\ToDoController::class, 'viewSharedDocs'], [$row->id]).'" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline  tw-dw-btn-primary view-shared-docs">'.__('essentials::lang.docs').'</a>';
 
                     if (! empty($row->priority)) {
                         $bg_color = ! empty($this->priority_colors[$row->priority]) ? $this->priority_colors[$row->priority] : 'bg-gray';
 
-                        $html .= ' &nbsp; <span class="label '.$bg_color.'"> '.$priorities[$row->priority].'</span>';
+                        $html .= ' &nbsp; <span class="label '.$bg_color.'"> '.e($priorities[$row->priority]).'</span>';
                     }
 
                     return $html;
@@ -343,6 +343,11 @@ class ToDoController extends Controller
                 //Can add only own tasks if permission not given
                 if (! auth()->user()->can('essentials.assign_todos') || empty($users)) {
                     $users = [$created_by];
+                } else {
+                    $users = User::where('business_id', $business_id)
+                        ->whereIn('id', (array) $users)
+                        ->pluck('id')
+                        ->toArray();
                 }
 
                 $ref_count = $this->commonUtil->setAndGetReferenceCount('essentials_todos');
@@ -438,7 +443,11 @@ class ToDoController extends Controller
 
                 if (auth()->user()->can('essentials.assign_todos') && ! $request->has('only_status')) {
                     $users = $request->input('users');
-                    $todo->users()->sync($users);
+                    $valid_users = User::where('business_id', $business_id)
+                        ->whereIn('id', (array) $users)
+                        ->pluck('id')
+                        ->toArray();
+                    $todo->users()->sync($valid_users);
                 }
 
                 $this->commonUtil->activityLog($todo, 'edited', $todo_before);
@@ -676,13 +685,17 @@ class ToDoController extends Controller
         }
 
         try {
-            $media = Media::findOrFail($id);
+            $media = Media::where('business_id', $business_id)->findOrFail($id);
             if ($media->model_type == 'Modules\Essentials\Entities\ToDo') {
-                $todo = ToDo::findOrFail($media->model_id);
+                $todo = ToDo::where('business_id', $business_id)->findOrFail($media->model_id);
 
                 //Can delete document only if task is assigned by or assigned to the user
                 if (in_array(auth()->user()->id, [$todo->user_id, $todo->created_by])) {
-                    unlink($media->display_path);
+                    $baseUploads = realpath(public_path('uploads'));
+                    $realDisplay = realpath((string) $media->display_path);
+                    if ($baseUploads && $realDisplay && strpos($realDisplay, $baseUploads.DIRECTORY_SEPARATOR) === 0 && is_file($realDisplay)) {
+                        unlink($realDisplay);
+                    }
                     $media->delete();
                 }
             }
@@ -714,7 +727,7 @@ class ToDoController extends Controller
                 $sheets = $module_data['Spreadsheet'];
             }
 
-            $todo = ToDo::findOrFail($id);
+            $todo = ToDo::where('business_id', $business_id)->findOrFail($id);
 
             return view('essentials::todo.view_shared_docs')
                 ->with(compact('sheets', 'todo'));

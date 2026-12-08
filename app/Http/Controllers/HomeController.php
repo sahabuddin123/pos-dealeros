@@ -400,10 +400,10 @@ class HomeController extends Controller
                 ->editColumn('ref_no', function ($row) {
                     if (auth()->user()->can('purchase.view')) {
                         return  '<a href="#" data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'show'], [$row->id]).'"
-                                    class="btn-modal" data-container=".view_modal">'.$row->ref_no.'</a>';
+                                    class="btn-modal" data-container=".view_modal">'.e($row->ref_no).'</a>';
                     }
 
-                    return $row->ref_no;
+                    return e($row->ref_no);
                 })
                 ->removeColumn('id')
                 ->removeColumn('final_total')
@@ -474,10 +474,10 @@ class HomeController extends Controller
                 ->editColumn('invoice_no', function ($row) {
                     if (auth()->user()->can('sell.view')) {
                         return  '<a href="#" data-href="'.action([\App\Http\Controllers\SellController::class, 'show'], [$row->id]).'"
-                                    class="btn-modal" data-container=".view_modal">'.$row->invoice_no.'</a>';
+                                    class="btn-modal" data-container=".view_modal">'.e($row->invoice_no).'</a>';
                     }
 
-                    return $row->invoice_no;
+                    return e($row->invoice_no);
                 })
                 ->addColumn('action', '@if(auth()->user()->can("sell.create") || auth()->user()->can("direct_sell.access")) <a href="{{action([\App\Http\Controllers\TransactionPaymentController::class, \'addPayment\'], [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-dw-btn-accent add_payment_modal"><i class="fas fa-money-bill-alt"></i> @lang("purchase.add_payment")</a> @endif')
                 ->editColumn('customer', '@if(!empty($supplier_business_name)) {{$supplier_business_name}}, <br> @endif {{$customer}}')
@@ -600,7 +600,7 @@ class HomeController extends Controller
 
     public function showNotification($id)
     {
-        $notification = DatabaseNotification::find($id);
+        $notification = auth()->user()->notifications()->findOrFail($id);
 
         $data = $notification->data;
 
@@ -620,6 +620,19 @@ class HomeController extends Controller
                 $model_id = $request->input('model_id');
                 $model = $request->input('model_type');
                 $model_media_type = $request->input('model_media_type');
+
+                $allowed_models = [
+                    \App\Transaction::class,
+                    \App\Product::class,
+                    \App\Variation::class,
+                    \App\DocumentAndNote::class,
+                    \Modules\Repair\Entities\JobSheet::class,
+                    \Modules\Essentials\Entities\ToDo::class,
+                    \Modules\Essentials\Entities\EssentialsTodoComment::class,
+                ];
+                if (! in_array($model, $allowed_models, true) || ! class_exists($model)) {
+                    abort(400, 'Invalid model type.');
+                }
 
                 DB::beginTransaction();
 

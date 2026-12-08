@@ -276,13 +276,13 @@ class DocumentController extends Controller
                 $user_id = $request->session()->get('user.id');
 
                 $document = Document::where('business_id', $business_id)
-                                    ->find($id);
+                                    ->findOrFail($id);
 
                 $document_user_id = $document->user_id;
 
                 if ($user_id == $document_user_id) {
                     if ($document['type'] == 'document') {
-                        $file_name = $document->name;
+                        $file_name = basename((string) $document->name);
                         $path = 'documents/'.$file_name;
                         //delete file from a disk
                         Storage::delete($path);
@@ -325,32 +325,38 @@ class DocumentController extends Controller
 
         try {
             $user_id = $request->session()->get('user.id');
-            $role_id = User::find($user_id)->roles()->first()->id;
+            $role_id = optional(User::find($user_id)?->roles()->first())->id;
 
             $document = Document::where('business_id', $business_id)
-                                ->find($id);
+                                ->findOrFail($id);
             $creator = $document->user_id;
 
             $document_shares = DocumentShare::where('document_id', $id)
-                ->where(function ($query) use ($user_id) {
-                    $query->where('essentials_document_shares.value', '=', $user_id)
-                    ->where('essentials_document_shares.value_type', '=', 'user');
-                })
-                ->orWhere(function ($query) use ($role_id) {
-                    $query->where('essentials_document_shares.value', '=', $role_id)
-                    ->where('essentials_document_shares.value_type', '=', 'role');
+                ->where(function ($outer) use ($user_id, $role_id) {
+                    $outer->where(function ($query) use ($user_id) {
+                        $query->where('essentials_document_shares.value', '=', $user_id)
+                            ->where('essentials_document_shares.value_type', '=', 'user');
+                    });
+                    if (! empty($role_id)) {
+                        $outer->orWhere(function ($query) use ($role_id) {
+                            $query->where('essentials_document_shares.value', '=', $role_id)
+                                ->where('essentials_document_shares.value_type', '=', 'role');
+                        });
+                    }
                 })
                 ->first();
 
-            $name = $document->name;
+            $name = basename((string) $document->name);
             $file = explode('_', $name, 2);
-            $file_name = $file['1'];
+            $file_name = $file[1] ?? $name;
 
             $path = 'documents/'.$name;
 
-            if ($user_id == $creator || $role_id == $document_shares['value'] || $user_id == $document_shares['value']) {
+            $is_shared = ! empty($document_shares) && (($user_id == $document_shares->value) || (! empty($role_id) && $role_id == $document_shares->value));
+            if ($user_id == $creator || $is_shared) {
                 return Storage::download($path, $file_name);
             }
+            abort(403, 'Unauthorized action.');
         } catch (\Exception $e) {
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
