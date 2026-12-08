@@ -157,6 +157,18 @@
 
         $('.dt-buttons.btn-group').find('a.btn').removeClass('btn-default');
         $('.dt-buttons.btn-group').find('a.btn').removeClass('btn');
+
+        // Ensure inline Bootstrap modals inside glass/backdrop-filter containers sit above .modal-backdrop
+        $(document).on('show.bs.modal', '.modal', function () {
+            $(this).parentsUntil('body').addClass('aura-modal-ancestor');
+        });
+        $(document).on('hidden.bs.modal', '.modal', function () {
+            $('.aura-modal-ancestor').each(function () {
+                if ($(this).find('.modal.in, .modal.show').length === 0) {
+                    $(this).removeClass('aura-modal-ancestor');
+                }
+            });
+        });
         
         // $('.date_range').on('show.daterangepicker', function (ev, picker) {
         //     $(picker.container).insertAfter($(this));
