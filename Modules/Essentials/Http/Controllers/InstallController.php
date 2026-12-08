@@ -113,7 +113,6 @@ class InstallController extends Controller
      */
     private function installSettings()
     {
-        config(['app.debug' => true]);
         Artisan::call('config:clear');
     }
 

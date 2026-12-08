@@ -37,7 +37,8 @@ class InstallController extends Controller
         $is_installed = System::getProperty($this->module_name . '_version');
         if (empty($is_installed)) {
             DB::statement('SET default_storage_engine=INNODB;');
-            Artisan::call('module:migrate', ['module' => "Repair"]);
+            Artisan::call('module:migrate', ['module' => 'Repair', '--force' => true]);
+            Artisan::call('module:publish', ['module' => 'Repair', '--force' => true]);
             System::addProperty($this->module_name . '_version', $this->appVersion);
         }
 
@@ -46,7 +47,7 @@ class InstallController extends Controller
                 ];
 				
 		return redirect()
-            ->action('\App\Http\Controllers\Install\ModulesController@index')
+            ->action([\App\Http\Controllers\Install\ModulesController::class, 'index'])
             ->with('status', $output);
     }
 
@@ -55,7 +56,6 @@ class InstallController extends Controller
      */
     private function installSettings()
     {
-        config(['app.debug' => true]);
         Artisan::call('config:clear');
     }
 
@@ -110,7 +110,8 @@ class InstallController extends Controller
                 $this->installSettings();
                 
                 DB::statement('SET default_storage_engine=INNODB;');
-                Artisan::call('module:migrate', ['module' => "Repair"]);
+                Artisan::call('module:migrate', ['module' => 'Repair', '--force' => true]);
+                Artisan::call('module:publish', ['module' => 'Repair', '--force' => true]);
                 System::setProperty($this->module_name . '_version', $this->appVersion);
             } else {
                 abort(404);
@@ -123,9 +124,14 @@ class InstallController extends Controller
                     ];
 
             return redirect()->back()->with(['status' => $output]);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
-            die($e->getMessage());
+            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+
+            return redirect()->back()->with(['status' => [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong'),
+            ]]);
         }
     }
 }
