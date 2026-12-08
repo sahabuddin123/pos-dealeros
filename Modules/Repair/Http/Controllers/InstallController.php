@@ -38,7 +38,7 @@ class InstallController extends Controller
         if (empty($is_installed)) {
             DB::statement('SET default_storage_engine=INNODB;');
             Artisan::call('module:migrate', ['module' => 'Repair', '--force' => true]);
-            Artisan::call('module:publish', ['module' => 'Repair', '--force' => true]);
+            Artisan::call('module:publish', ['module' => 'Repair']);
             System::addProperty($this->module_name . '_version', $this->appVersion);
         }
 
@@ -111,7 +111,7 @@ class InstallController extends Controller
                 
                 DB::statement('SET default_storage_engine=INNODB;');
                 Artisan::call('module:migrate', ['module' => 'Repair', '--force' => true]);
-                Artisan::call('module:publish', ['module' => 'Repair', '--force' => true]);
+                Artisan::call('module:publish', ['module' => 'Repair']);
                 System::setProperty($this->module_name . '_version', $this->appVersion);
             } else {
                 abort(404);
