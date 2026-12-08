@@ -84,6 +84,9 @@ Route::middleware(['setData'])->group(function () {
      * up a business, not a bare user, and nothing links to them.
      */
     Auth::routes(['register' => false]);
+    Route::get('/login/captcha', [App\Http\Controllers\Auth\LoginController::class, 'captcha'])
+        ->middleware(['guest', 'throttle:30,1'])
+        ->name('login.captcha');
 
     /*
      * Public registration entry point, kept at /register so affiliate referral

@@ -182,6 +182,37 @@
                                     class="tw-text-xs md:tw-text-sm tw-font-medium tw-text-black tw-mt-[0.2rem]">@lang('lang_v1.remember_me')</span>
                             </label>
                         </div>
+
+                        <div class="form-group has-feedback {{ $errors->has('captcha') ? ' has-error' : '' }}" style="margin-top: 6px; margin-bottom: 10px;">
+                            <div class="tw-dw-label" style="padding-top: 0;">
+                                <span class="tw-text-xs md:tw-text-sm tw-font-medium tw-text-black">Security Verification (CAPTCHA)</span>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px;">
+                                <img id="login-captcha-img"
+                                    src="{{ !empty($captcha_svg) ? 'data:image/svg+xml;base64,' . $captcha_svg : route('login.captcha') }}"
+                                    alt="Security CAPTCHA"
+                                    style="height:48px; width:168px; border-radius:8px; border:1px solid #D1D5DA; object-fit:contain; background:#f8fafc; flex-shrink:0;" />
+                                <button type="button" id="refresh-login-captcha"
+                                    title="Reload CAPTCHA"
+                                    style="height:48px; width:44px; border-radius:8px; border:1px solid #D1D5DA; background:rgba(255,255,255,0.65); color:#334155; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                <input type="text"
+                                    name="captcha"
+                                    id="login-captcha-input"
+                                    required
+                                    autocomplete="off"
+                                    maxlength="8"
+                                    placeholder="Enter code"
+                                    class="tw-border tw-border-[#D1D5DA] tw-outline-none tw-h-12 tw-bg-transparent tw-rounded-lg tw-px-3 tw-font-medium tw-text-black placeholder:tw-text-gray-500"
+                                    style="flex:1 1 115px; min-width:115px; text-transform:uppercase; letter-spacing:2px;" />
+                            </div>
+                            @if ($errors->has('captcha'))
+                                <span class="help-block">
+                                    <strong>{{ $errors->first('captcha') }}</strong>
+                                </span>
+                            @endif
+                        </div>
                         @if(config('constants.enable_recaptcha'))
                         <div class="row">
                             <div class="col-md-12">
@@ -224,6 +255,10 @@
     <script type="text/javascript">
         $(document).ready(function() {
             $('#show_hide_icon').off('click');
+            $('#refresh-login-captcha').on('click', function() {
+                $('#login-captcha-img').attr('src', "{{ route('login.captcha') }}?t=" + Date.now());
+                $('#login-captcha-input').val('').focus();
+            });
             $('.change_lang').click(function() {
                 window.location = "{{ route('login') }}?lang=" + $(this).attr('value');
             });
