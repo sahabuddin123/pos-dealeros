@@ -195,7 +195,7 @@ class AccountReportsController extends Controller
         }
 
         if (! empty($location_id)) {
-            $location = BusinessLocation::find($location_id);
+            $location = BusinessLocation::where('business_id', $business_id)->find($location_id);
             if (! empty($location->default_payment_accounts)) {
                 $default_payment_accounts = json_decode($location->default_payment_accounts, true);
                 $account_ids = [];

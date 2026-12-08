@@ -163,10 +163,10 @@
                         @if(!empty($line['cat_code'])), {{$line['cat_code']}}@endif
                         @if(!empty($line['product_custom_fields'])), {{$line['product_custom_fields']}} @endif
                         @if(!empty($line['product_description']))
-                            <br><small>{!!$line['product_description']!!}</small>
+                            <br><small>{!! cleanHtml($line['product_description']) !!}</small>
                         @endif
                         @if(!empty($line['sell_line_note']))
-                            <br><small>{!!$line['sell_line_note']!!}</small>
+                            <br><small>{{$line['sell_line_note']}}</small>
                         @endif
                     </td>
                     <td class="print-red" style="text-align: center;">{{$line['quantity']}} {{$line['units']}}</td>

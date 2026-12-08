@@ -4,7 +4,7 @@
       <a href="{{$notification_data['link'] ?? '#'}}" 
       @if(isset($notification_data['show_popup'])) class="show-notification-in-popup" @endif >
         <i class="notif-icon {{$notification_data['icon_class'] ?? ''}}"></i> 
-        <span class="notif-info">{!! $notification_data['msg'] ?? '' !!}</span>
+        <span class="notif-info">{!! cleanHtml($notification_data['msg'] ?? '') !!}</span>
         <span class="time">{{$notification_data['created_at']}}</span>
       </a>
     </li>

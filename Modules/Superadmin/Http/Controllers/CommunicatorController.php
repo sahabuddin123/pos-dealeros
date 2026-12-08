@@ -80,9 +80,19 @@ class CommunicatorController extends Controller
 
     public function getHistory()
     {
+        if (! auth()->user()->can('superadmin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $history = SuperadminCommunicatorLog::select('subject', 'message', 'created_at');
 
         return Datatables::of($history)
+                         ->editColumn(
+                             'message',
+                             function ($row) {
+                                 return cleanHtml($row->message);
+                             }
+                         )
                          ->editColumn(
                              'created_at',
                              '{{@format_date($created_at)}} {{@format_time($created_at)}}'

@@ -581,12 +581,16 @@ class AccountController extends Controller
             try {
                 $business_id = request()->session()->get('user.business_id');
 
-                $account_transaction = AccountTransaction::findOrFail($id);
+                $account_transaction = AccountTransaction::whereHas('account', function ($q) use ($business_id) {
+                    $q->where('business_id', $business_id);
+                })->findOrFail($id);
 
                 if (in_array($account_transaction->sub_type, ['fund_transfer', 'deposit'])) {
                     //Delete transfer transaction for fund transfer
                     if (! empty($account_transaction->transfer_transaction_id)) {
-                        $transfer_transaction = AccountTransaction::findOrFail($account_transaction->transfer_transaction_id);
+                        $transfer_transaction = AccountTransaction::whereHas('account', function ($q) use ($business_id) {
+                            $q->where('business_id', $business_id);
+                        })->findOrFail($account_transaction->transfer_transaction_id);
                         $transfer_transaction->delete();
                     }
                     $account_transaction->delete();
@@ -962,7 +966,7 @@ class AccountController extends Controller
 
             $location_id = request()->input('location_id');
             if (! empty($location_id)) {
-                $location = BusinessLocation::find($location_id);
+                $location = BusinessLocation::where('business_id', $business_id)->find($location_id);
                 if (! empty($location->default_payment_accounts)) {
                     $default_payment_accounts = json_decode($location->default_payment_accounts, true);
                     $account_ids = [];

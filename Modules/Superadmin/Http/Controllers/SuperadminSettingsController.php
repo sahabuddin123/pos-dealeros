@@ -190,11 +190,17 @@ class SuperadminSettingsController extends Controller
             $found_envs = [];
             $env_path = base_path('.env');
             $env_lines = file($env_path);
+            $sanitizeEnvValue = function ($val) {
+                $val = preg_replace('/[\r\n\0]+/', ' ', (string) $val);
+                return str_replace(['\\', '"', '$'], ['\\\\', '\\"', '\\$'], trim($val));
+            };
             foreach ($env_settings as $index => $value) {
+                $safe_value = $sanitizeEnvValue($value);
+                $pattern = '/^\s*' . preg_quote($index, '/') . '\s*=/';
                 foreach ($env_lines as $key => $line) {
                     //Check if present then replace it.
-                    if (strpos($line, $index) !== false) {
-                        $env_lines[$key] = $index.'="'.$value.'"'.PHP_EOL;
+                    if (preg_match($pattern, $line)) {
+                        $env_lines[$key] = $index.'="'.$safe_value.'"'.PHP_EOL;
 
                         $found_envs[] = $index;
                     }
@@ -206,10 +212,11 @@ class SuperadminSettingsController extends Controller
             if (! empty($missing_envs)) {
                 $missing_envs = array_values($missing_envs);
                 foreach ($missing_envs as $k => $key) {
+                    $safe_value = $sanitizeEnvValue($env_settings[$key]);
                     if ($k == 0) {
-                        $env_lines[] = PHP_EOL.$key.'="'.$env_settings[$key].'"'.PHP_EOL;
+                        $env_lines[] = PHP_EOL.$key.'="'.$safe_value.'"'.PHP_EOL;
                     } else {
-                        $env_lines[] = $key.'="'.$env_settings[$key].'"'.PHP_EOL;
+                        $env_lines[] = $key.'="'.$safe_value.'"'.PHP_EOL;
                     }
                 }
             }

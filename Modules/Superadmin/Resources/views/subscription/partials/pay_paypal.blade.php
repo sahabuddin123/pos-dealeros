@@ -18,8 +18,8 @@ paypal.Buttons({
 		// use the "body" param to optionally pass additional order information
 		// like product skus and quantities
 		body: JSON.stringify({
-		  price: '{{ $package->price }}',
-		  package_name: '{{ $package->name }}',
+		  package_id: "{{ $package->id }}",
+		  coupon_code: "{{ request()->get('code') ?? '' }}",
 		}),
 	  })
 	  .then((response) => response.json())

@@ -87,11 +87,13 @@
             "php artisan key:generate"
         ],
         "post-install-cmd": [
-            "Illuminate\\Foundation\\ComposerScripts::postInstall"
+            "Illuminate\\Foundation\\ComposerScripts::postInstall",
+            "@php -r \"if (is_dir('vendor/myfatoorah/library')) { @file_put_contents('vendor/myfatoorah/library/.mf-env', 'development'); }\""
         ],
         "post-update-cmd": [
             "Illuminate\\Foundation\\ComposerScripts::postUpdate",
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php -r \"if (is_dir('vendor/myfatoorah/library')) { @file_put_contents('vendor/myfatoorah/library/.mf-env', 'development'); }\""
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

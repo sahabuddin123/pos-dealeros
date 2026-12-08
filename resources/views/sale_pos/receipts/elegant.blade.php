@@ -454,12 +454,12 @@
                             @if(!empty($line['product_custom_fields'])), {{$line['product_custom_fields']}} @endif
                             @if(!empty($line['product_description']))
                             	<small>
-                            		{!!$line['product_description']!!}
+                            		{!! cleanHtml($line['product_description']) !!}
                             	</small>
                             @endif
                             @if(!empty($line['sell_line_note']))
                             <br>
-                            <small>{!!$line['sell_line_note']!!}</small>
+                            <small>{{$line['sell_line_note']}}</small>
                             @endif
                             @if(!empty($line['lot_number']))<br> {{$line['lot_number_label']}}:  {{$line['lot_number']}} @endif 
                             @if(!empty($line['product_expiry'])), {{$line['product_expiry_label']}}:  {{$line['product_expiry']}} @endif 
@@ -522,7 +522,7 @@
 								<td>
 		                            {{$modifier['name']}} {{$modifier['variation']}} 
 		                            @if(!empty($modifier['sub_sku'])), {{$modifier['sub_sku']}} @endif 
-		                            @if(!empty($modifier['sell_line_note']))({!!$modifier['sell_line_note']!!}) @endif 
+		                            @if(!empty($modifier['sell_line_note']))({{$modifier['sell_line_note']}}) @endif 
 		                        </td>
 
 								@if($receipt_details->show_cat_code == 1)

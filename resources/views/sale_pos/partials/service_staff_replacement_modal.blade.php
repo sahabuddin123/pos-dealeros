@@ -59,9 +59,9 @@
                                         <tr>
                                             @php
                                                 $product_name =
-                                                    $sell_detail->product_name . '<br/>' . $sell_detail->sub_sku;
+                                                    e($sell_detail->product_name) . '<br/>' . e($sell_detail->sub_sku);
                                                 if (!empty($sell_detail->brand)) {
-                                                    $product_name .= ' ' . $sell_detail->brand;
+                                                    $product_name .= ' ' . e($sell_detail->brand);
                                                 }
                                             @endphp
                                             <td>

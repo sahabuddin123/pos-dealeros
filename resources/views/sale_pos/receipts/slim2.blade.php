@@ -368,13 +368,13 @@
 			                        	@if(!empty($line['product_description']))
 			                        		<br>
 			                            	<span class="f-8">
-			                            		{!!$line['product_description']!!}
+			                            		{!! cleanHtml($line['product_description']) !!}
 			                            	</span>
 			                            @endif
 			                        	@if(!empty($line['sell_line_note']))
 			                        	<br>
 	                        			<span class="f-8">
-			                        	{!!$line['sell_line_note']!!}
+			                        	{{$line['sell_line_note']}}
 			                        	</span>
 			                        	@endif 
 			                        	@if(!empty($line['lot_number']))<br> {{$line['lot_number_label']}}:  {{$line['lot_number']}} @endif 
@@ -434,7 +434,7 @@
 	                        				<p class="text-left width-60 m-0" style="margin:0;">
 	                        					{{$modifier['name']}} 
 	                        					@if(!empty($modifier['sub_sku'])), {{$modifier['sub_sku']}} @endif @if(!empty($modifier['cat_code'])), {{$modifier['cat_code']}}@endif
-			                            		@if(!empty($modifier['sell_line_note']))({!!$modifier['sell_line_note']!!}) @endif
+			                            		@if(!empty($modifier['sell_line_note']))({{$modifier['sell_line_note']}}) @endif
 	                        				</p>
 	                        				<p class="text-right width-40 m-0">
 	                        					{{$modifier['variation']}}

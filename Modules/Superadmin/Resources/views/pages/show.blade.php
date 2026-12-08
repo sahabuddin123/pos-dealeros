@@ -2,5 +2,5 @@
 @section('title', $page->title)
 
 @section('content')
-    {!! $page->content !!}
+    {!! cleanHtml($page->content) !!}
 @endsection

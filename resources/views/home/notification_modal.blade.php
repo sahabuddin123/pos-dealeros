@@ -10,9 +10,9 @@
           $notification_data = $notification->data;
         @endphp
         <div class="row">
-          <div class="col-md-12 mb-10"><h4 class="modal-title">{!! $notification_data['subject'] !!}</h4> <p class="text-muted">{{$notification->created_at->diffForHumans()}}</p></div>
+          <div class="col-md-12 mb-10"><h4 class="modal-title">{{ $notification_data['subject'] ?? '' }}</h4> <p class="text-muted">{{$notification->created_at->diffForHumans()}}</p></div>
           <div class="col-md-12">
-            {!! $notification_data['msg'] !!}
+            {!! cleanHtml($notification_data['msg'] ?? '') !!}
           </div>
         </div>
         @if($loop->index > 0)

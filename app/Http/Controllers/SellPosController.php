@@ -187,7 +187,7 @@ class SellPosController extends Controller
 
         $payment_lines[] = $this->dummyPaymentLine;
 
-        $default_location = !empty($register_details->location_id) ? BusinessLocation::findOrFail($register_details->location_id) : null;
+        $default_location = !empty($register_details->location_id) ? BusinessLocation::where('business_id', $business_id)->findOrFail($register_details->location_id) : null;
 
         $business_locations = BusinessLocation::forDropdown($business_id, false, true);
         $bl_attributes = $business_locations['attributes'];
@@ -196,7 +196,7 @@ class SellPosController extends Controller
         //set first location as default locaton
         if (empty($default_location)) {
             foreach ($business_locations as $id => $name) {
-                $default_location = BusinessLocation::findOrFail($id);
+                $default_location = BusinessLocation::where('business_id', $business_id)->findOrFail($id);
                 break;
             }
         }
@@ -516,22 +516,24 @@ class SellPosController extends Controller
                         //set service staff timer
                         foreach ($input['products'] as $product_line) {
                             if (!empty($product_line['res_service_staff_id'])) {
-                                $product = Product::find($product_line['product_id']);
+                                $product = Product::where('business_id', $business_id)->find($product_line['product_id']);
 
                                 if (!empty($product->preparation_time_in_minutes)) {
-                                    $service_staff = User::find($product_line['res_service_staff_id']);
+                                    $service_staff = User::where('business_id', $business_id)->find($product_line['res_service_staff_id']);
 
-                                    $base_time = \Carbon::parse($transaction->transaction_date);
+                                    if (!empty($service_staff)) {
+                                        $base_time = \Carbon::parse($transaction->transaction_date);
 
-                                    //if already assigned set base time as available_at
-                                    if (!empty($service_staff->available_at) && \Carbon::parse($service_staff->available_at)->gt(\Carbon::now())) {
-                                        $base_time = \Carbon::parse($service_staff->available_at);
+                                        //if already assigned set base time as available_at
+                                        if (!empty($service_staff->available_at) && \Carbon::parse($service_staff->available_at)->gt(\Carbon::now())) {
+                                            $base_time = \Carbon::parse($service_staff->available_at);
+                                        }
+
+                                        $total_minutes = $product->preparation_time_in_minutes * $this->transactionUtil->num_uf($product_line['quantity']);
+
+                                        $service_staff->available_at = $base_time->addMinutes($total_minutes);
+                                        $service_staff->save();
                                     }
-
-                                    $total_minutes = $product->preparation_time_in_minutes * $this->transactionUtil->num_uf($product_line['quantity']);
-
-                                    $service_staff->available_at = $base_time->addMinutes($total_minutes);
-                                    $service_staff->save();
                                 }
                             }
                         }
@@ -865,7 +867,7 @@ class SellPosController extends Controller
         }
 
         $location_id = $transaction->location_id;
-        $business_location = BusinessLocation::find($location_id);
+        $business_location = BusinessLocation::where('business_id', $business_id)->findOrFail($location_id);
         $payment_types = $this->productUtil->payment_types($business_location, true);
         $location_printer_type = $business_location->receipt_printer_type;
         $sell_details = TransactionSellLine::join(
@@ -988,8 +990,8 @@ class SellPosController extends Controller
                         $sell_details[$key]->modifiers_ids = $modifiers_ids;
 
                         //add product modifier sets for edit
-                        $this_product = Product::find($sell_details[$key]->product_id);
-                        if (count($this_product->modifier_sets) > 0) {
+                        $this_product = Product::where('business_id', $business_id)->find($sell_details[$key]->product_id);
+                        if ($this_product && count($this_product->modifier_sets) > 0) {
                             $sell_details[$key]->product_ms = $this_product->modifier_sets;
                         }
                     }
@@ -1333,25 +1335,28 @@ class SellPosController extends Controller
                 if (!$is_direct_sale && $transaction->status == 'final') {
                     foreach ($input['products'] as $product_line) {
                         if (!empty($product_line['res_service_staff_id'])) {
-                            $product = Product::find($product_line['product_id']);
+                            $product = Product::where('business_id', $business_id)->find($product_line['product_id']);
 
                             if (!empty($product->preparation_time_in_minutes)) {
                                 //if quantity not increase skip line
                                 $quantity = $this->transactionUtil->num_uf($product_line['quantity']);
                                 if (!empty($product_line['transaction_sell_lines_id'])) {
-                                    $sl = TransactionSellLine::find($product_line['transaction_sell_lines_id']);
+                                    $sl = TransactionSellLine::where('transaction_id', $transaction->id)->find($product_line['transaction_sell_lines_id']);
 
-                                    if ($sl->quantity >= $quantity && $sl->res_service_staff_id == $product_line['res_service_staff_id']) {
+                                    if ($sl && $sl->quantity >= $quantity && $sl->res_service_staff_id == $product_line['res_service_staff_id']) {
                                         continue;
                                     }
 
                                     //if same service staff assigned quantity is only increased quantity
-                                    if ($sl->res_service_staff_id == $product_line['res_service_staff_id']) {
+                                    if ($sl && $sl->res_service_staff_id == $product_line['res_service_staff_id']) {
                                         $quantity = $quantity - $sl->quantity;
                                     }
                                 }
 
-                                $service_staff = User::find($product_line['res_service_staff_id']);
+                                $service_staff = User::where('business_id', $business_id)->find($product_line['res_service_staff_id']);
+                                if (empty($service_staff)) {
+                                    continue;
+                                }
 
                                 $base_time = \Carbon::parse($transaction->transaction_date);
                                 //is transaction date is past take base time as now
@@ -2515,8 +2520,8 @@ class SellPosController extends Controller
         $price_group_name = '';
 
         if (!empty($price_group_id)) {
-            $price_group = SellingPriceGroup::find($price_group_id);
-            $price_group_name = $price_group->name;
+            $price_group = SellingPriceGroup::where('business_id', $business_id)->find($price_group_id);
+            $price_group_name = !empty($price_group) ? $price_group->name : '';
         }
 
         $modal_html = view('types_of_service.pos_form_modal')
@@ -2533,7 +2538,8 @@ class SellPosController extends Controller
 
     public function getFeaturedProducts($id)
     {
-        $location = BusinessLocation::findOrFail($id);
+        $business_id = request()->session()->get('user.business_id');
+        $location = BusinessLocation::where('business_id', $business_id)->findOrFail($id);
         $featured_products = $location->getFeaturedProducts();
 
         if (!empty($featured_products)) {
@@ -2926,7 +2932,8 @@ class SellPosController extends Controller
 
     public function pauseResumeServiceStaffTimer($user_id)
     {
-        $service_staff = User::find($user_id);
+        $business_id = request()->session()->get('user.business_id');
+        $service_staff = User::where('business_id', $business_id)->findOrFail($user_id);
         if (empty($service_staff->paused_at)) {
             $service_staff->paused_at = \Carbon::now();
         } else {
@@ -2943,7 +2950,9 @@ class SellPosController extends Controller
 
     public function markAsAvailable($user_id)
     {
-        $service_staff = User::where('id', $user_id)
+        $business_id = request()->session()->get('user.business_id');
+        $service_staff = User::where('business_id', $business_id)
+            ->where('id', $user_id)
             ->update(['paused_at' => null, 'available_at' => null]);
 
         return ['success' => true];

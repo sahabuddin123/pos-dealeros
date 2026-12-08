@@ -597,7 +597,7 @@ class SellController extends Controller
 
         $default_location = null;
         foreach ($business_locations as $id => $name) {
-            $default_location = BusinessLocation::findOrFail($id);
+            $default_location = BusinessLocation::where('business_id', $business_id)->findOrFail($id);
             break;
         }
 
@@ -868,7 +868,7 @@ class SellController extends Controller
         }
 
         $location_id = $transaction->location_id;
-        $location_printer_type = BusinessLocation::find($location_id)->receipt_printer_type;
+        $location_printer_type = optional(BusinessLocation::where('business_id', $business_id)->find($location_id))->receipt_printer_type;
 
         $sell_details = TransactionSellLine::join(
                             'products AS p',
@@ -987,8 +987,8 @@ class SellController extends Controller
                         $sell_details[$key]->modifiers_ids = $modifiers_ids;
 
                         //add product modifier sets for edit
-                        $this_product = Product::find($sell_details[$key]->product_id);
-                        if (count($this_product->modifier_sets) > 0) {
+                        $this_product = Product::where('business_id', $business_id)->find($sell_details[$key]->product_id);
+                        if ($this_product && count($this_product->modifier_sets) > 0) {
                             $sell_details[$key]->product_ms = $this_product->modifier_sets;
                         }
                     }

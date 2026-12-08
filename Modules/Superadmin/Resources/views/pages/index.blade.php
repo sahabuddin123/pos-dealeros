@@ -52,7 +52,7 @@
 							<!-- /.box-header -->
 							<div class="box-body" style="max-height: 300px; overflow: hidden;">
 								<strong>@lang('superadmin::lang.page_content'):</strong>
-								{!! $page->content !!}
+								{!! cleanHtml($page->content) !!}
 							</div>
 						</div>
 						<!-- /.box -->

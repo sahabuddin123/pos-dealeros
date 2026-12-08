@@ -15,7 +15,7 @@
                 <span class="sa-announce__icon" aria-hidden="true">
                     <i class="fas {{ $announcement_icons[$announcement['type']] }}"></i>
                 </span>
-                <div class="sa-announce__message">{!! $announcement['message'] !!}</div>
+                <div class="sa-announce__message">{!! cleanHtml($announcement['message']) !!}</div>
             </div>
             @if ($announcement['dismissible'])
                 <button type="button" class="sa-announce__close" id="superadmin_announcement_close"

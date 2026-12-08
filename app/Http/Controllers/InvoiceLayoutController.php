@@ -150,7 +150,8 @@ class InvoiceLayoutController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $invoice_layout = InvoiceLayout::findOrFail($id);
+        $business_id = request()->session()->get('user.business_id');
+        $invoice_layout = InvoiceLayout::where('business_id', $business_id)->findOrFail($id);
 
         //Module info
         $invoice_layout->module_info = json_decode($invoice_layout->module_info, true);

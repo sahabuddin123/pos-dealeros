@@ -105,7 +105,7 @@
 	      			<div class="clearfix"></div>
 	      			<br>
       				<div class="col-sm-12">
-      					{!! $product->product_description !!}
+      					{!! cleanHtml($product->product_description) !!}
       				</div>
 	      		</div>
       			<div class="col-sm-3 col-md-3 invoice-col">

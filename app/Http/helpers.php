@@ -101,3 +101,31 @@ if (! function_exists('str_ordinal')) {
         return number_format($number).$suffix;
     }
 }
+
+if (! function_exists('cleanHtml')) {
+    /**
+     * Sanitize rich HTML content to prevent stored XSS while preserving safe formatting.
+     */
+    function cleanHtml(?string $html): string
+    {
+        if ($html === null || $html === '') {
+            return '';
+        }
+
+        static $purifier = null;
+        if ($purifier === null) {
+            $cacheDir = storage_path('framework/cache/htmlpurifier');
+            if (! is_dir($cacheDir)) {
+                @mkdir($cacheDir, 0755, true);
+            }
+            $config = \HTMLPurifier_Config::createDefault();
+            $config->set('Cache.SerializerPath', $cacheDir);
+            $config->set('HTML.SafeIframe', true);
+            $config->set('URI.SafeIframeRegexp', '%^(https?:)?//(www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/)%');
+            $config->set('Attr.AllowedFrameTargets', ['_blank']);
+            $purifier = new \HTMLPurifier($config);
+        }
+
+        return $purifier->purify($html);
+    }
+}

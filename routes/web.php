@@ -99,20 +99,30 @@ Route::middleware(['setData'])->group(function () {
     //Registration is for guests only, an already logged in user is sent to the home page.
     Route::middleware('guest')->group(function () {
         Route::get('/business/register', [BusinessController::class, 'getRegister'])->name('business.getRegister');
-        Route::post('/business/register', [BusinessController::class, 'postRegister'])->name('business.postRegister');
+        Route::post('/business/register', [BusinessController::class, 'postRegister'])
+            ->middleware('throttle:10,1')
+            ->name('business.postRegister');
     });
 
-    Route::post('/business/register/check-username', [BusinessController::class, 'postCheckUsername'])->name('business.postCheckUsername');
-    Route::post('/business/register/check-email', [BusinessController::class, 'postCheckEmail'])->name('business.postCheckEmail');
+    Route::post('/business/register/check-username', [BusinessController::class, 'postCheckUsername'])
+        ->middleware('throttle:30,1')
+        ->name('business.postCheckUsername');
+    Route::post('/business/register/check-email', [BusinessController::class, 'postCheckEmail'])
+        ->middleware('throttle:30,1')
+        ->name('business.postCheckEmail');
 
     Route::get('/invoice/{token}', [SellPosController::class, 'showInvoice'])
+        ->middleware('throttle:60,1')
         ->name('show_invoice');
     Route::get('/quote/{token}', [SellPosController::class, 'showInvoice'])
+        ->middleware('throttle:60,1')
         ->name('show_quote');
 
     Route::get('/pay/{token}', [SellPosController::class, 'invoicePayment'])
+        ->middleware('throttle:30,1')
         ->name('invoice_payment');
     Route::post('/confirm-payment/{id}', [SellPosController::class, 'confirmPayment'])
+        ->middleware('throttle:15,1')
         ->name('confirm_payment');
 });
 

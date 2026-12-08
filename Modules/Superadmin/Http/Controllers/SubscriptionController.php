@@ -308,31 +308,8 @@ class SubscriptionController extends BaseController
             $package = Package::active()->findOrFail($package_id);
 
             // Compute authoritative package price server-side (never trust client price alone)
-            $authoritative_price = (float) $package->price;
             $coupon_code = $request->input('coupon_code');
-            if (! empty($coupon_code)) {
-                $coupon = SuperadminCoupon::where('coupon_code', $coupon_code)->where('is_active', 1)->first();
-                if (! empty($coupon)) {
-                    $package_ids = json_decode($coupon->applied_on_packages);
-                    $business_ids = json_decode($coupon->applied_on_business);
-                    $current_date = Carbon::now()->toDateString();
-                    if (
-                        ((is_array($package_ids) && in_array($package_id, $package_ids)) || is_null($coupon->applied_on_packages)) &&
-                        ((is_array($business_ids) && in_array($business_id, $business_ids)) || is_null($coupon->applied_on_business)) &&
-                        (is_null($coupon->expiry_date) || Carbon::parse($coupon->expiry_date)->greaterThanOrEqualTo($current_date))
-                    ) {
-                        if ($coupon->discount_type == 'fixed') {
-                            $authoritative_price = max(0, $authoritative_price - (float) $coupon->discount);
-                        } elseif ($coupon->discount_type == 'percentage') {
-                            $authoritative_price = max(0, $authoritative_price - ($authoritative_price * ((float) $coupon->discount / 100)));
-                        }
-                    } else {
-                        $coupon_code = null;
-                    }
-                } else {
-                    $coupon_code = null;
-                }
-            }
+            $authoritative_price = $this->resolveAuthoritativePackagePrice($package, $business_id, $coupon_code);
             $request->merge(['price' => $authoritative_price]);
 
             // Allowlist supported synchronous payment gateways
@@ -472,14 +449,65 @@ class SubscriptionController extends BaseController
 
 
     /**
+     * Compute authoritative package price on server after validating any coupon.
+     */
+    protected function resolveAuthoritativePackagePrice(Package $package, $business_id, ?string &$coupon_code): float
+    {
+        $authoritative_price = (float) $package->price;
+        if (empty($coupon_code)) {
+            $coupon_code = null;
+            return $authoritative_price;
+        }
+
+        $coupon = SuperadminCoupon::where('coupon_code', $coupon_code)->where('is_active', 1)->first();
+        if (empty($coupon)) {
+            $coupon_code = null;
+            return $authoritative_price;
+        }
+
+        $package_ids = json_decode($coupon->applied_on_packages);
+        $business_ids = json_decode($coupon->applied_on_business);
+        $current_date = Carbon::now()->toDateString();
+
+        if (
+            ((is_array($package_ids) && in_array($package->id, $package_ids)) || is_null($coupon->applied_on_packages)) &&
+            ((is_array($business_ids) && in_array($business_id, $business_ids)) || is_null($coupon->applied_on_business)) &&
+            (is_null($coupon->expiry_date) || Carbon::parse($coupon->expiry_date)->greaterThanOrEqualTo($current_date))
+        ) {
+            if ($coupon->discount_type == 'fixed') {
+                $authoritative_price = max(0, $authoritative_price - (float) $coupon->discount);
+            } elseif ($coupon->discount_type == 'percentage') {
+                $authoritative_price = max(0, $authoritative_price - ($authoritative_price * ((float) $coupon->discount / 100)));
+            }
+        } else {
+            $coupon_code = null;
+        }
+
+        return $authoritative_price;
+    }
+
+    /**
      * Paypal payment method - redirect to paypal url for payments
      *
      * @return Response
      */
     public function paypalExpressCheckout(Request $request)
     {
-        $price = $request->input('price');
-        $package_name = $request->input('package_name');
+        if (! auth()->user()->can('superadmin.access_package_subscriptions')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $business_id = $request->session()->get('user.business_id');
+        $package_id = $request->input('package_id');
+        $coupon_code = $request->input('coupon_code');
+
+        if (! empty($package_id)) {
+            $package = Package::active()->findOrFail($package_id);
+            $price = $this->resolveAuthoritativePackagePrice($package, $business_id, $coupon_code);
+            $package_name = $package->name;
+        } else {
+            abort(400, 'Invalid package.');
+        }
 
         $accessToken = $this->generatePaypalAccessToken();
 
@@ -502,7 +530,7 @@ class SubscriptionController extends BaseController
                 [
                     'amount' => [
                         'currency_code' => $currency_code,
-                        'value' => number_format($price,2),
+                        'value' => number_format($price, 2, '.', ''),
                     ],
                     'description' => $package_name,
                 ],
@@ -517,7 +545,11 @@ class SubscriptionController extends BaseController
             abort(403, 'Unauthorized action.');
         }
             try {
-                $orderId = $request->input('orderID');
+                $orderId = (string) $request->input('orderID');
+                if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $orderId)) {
+                    abort(400, 'Invalid order ID.');
+                }
+
                 $accessToken = $this->generatePaypalAccessToken();
                 // check paypal mode 
                 if(env('PAYPAL_MODE') == 'sandbox'){
@@ -535,23 +567,34 @@ class SubscriptionController extends BaseController
         
                 $data = $response->json();
         
-            if ($response->successful() && $data['status'] === 'COMPLETED') {
-                $price = $data['purchase_units'][0]['payments']['captures'][0]['amount']['value'];
-                $transaction_id = $data['purchase_units'][0]['payments']['captures'][0]['id'];
+            if ($response->successful() && ($data['status'] ?? null) === 'COMPLETED') {
+                $capture = $data['purchase_units'][0]['payments']['captures'][0] ?? null;
+                if (empty($capture)) {
+                    throw new \Exception('Missing payment capture details.');
+                }
+
+                $price = (float) ($capture['amount']['value'] ?? 0);
+                $currency = strtoupper((string) ($capture['amount']['currency_code'] ?? ''));
+                $transaction_id = (string) ($capture['id'] ?? '');
     
                 $coupon_code = $request->input('coupon_code');
                 $package_id = $request->input('package_id');
                 $business_id = $request->session()->get('user.business_id');
                 $gateway = 'paypal';
                 $user_id = $request->session()->get('user.id');
-    
-                if(isset($coupon_code)){
-                    $coupon_code = $coupon_code;
-                } else{
-                    $coupon_code = null;  
+
+                $package = Package::active()->findOrFail($package_id);
+                $expected_price = $this->resolveAuthoritativePackagePrice($package, $business_id, $coupon_code);
+                $system_currency = System::getCurrency();
+
+                if (empty($transaction_id) || Subscription::where('payment_transaction_id', $transaction_id)->exists()) {
+                    throw new \Exception('Duplicate or invalid transaction ID.');
+                }
+                if ($currency !== strtoupper((string) $system_currency->code) || ($price + 0.01) < $expected_price) {
+                    throw new \Exception('Payment amount or currency mismatch.');
                 }
     
-                $this->_add_subscription($coupon_code, $price, $business_id, $package_id, $gateway,$transaction_id, $user_id);
+                $this->_add_subscription($coupon_code, $expected_price, $business_id, $package_id, $gateway,$transaction_id, $user_id);
     
                 $output = ['success' => true,
                     'msg' => __('lang_v1.success'),
@@ -634,33 +677,44 @@ class SubscriptionController extends BaseController
      */
     public function postPaymentPaystackCallback()
     {
+        if (! auth()->user()->can('superadmin.access_package_subscriptions')) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $payment = Paystack::getPaymentData();
-        $business_id = $payment['data']['metadata']['business_id'];
-        $package_id = $payment['data']['metadata']['package_id'];
-        $gateway = $payment['data']['metadata']['gateway'];
-        $payment_transaction_id = $payment['data']['reference'];
-        $user_id = $payment['data']['metadata']['user_id'];
-        $price = $payment['data']['amount'] / 100;
+        $session_business_id = request()->session()->get('user.business_id');
+        $session_user_id = request()->session()->get('user.id');
+        $meta = $payment['data']['metadata'] ?? [];
 
-        if(isset($payment['data']['metadata']['coupon_code'])){
-            $coupon_code = $payment['data']['metadata']['coupon_code'];
-        } else{
-            $coupon_code = null; 
+        $business_id = $meta['business_id'] ?? null;
+        $package_id = $meta['package_id'] ?? null;
+        $gateway = 'paystack';
+        $payment_transaction_id = (string) ($payment['data']['reference'] ?? '');
+        $price = ((float) ($payment['data']['amount'] ?? 0)) / 100;
+        $coupon_code = $meta['coupon_code'] ?? null;
+
+        if (
+            ! empty($payment['status']) &&
+            ($payment['data']['status'] ?? null) === 'success' &&
+            (int) $business_id === (int) $session_business_id &&
+            ! empty($package_id) &&
+            ! empty($payment_transaction_id) &&
+            ! Subscription::where('payment_transaction_id', $payment_transaction_id)->exists()
+        ) {
+            $package = Package::active()->findOrFail($package_id);
+            $expected_price = $this->resolveAuthoritativePackagePrice($package, $session_business_id, $coupon_code);
+            if (($price + 0.01) >= $expected_price) {
+                $this->_add_subscription($coupon_code, $expected_price, $session_business_id, $package_id, $gateway, $payment_transaction_id, $session_user_id);
+
+                return redirect()
+                    ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'index'])
+                    ->with('status', ['success' => 1, 'msg' => __('lang_v1.success')]);
+            }
         }
 
-
-        if ($payment['status']) {
-            //Add subscription
-            $this->_add_subscription($coupon_code, $price, $business_id, $package_id, $gateway, $payment_transaction_id, $user_id);
-
-            return redirect()
-                ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'index'])
-                ->with('status', ['success' => 1, 'msg' => __('lang_v1.success')]);
-        } else {
-            return redirect()
-                ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'pay'], [$package_id])
-                ->with('status', ['success' => 0, 'msg' => __('messages.something_went_wrong')]);
-        }
+        return redirect()
+            ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'pay'], [$package_id])
+            ->with('status', ['success' => 0, 'msg' => __('messages.something_went_wrong')]);
     }
 
     /**
@@ -670,7 +724,16 @@ class SubscriptionController extends BaseController
      */
     public function postFlutterwavePaymentCallback(Request $request)
     {
-        $url = 'https://api.flutterwave.com/v3/transactions/'.$request->get('transaction_id').'/verify';
+        if (! auth()->user()->can('superadmin.access_package_subscriptions')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $tx_id = (string) $request->get('transaction_id');
+        if (! preg_match('/^\d{1,32}$/', $tx_id)) {
+            abort(400, 'Invalid transaction ID.');
+        }
+
+        $url = 'https://api.flutterwave.com/v3/transactions/'.$tx_id.'/verify';
         $header = [
             'Content-Type: application/json',
             'Authorization: Bearer '.env('FLUTTERWAVE_SECRET_KEY'),
@@ -682,8 +745,8 @@ class SubscriptionController extends BaseController
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'GET',
             CURLOPT_HTTPHEADER => $header,
@@ -692,35 +755,37 @@ class SubscriptionController extends BaseController
         curl_close($curl);
 
         $payment = json_decode($response, true);
+        $session_business_id = $request->session()->get('user.business_id');
+        $session_user_id = $request->session()->get('user.id');
+        $meta = $payment['data']['meta'] ?? [];
+        $package_id = $meta['package_id'] ?? null;
+        $business_id = $meta['business_id'] ?? null;
+        $payment_transaction_id = (string) ($payment['data']['tx_ref'] ?? '');
+        $price = (float) ($payment['data']['amount'] ?? 0);
+        $coupon_code = $meta['coupon_code'] ?? null;
 
+        if (
+            ($payment['status'] ?? null) === 'success' &&
+            ($payment['data']['status'] ?? null) === 'successful' &&
+            (int) $business_id === (int) $session_business_id &&
+            ! empty($package_id) &&
+            ! empty($payment_transaction_id) &&
+            ! Subscription::where('payment_transaction_id', $payment_transaction_id)->exists()
+        ) {
+            $package = Package::active()->findOrFail($package_id);
+            $expected_price = $this->resolveAuthoritativePackagePrice($package, $session_business_id, $coupon_code);
+            if (($price + 0.01) >= $expected_price) {
+                $this->_add_subscription($coupon_code, $expected_price, $session_business_id, $package_id, 'flutterwave', $payment_transaction_id, $session_user_id);
 
-        if ($payment['status'] == 'success') {
-            //Add subscription
-            $business_id = $payment['data']['meta']['business_id'];
-            $package_id = $payment['data']['meta']['package_id'];
-            $gateway = $payment['data']['meta']['gateway'];
-            $payment_transaction_id = $payment['data']['tx_ref'];
-            $user_id = $payment['data']['meta']['user_id'];
-            $price = $payment['data']['amount'];
-
-            if(isset($payment['data']['meta']['coupon_code'])){
-                $coupon_code = $payment['data']['meta']['coupon_code'];
-            } else{
-                $coupon_code = null;  
+                return redirect()
+                    ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'index'])
+                    ->with('status', ['success' => 1, 'msg' => __('lang_v1.success')]);
             }
-
-           
-            $this->_add_subscription($coupon_code,$price, $business_id, $package_id, $gateway, $payment_transaction_id, $user_id);
-
-            return redirect()
-                ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'index'])
-                ->with('status', ['success' => 1, 'msg' => __('lang_v1.success')]);
-        } else {
-            $package_id = $payment['data']['meta']['package_id'];
-            return redirect()
-                ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'pay'], [$package_id])
-                ->with('status', ['success' => 0, 'msg' => __('messages.something_went_wrong')]);
         }
+
+        return redirect()
+            ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'pay'], [$package_id])
+            ->with('status', ['success' => 0, 'msg' => __('messages.something_went_wrong')]);
     }
 
     /**
@@ -764,27 +829,44 @@ class SubscriptionController extends BaseController
      */
 
     public function myfatoorahcallback() {
+        if (! auth()->user()->can('superadmin.access_package_subscriptions')) {
+            abort(403, 'Unauthorized action.');
+        }
+
         try {
-            $paymentId = request('paymentId');
+            $paymentId = (string) request('paymentId');
+            $session_business_id = request()->session()->get('user.business_id');
+            $session_user_id = request()->session()->get('user.id');
 
             $mfObj = new MyFatoorahPaymentStatus($this->mfConfig);
             $data  = $mfObj->getPaymentStatus($paymentId, 'PaymentId');
 
-           
-            
             if ($data->InvoiceStatus == 'Paid') {
                 //Add subscription
                 $package_id = $data->CustomerReference;
-                $payment_transaction_id = $data->InvoiceReference;
-                $price = $data->InvoiceValue;
+                $payment_transaction_id = (string) $data->InvoiceReference;
+                $price = (float) $data->InvoiceValue;
 
                 $UserDefinedField = json_decode($data->UserDefinedField);
 
-                $coupon_code = $UserDefinedField->coupon_code;
-                $business_id = $UserDefinedField->business_id;
-                $user_id = $UserDefinedField->user_id;
-                
-                $this->_add_subscription($coupon_code, $price, $business_id, $package_id, 'myfatoorsh', $payment_transaction_id, $user_id);
+                $coupon_code = $UserDefinedField->coupon_code ?? null;
+                $business_id = $UserDefinedField->business_id ?? null;
+
+                if (
+                    (int) $business_id !== (int) $session_business_id ||
+                    empty($payment_transaction_id) ||
+                    Subscription::where('payment_transaction_id', $payment_transaction_id)->exists()
+                ) {
+                    throw new \Exception('Payment verification failed.');
+                }
+
+                $package = Package::active()->findOrFail($package_id);
+                $expected_price = $this->resolveAuthoritativePackagePrice($package, $session_business_id, $coupon_code);
+                if (($price + 0.01) < $expected_price) {
+                    throw new \Exception('Payment amount mismatch.');
+                }
+
+                $this->_add_subscription($coupon_code, $expected_price, $session_business_id, $package_id, 'myfatoorsh', $payment_transaction_id, $session_user_id);
 
                 return redirect()
                 ->action([\Modules\Superadmin\Http\Controllers\SubscriptionController::class, 'index'])

@@ -480,12 +480,12 @@
                                                 @endif
                                                 @if (!empty($line['product_description']))
                                                     <small>
-                                                        {!! $line['product_description'] !!}
+                                                        {!! cleanHtml($line['product_description']) !!}
                                                     </small>
                                                 @endif
                                                 @if (!empty($line['sell_line_note']))
                                                     <br>
-                                                    <small class="text-muted">{!! $line['sell_line_note'] !!}</small>
+                                                    <small class="text-muted">{{ $line['sell_line_note'] }}</small>
                                                 @endif
                                                 @if (!empty($line['lot_number']))
                                                     <br> {{ $line['lot_number_label'] }}: {{ $line['lot_number'] }}
@@ -568,7 +568,7 @@
                                                         , {{ $modifier['sub_sku'] }}
                                                     @endif
                                                     @if (!empty($modifier['sell_line_note']))
-                                                        ({!! $modifier['sell_line_note'] !!})
+                                                        ({{ $modifier['sell_line_note'] }})
                                                     @endif
                                                 </td>
 

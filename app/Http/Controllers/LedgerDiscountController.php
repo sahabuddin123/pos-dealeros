@@ -51,11 +51,17 @@ class LedgerDiscountController extends Controller
      */
     public function store(Request $request)
     {
+        $is_admin = $this->commonUtil->is_admin(auth()->user());
+
+        if (! $is_admin) {
+            abort(403, 'Unauthorized action.');
+        }
+
         try {
             $business_id = $request->session()->get('user.business_id');
             $input = $request->only(['date', 'amount', 'note', 'contact_id']);
 
-            $contact = Contact::find($input['contact_id']);
+            $contact = Contact::where('business_id', $business_id)->findOrFail($input['contact_id']);
 
             $sub_type = 'sell_discount';
             if ($contact->type == 'customer') {
@@ -63,7 +69,8 @@ class LedgerDiscountController extends Controller
             } elseif ($contact->type == 'supplier') {
                 $sub_type = 'purchase_discount';
             } else {
-                $sub_type = $request->input('sub_type');
+                $req_sub_type = $request->input('sub_type');
+                $sub_type = in_array($req_sub_type, ['sell_discount', 'purchase_discount'], true) ? $req_sub_type : 'sell_discount';
             }
             $transaction_data = [
                 'business_id' => $business_id,
@@ -121,9 +128,9 @@ class LedgerDiscountController extends Controller
 
         $discount = Transaction::where('business_id', $business_id)
                     ->where('type', 'ledger_discount')
-                    ->find($id);
+                    ->findOrFail($id);
 
-        $contact = Contact::find($discount->contact_id);
+        $contact = Contact::where('business_id', $business_id)->findOrFail($discount->contact_id);
 
         return view('ledger_discount.edit')->with(compact('discount', 'contact'));
     }
@@ -137,6 +144,12 @@ class LedgerDiscountController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $is_admin = $this->commonUtil->is_admin(auth()->user());
+
+        if (! $is_admin) {
+            abort(403, 'Unauthorized action.');
+        }
+
         try {
             $business_id = $request->session()->get('user.business_id');
             $input = $request->only(['date', 'amount', 'note', 'contact_id']);
@@ -149,7 +162,10 @@ class LedgerDiscountController extends Controller
             ];
 
             if ($request->has('sub_type')) {
-                $transaction_data['sub_type'] = $request->input('sub_type');
+                $req_sub_type = $request->input('sub_type');
+                if (in_array($req_sub_type, ['sell_discount', 'purchase_discount'], true)) {
+                    $transaction_data['sub_type'] = $req_sub_type;
+                }
             }
 
             Transaction::where('business_id', $business_id)

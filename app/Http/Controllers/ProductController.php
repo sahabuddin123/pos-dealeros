@@ -768,7 +768,11 @@ class ProductController extends Controller
 
                 //If previous image found then remove
                 if (! empty($product->image_path) && file_exists($product->image_path)) {
-                    unlink($product->image_path);
+                    $img_base_dir = realpath(public_path('uploads/'.config('constants.product_img_path')));
+                    $real_img_path = realpath($product->image_path);
+                    if ($img_base_dir && $real_img_path && strpos($real_img_path, $img_base_dir.DIRECTORY_SEPARATOR) === 0) {
+                        unlink($real_img_path);
+                    }
                 }
 
                 $product->image = $file_name;
@@ -803,7 +807,7 @@ class ProductController extends Controller
 
             if ($product->type == 'single') {
                 $single_data = $request->only(['single_variation_id', 'single_dpp', 'single_dpp_inc_tax', 'single_dsp_inc_tax', 'profit_percent', 'single_dsp']);
-                $variation = Variation::find($single_data['single_variation_id']);
+                $variation = Variation::where('product_id', $product->id)->findOrFail($single_data['single_variation_id']);
 
                 $variation->sub_sku = $product->sku;
                 $variation->default_purchase_price = $this->productUtil->num_uf($single_data['single_dpp']);
@@ -844,7 +848,7 @@ class ProductController extends Controller
                     }
                 }
 
-                $variation = Variation::find($request->input('combo_variation_id'));
+                $variation = Variation::where('product_id', $product->id)->findOrFail($request->input('combo_variation_id'));
                 $variation->sub_sku = $product->sku;
                 $variation->default_purchase_price = $this->productUtil->num_uf($request->input('item_level_purchase_price_total'));
                 $variation->dpp_inc_tax = $this->productUtil->num_uf($request->input('purchase_price_inc_tax'));
