@@ -38,6 +38,7 @@
         "nwidart/laravel-menus": "6.0.x-dev",
         "nwidart/laravel-modules": "^9.0",
         "openai-php/laravel": "^0.4.1",
+        "predis/predis": "^3.8",
         "propaganistas/laravel-disposable-email": "2.2.1",
         "pusher/pusher-php-server": "^5.0",
         "razorpay/razorpay": "2.*",
