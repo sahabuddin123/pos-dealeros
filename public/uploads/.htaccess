@@ -1,0 +1,15 @@
+# Defense-in-depth: prevent script execution and dangerous file types inside uploads/
+Options -ExecCGI -Indexes
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+<FilesMatch "\.(?i:php[0-9a-z]*|phtml|phar|cgi|pl|py|rb|sh|bat|cmd|exe|dll|jsp|asp|aspx|shtml|svg|svgz|js|mjs|htaccess|htpasswd|ini|env|sql)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl .py .sh
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl .py .sh
+</IfModule>

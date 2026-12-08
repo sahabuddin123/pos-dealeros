@@ -1,0 +1,1299 @@
+/* ==========================================================================
+   Aura Glassmorphism Design System — Full System UI Theme
+   Matching soft ambient mesh aura + frosted white glass cards + azure blue
+   Supports Light Mode (default) and Dark Mode (html.aura-dark)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --aura-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Brand & Accent */
+  --aura-primary: #2B7FFF;
+  --aura-primary-hover: #1D6DF2;
+  --aura-primary-deep: #1558CE;
+  --aura-primary-soft: rgba(43, 127, 255, 0.12);
+  --aura-primary-ring: rgba(43, 127, 255, 0.22);
+  --aura-primary-shadow: 0 8px 20px -4px rgba(43, 127, 255, 0.42);
+
+  /* Semantic Colors */
+  --aura-success: #10B981;
+  --aura-success-bg: rgba(16, 185, 129, 0.15);
+  --aura-success-text: #047857;
+  --aura-danger: #EF4444;
+  --aura-danger-bg: rgba(239, 68, 68, 0.14);
+  --aura-danger-text: #DC2626;
+  --aura-warning: #F59E0B;
+  --aura-warning-bg: rgba(245, 158, 11, 0.16);
+  --aura-warning-text: #B45309;
+  --aura-info: #0EA5E9;
+  --aura-info-bg: rgba(14, 165, 233, 0.14);
+  --aura-info-text: #0369A1;
+
+  /* Light Glass Palette */
+  --aura-canvas-base: #ECEFF8;
+  --aura-canvas-mesh:
+    radial-gradient(circle at 8% 12%, rgba(166, 198, 255, 0.58) 0%, transparent 45%),
+    radial-gradient(circle at 4% 85%, rgba(230, 156, 246, 0.58) 0%, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(252, 214, 194, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 86% 88%, rgba(182, 232, 222, 0.54) 0%, transparent 46%),
+    radial-gradient(circle at 50% 48%, rgba(244, 241, 253, 0.72) 0%, transparent 60%);
+
+  --aura-glass-bg: rgba(255, 255, 255, 0.74);
+  --aura-glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --aura-glass-sidebar: rgba(255, 255, 255, 0.48);
+  --aura-glass-input: rgba(255, 255, 255, 0.78);
+  --aura-glass-hover: rgba(255, 255, 255, 0.85);
+  --aura-glass-border: rgba(255, 255, 255, 0.86);
+  --aura-divider: rgba(148, 163, 184, 0.20);
+  --aura-row-hover: rgba(43, 127, 255, 0.045);
+
+  --aura-text: #111827;
+  --aura-text-secondary: #334155;
+  --aura-text-muted: #64748B;
+  --aura-icon-muted: #64748B;
+
+  --aura-shadow-card: 0 10px 30px -6px rgba(30, 41, 82, 0.06), 0 2px 8px rgba(30, 41, 82, 0.03);
+  --aura-shadow-card-hover: 0 16px 36px -8px rgba(43, 127, 255, 0.13), 0 4px 12px rgba(30, 41, 82, 0.05);
+  --aura-shadow-dropdown: 0 18px 42px -10px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.06);
+
+  --aura-radius-xl: 20px;
+  --aura-radius-lg: 16px;
+  --aura-radius-md: 12px;
+  --aura-radius-sm: 9px;
+
+  /* Keep compatibility with UltimatePOS CSS vars */
+  --theme-700: #2B7FFF;
+  --theme-800: #1D6DF2;
+  --theme-900: #1558CE;
+}
+
+/* Dark Glass Mode */
+html.aura-dark {
+  --aura-canvas-base: #0B1120;
+  --aura-canvas-mesh:
+    radial-gradient(circle at 10% 15%, rgba(43, 127, 255, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 6% 86%, rgba(168, 85, 247, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(244, 114, 182, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 85% 86%, rgba(16, 185, 129, 0.16) 0%, transparent 46%);
+
+  --aura-glass-bg: rgba(18, 26, 46, 0.76);
+  --aura-glass-bg-strong: rgba(22, 32, 56, 0.94);
+  --aura-glass-sidebar: rgba(15, 22, 40, 0.72);
+  --aura-glass-input: rgba(15, 23, 42, 0.75);
+  --aura-glass-hover: rgba(30, 41, 68, 0.85);
+  --aura-glass-border: rgba(148, 163, 184, 0.18);
+  --aura-divider: rgba(148, 163, 184, 0.16);
+  --aura-row-hover: rgba(43, 127, 255, 0.10);
+
+  --aura-text: #F8FAFC;
+  --aura-text-secondary: #CBD5E1;
+  --aura-text-muted: #94A3B8;
+  --aura-icon-muted: #94A3B8;
+
+  --aura-success-bg: rgba(16, 185, 129, 0.22);
+  --aura-success-text: #6EE7B7;
+  --aura-danger-bg: rgba(239, 68, 68, 0.22);
+  --aura-danger-text: #FCA5A5;
+  --aura-warning-bg: rgba(245, 158, 11, 0.22);
+  --aura-warning-text: #FCD34D;
+  --aura-info-bg: rgba(14, 165, 233, 0.22);
+  --aura-info-text: #7DD3FC;
+
+  --aura-shadow-card: 0 12px 32px -6px rgba(0, 0, 0, 0.42);
+  --aura-shadow-card-hover: 0 18px 40px -8px rgba(43, 127, 255, 0.25);
+  --aura-shadow-dropdown: 0 20px 44px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+   1. Base Canvas & Typography
+   ========================================================================== */
+html,
+body {
+  font-family: var(--aura-font) !important;
+  color: var(--aura-text);
+  background-color: var(--aura-canvas-base) !important;
+  background-image: var(--aura-canvas-mesh) !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.thetop,
+.thetop > main,
+#scrollable-container,
+.content-wrapper,
+.right-side {
+  background: transparent !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.content-header > h1 {
+  font-family: var(--aura-font) !important;
+  color: var(--aura-text);
+  letter-spacing: -0.02em;
+}
+
+.content-header > h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.content-header > h1 > small {
+  color: var(--aura-text-muted);
+  font-weight: 500;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.26);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(43, 127, 255, 0.45);
+}
+
+/* ==========================================================================
+   2. Frosted Glass Sidebar Rail (Reference Left Panel)
+   ========================================================================== */
+aside.side-bar {
+  background: var(--aura-glass-sidebar) !important;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-inline-end: 1px solid var(--aura-glass-border) !important;
+  box-shadow: 4px 0 24px rgba(30, 41, 82, 0.04);
+  transition: background-color 0.25s ease, width 0.2s ease;
+}
+
+.aura-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 16px 12px 16px;
+  border: none !important;
+  background: transparent !important;
+  text-decoration: none !important;
+}
+
+.aura-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2B7FFF 0%, #5B9CFF 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--aura-primary-shadow);
+  flex-shrink: 0;
+}
+
+.aura-brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--aura-text);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.aura-brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--aura-success);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
+}
+
+/* Sidebar Search Pill */
+.aura-sidebar-search-wrap {
+  padding: 4px 14px 10px 14px;
+  border: none !important;
+}
+
+.aura-sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--aura-glass-input);
+  border: 1px solid var(--aura-glass-border);
+  box-shadow: 0 2px 8px rgba(30, 41, 82, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aura-sidebar-search:focus-within {
+  border-color: var(--aura-primary);
+  box-shadow: 0 0 0 3px var(--aura-primary-ring);
+}
+
+.aura-sidebar-search input {
+  color: var(--aura-text) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+.aura-sidebar-search input::placeholder {
+  color: var(--aura-text-muted) !important;
+}
+
+.aura-kbd-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--aura-text-muted);
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 6px;
+  padding: 2px 5px;
+  line-height: 1;
+}
+
+/* Sidebar Menu List */
+#side-bar {
+  border: none !important;
+  padding: 4px 12px 12px 12px !important;
+}
+
+#side-bar > a,
+#side-bar > div > a.drop_down {
+  border-radius: 12px !important;
+  padding: 9px 12px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: var(--aura-text-secondary) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  margin-bottom: 2px;
+}
+
+#side-bar a svg,
+#side-bar a i {
+  color: var(--aura-icon-muted) !important;
+  transition: color 0.2s ease;
+}
+
+#side-bar .theme-sidebar-hover:hover {
+  background: var(--aura-glass-hover) !important;
+  color: var(--aura-text) !important;
+  box-shadow: 0 2px 8px rgba(30, 41, 82, 0.04);
+}
+
+#side-bar .theme-sidebar-hover:hover svg,
+#side-bar .theme-sidebar-hover:hover i {
+  color: var(--aura-primary) !important;
+}
+
+/* Active Sidebar Pill — Signature Vibrant Azure Blue from Reference */
+#side-bar a.theme-sidebar-active,
+#side-bar a.theme-sidebar-active:hover,
+#side-bar a.theme-sidebar-active:focus {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: var(--aura-primary-shadow) !important;
+}
+
+#side-bar a.theme-sidebar-active svg,
+#side-bar a.theme-sidebar-active i,
+#side-bar a.theme-sidebar-active:hover svg,
+#side-bar a.theme-sidebar-active:hover i {
+  color: #ffffff !important;
+}
+
+/* Sidebar Submenu Children */
+#side-bar .chiled {
+  margin-top: 4px !important;
+  margin-bottom: 6px !important;
+}
+
+#side-bar .chiled > div:first-child {
+  background-color: var(--aura-divider) !important;
+}
+
+#side-bar .chiled a {
+  border-radius: 9px;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  color: var(--aura-text-muted) !important;
+}
+
+#side-bar .chiled a:hover {
+  background: var(--aura-primary-soft);
+  color: var(--aura-primary) !important;
+}
+
+#side-bar .chiled a.theme-sidebar-child-active {
+  background: var(--aura-primary-soft);
+  color: var(--aura-primary) !important;
+  font-weight: 600 !important;
+}
+
+/* Sidebar Bottom Footer (Dark Mode Toggle + User Mini Card) */
+.aura-sidebar-footer {
+  padding: 10px 14px 14px 14px;
+  border-top: 1px solid var(--aura-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.aura-sidebar-util-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 11px;
+  color: var(--aura-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background 0.18s ease, color 0.18s ease;
+  cursor: pointer;
+}
+
+.aura-sidebar-util-row:hover {
+  background: var(--aura-glass-hover);
+  color: var(--aura-text);
+}
+
+/* Dark Mode Toggle Switch */
+.aura-switch {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.38);
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.aura-switch::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.aura-dark .aura-switch {
+  background: var(--aura-primary);
+}
+
+html.aura-dark .aura-switch::after {
+  transform: translateX(16px);
+}
+
+.aura-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-top: 2px;
+  border-radius: 13px;
+  background: var(--aura-glass-bg);
+  border: 1px solid var(--aura-glass-border);
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+}
+
+.aura-sidebar-profile:hover {
+  background: var(--aura-glass-bg-strong);
+  box-shadow: var(--aura-shadow-card);
+}
+
+.aura-avatar-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2B7FFF 0%, #8B5CF6 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.aura-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   3. Floating Airy Top Header Bar (Reference Top Bar)
+   ========================================================================== */
+.theme-header-bg {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+
+.aura-topbar {
+  background: transparent !important;
+  border-bottom: 1px solid var(--aura-divider) !important;
+  padding: 12px 24px !important;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+}
+
+.aura-topbar-greeting h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--aura-text);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.aura-topbar-greeting p {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--aura-text-muted);
+  margin: 1px 0 0 0;
+}
+
+/* Frosted Glass Icon & Pill Buttons in Topbar */
+.aura-glass-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 11px !important;
+  background: var(--aura-glass-bg) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--aura-glass-border) !important;
+  color: var(--aura-text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(30, 41, 82, 0.05);
+  transition: all 0.2s ease !important;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+
+.aura-glass-btn--icon {
+  width: 38px;
+  padding: 0;
+  border-radius: 999px !important;
+}
+
+.aura-glass-btn:hover,
+.aura-glass-btn:focus {
+  background: var(--aura-glass-bg-strong) !important;
+  color: var(--aura-primary) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(43, 127, 255, 0.14);
+}
+
+.aura-primary-cta {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: var(--aura-primary-shadow);
+  transition: all 0.2s ease !important;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+
+.aura-primary-cta:hover,
+.aura-primary-cta:focus {
+  background: linear-gradient(135deg, #1D6DF2 0%, #2B7FFF 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -4px rgba(43, 127, 255, 0.52);
+}
+
+/* ==========================================================================
+   4. Dashboard KPI Cards (Reference Sparkline Cards)
+   ========================================================================== */
+.aura-kpi-card {
+  position: relative;
+  background: var(--aura-glass-bg) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: var(--aura-radius-xl) !important;
+  box-shadow: var(--aura-shadow-card) !important;
+  padding: 20px 22px !important;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease !important;
+}
+
+.aura-kpi-card:hover {
+  transform: translateY(-3px);
+  background: var(--aura-glass-bg-strong) !important;
+  box-shadow: var(--aura-shadow-card-hover) !important;
+}
+
+.aura-kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.aura-kpi-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aura-text-muted);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aura-kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aura-kpi-icon--blue   { background: var(--aura-primary-soft); color: var(--aura-primary); }
+.aura-kpi-icon--green  { background: var(--aura-success-bg); color: var(--aura-success); }
+.aura-kpi-icon--amber  { background: var(--aura-warning-bg); color: var(--aura-warning); }
+.aura-kpi-icon--rose   { background: var(--aura-danger-bg); color: var(--aura-danger); }
+
+.aura-kpi-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aura-kpi-value {
+  font-family: var(--aura-font) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.65rem !important;
+  font-weight: 800 !important;
+  color: var(--aura-text) !important;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0 0 6px 0;
+}
+
+.aura-kpi-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.aura-kpi-sub--up   { color: var(--aura-success-text); background: var(--aura-success-bg); }
+.aura-kpi-sub--down { color: var(--aura-danger-text); background: var(--aura-danger-bg); }
+.aura-kpi-sub--warn { color: var(--aura-warning-text); background: var(--aura-warning-bg); }
+.aura-kpi-sub--info { color: var(--aura-primary); background: var(--aura-primary-soft); }
+
+.aura-sparkline {
+  width: 78px;
+  height: 36px;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   5. Global Glass Cards, Boxes, Widgets, Modals & Dropdowns
+   ========================================================================== */
+.box,
+.panel,
+.info-box,
+.small-box,
+.tw-bg-white.tw-rounded-xl,
+.tw-bg-white.tw-rounded-2xl,
+.nav-tabs-custom,
+.pos-header > div {
+  background: var(--aura-glass-bg) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: var(--aura-radius-xl) !important;
+  box-shadow: var(--aura-shadow-card) !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+
+.box {
+  border-top: 1px solid var(--aura-glass-border) !important;
+  margin-bottom: 20px;
+}
+
+.box-header,
+.box-header.with-border {
+  border-bottom: 1px solid var(--aura-divider) !important;
+  padding: 16px 20px !important;
+  background: transparent !important;
+}
+
+.box-header .box-title {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: var(--aura-text) !important;
+}
+
+.box-body {
+  padding: 18px 20px !important;
+}
+
+.box-footer {
+  background: transparent !important;
+  border-top: 1px solid var(--aura-divider) !important;
+}
+
+/* Chart inner containers (remove harsh dashed gray box on dashboard) */
+.tw-border-dashed.tw-bg-gray-50 {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Modals */
+.modal-content {
+  background: var(--aura-glass-bg-strong) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: var(--aura-radius-xl) !important;
+  box-shadow: var(--aura-shadow-dropdown) !important;
+  overflow: hidden;
+  color: var(--aura-text);
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--aura-divider) !important;
+  padding: 18px 22px !important;
+  background: transparent !important;
+}
+
+.modal-title {
+  font-weight: 700 !important;
+  color: var(--aura-text) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--aura-divider) !important;
+  padding: 14px 22px !important;
+  background: transparent !important;
+}
+
+.modal-backdrop.in,
+.modal-backdrop.show {
+  backdrop-filter: blur(4px);
+}
+
+/* Dropdown Menus & Popovers */
+.dropdown-menu,
+.tw-dw-dropdown-content,
+.popover {
+  background: var(--aura-glass-bg-strong) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--aura-shadow-dropdown) !important;
+  color: var(--aura-text) !important;
+}
+
+.dropdown-menu > li > a {
+  color: var(--aura-text-secondary) !important;
+  border-radius: 8px;
+  padding: 7px 12px !important;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dropdown-menu > li > a:hover,
+.dropdown-menu > li > a:focus {
+  background: var(--aura-primary-soft) !important;
+  color: var(--aura-primary) !important;
+}
+
+/* ==========================================================================
+   6. Buttons (Primary Azure Blue + Frosted Glass Secondary)
+   ========================================================================== */
+.btn,
+.tw-dw-btn {
+  border-radius: 10px !important;
+  font-family: var(--aura-font) !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+  letter-spacing: -0.01em;
+}
+
+.btn-primary,
+.tw-dw-btn-primary,
+.tw-bg-gradient-to-r.tw-from-indigo-600:not(.tw-bg-clip-text),
+.tw-bg-gradient-to-r.tw-from-indigo-500:not(.tw-bg-clip-text) {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px -4px rgba(43, 127, 255, 0.42);
+}
+
+a.tw-bg-clip-text,
+span.tw-bg-clip-text {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--aura-primary) !important;
+  font-weight: 600 !important;
+}
+
+a.tw-bg-clip-text:hover,
+span.tw-bg-clip-text:hover {
+  color: var(--aura-primary-hover) !important;
+  text-decoration: underline !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.tw-dw-btn-primary:hover {
+  background: linear-gradient(135deg, #1D6DF2 0%, #2B7FFF 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -4px rgba(43, 127, 255, 0.50);
+}
+
+.btn-default,
+.tw-dw-btn-outline.tw-dw-btn-neutral {
+  background: var(--aura-glass-bg) !important;
+  border: 1px solid var(--aura-divider) !important;
+  color: var(--aura-text-secondary) !important;
+}
+
+.btn-default:hover {
+  background: var(--aura-glass-bg-strong) !important;
+  border-color: var(--aura-primary) !important;
+  color: var(--aura-primary) !important;
+}
+
+.btn-success,
+.tw-dw-btn-success {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px -4px rgba(16, 185, 129, 0.36);
+}
+
+.btn-danger,
+.tw-dw-btn-error {
+  background: linear-gradient(135deg, #F43F5E 0%, #EF4444 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.btn-info,
+.tw-dw-btn-info {
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.btn-warning,
+.tw-dw-btn-warning {
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%) !important;
+  border-color: transparent !important;
+  color: #111827 !important;
+}
+
+/* ==========================================================================
+   7. Tables, DataTables, Status Pills & Pagination (Reference Bottom Right)
+   ========================================================================== */
+.table {
+  color: var(--aura-text-secondary) !important;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.table > thead > tr > th,
+table.dataTable thead th {
+  background: rgba(148, 163, 184, 0.08) !important;
+  color: var(--aura-text-muted) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-top: none !important;
+  border-bottom: 1px solid var(--aura-divider) !important;
+  padding: 12px 14px !important;
+}
+
+.table > thead > tr > th:first-child { border-top-left-radius: 10px; }
+.table > thead > tr > th:last-child  { border-top-right-radius: 10px; }
+
+.table > tbody > tr > td,
+table.dataTable tbody td {
+  border-top: none !important;
+  border-bottom: 1px solid var(--aura-divider) !important;
+  padding: 12px 14px !important;
+  vertical-align: middle !important;
+  color: var(--aura-text) !important;
+  font-size: 13.5px;
+  background: transparent !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd),
+table.dataTable.stripe tbody tr.odd,
+table.dataTable.display tbody tr.odd {
+  background-color: transparent !important;
+}
+
+.table > tbody > tr:hover > td,
+table.dataTable tbody tr:hover td {
+  background-color: var(--aura-row-hover) !important;
+}
+
+.table > tfoot > tr > td,
+.table > tfoot > tr > th {
+  background: rgba(43, 127, 255, 0.06) !important;
+  color: var(--aura-text) !important;
+  font-weight: 700;
+  border-top: 1px solid var(--aura-divider) !important;
+}
+
+/* Soft Pastel Status Pills matching Reference ("Complete" mint / "Pending" rose) */
+.label,
+.badge {
+  border-radius: 8px !important;
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+}
+
+.label-success,
+.bg-green,
+.bg-light-green {
+  background-color: var(--aura-success-bg) !important;
+  color: var(--aura-success-text) !important;
+}
+
+.label-danger,
+.bg-red {
+  background-color: var(--aura-danger-bg) !important;
+  color: var(--aura-danger-text) !important;
+}
+
+.label-warning,
+.bg-yellow,
+.bg-orange {
+  background-color: var(--aura-warning-bg) !important;
+  color: var(--aura-warning-text) !important;
+}
+
+.label-info,
+.bg-aqua,
+.bg-light-blue {
+  background-color: var(--aura-info-bg) !important;
+  color: var(--aura-info-text) !important;
+}
+
+/* DataTables Controls & Signature Blue Rounded Pagination */
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+  background: var(--aura-glass-input) !important;
+  border: 1px solid var(--aura-divider) !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  color: var(--aura-text) !important;
+  outline: none !important;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus,
+.dataTables_wrapper .dataTables_length select:focus {
+  border-color: var(--aura-primary) !important;
+  box-shadow: 0 0 0 3px var(--aura-primary-ring) !important;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+  color: var(--aura-text-muted) !important;
+  font-size: 13px;
+}
+
+.pagination > li > a,
+.pagination > li > span {
+  border-radius: 9px !important;
+  margin: 0 3px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--aura-text-secondary) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  min-width: 32px;
+  text-align: center;
+  transition: all 0.18s ease;
+}
+
+.pagination > li > a:hover {
+  background: var(--aura-glass-hover) !important;
+  color: var(--aura-primary) !important;
+}
+
+.pagination > .active > a,
+.pagination > .active > a:hover,
+.pagination > .active > span {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(43, 127, 255, 0.38) !important;
+}
+
+/* ==========================================================================
+   8. Inputs, Select2, Tabs & Alerts
+   ========================================================================== */
+.form-control,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="date"],
+select,
+textarea {
+  background-color: var(--aura-glass-input) !important;
+  border: 1px solid var(--aura-divider) !important;
+  border-radius: 10px !important;
+  color: var(--aura-text) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--aura-primary) !important;
+  box-shadow: 0 0 0 3px var(--aura-primary-ring) !important;
+  outline: none !important;
+}
+
+.input-group-addon {
+  background: rgba(148, 163, 184, 0.12) !important;
+  border: 1px solid var(--aura-divider) !important;
+  color: var(--aura-text-muted) !important;
+  border-radius: 10px;
+}
+
+.input-group > .input-group-addon:first-child {
+  border-radius: 10px 0 0 10px !important;
+  border-right: none !important;
+}
+
+.input-group > .form-control:last-child,
+.input-group > .select2-container:last-child .select2-selection--single {
+  border-radius: 0 10px 10px 0 !important;
+}
+
+.input-group > .form-control:first-child {
+  border-radius: 10px 0 0 10px !important;
+}
+
+.input-group > .input-group-addon:last-child,
+.input-group > .input-group-btn:last-child > .btn {
+  border-radius: 0 10px 10px 0 !important;
+}
+
+label {
+  color: var(--aura-text-secondary);
+  font-weight: 600;
+}
+
+/* Select2 Glass Polish */
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+  background-color: var(--aura-glass-input) !important;
+  border: 1px solid var(--aura-divider) !important;
+  border-radius: 10px !important;
+  min-height: 36px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: var(--aura-text) !important;
+  line-height: 34px;
+}
+
+.select2-dropdown {
+  background: var(--aura-glass-bg-strong) !important;
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--aura-shadow-dropdown) !important;
+  color: var(--aura-text) !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background-color: var(--aura-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Nav Tabs (Segmented Glass Pills) */
+.nav-tabs {
+  border-bottom: 1px solid var(--aura-divider) !important;
+  gap: 6px;
+}
+
+.nav-tabs > li > a {
+  border: none !important;
+  border-radius: 10px 10px 0 0 !important;
+  color: var(--aura-text-muted) !important;
+  font-weight: 600 !important;
+  padding: 10px 16px !important;
+  transition: all 0.2s ease;
+}
+
+.nav-tabs > li > a:hover {
+  background: var(--aura-primary-soft) !important;
+  color: var(--aura-primary) !important;
+}
+
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover,
+.nav-tabs > li.active > a:focus {
+  background: var(--aura-primary-soft) !important;
+  color: var(--aura-primary) !important;
+  border-bottom: 2px solid var(--aura-primary) !important;
+}
+
+/* ==========================================================================
+   9. POS Screen Enhancements
+   ========================================================================== */
+.pos_product_div .product_box {
+  background: var(--aura-glass-bg) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--aura-shadow-card);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+}
+
+.pos_product_div .product_box:hover {
+  transform: translateY(-2px);
+  border-color: var(--aura-primary) !important;
+  box-shadow: var(--aura-shadow-card-hover);
+}
+
+.pos-form-actions {
+  background: var(--aura-glass-bg-strong) !important;
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--aura-glass-border) !important;
+  box-shadow: 0 -8px 28px rgba(30, 41, 82, 0.08);
+}
+
+/* ==========================================================================
+   10. Auth, Login, Register & Welcome Screens
+   ========================================================================== */
+body.aura-auth-page {
+  min-height: 100vh;
+  background-color: var(--aura-canvas-base) !important;
+  background-image: var(--aura-canvas-mesh) !important;
+  background-attachment: fixed !important;
+}
+
+.aura-auth-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--aura-text) !important;
+  background: var(--aura-glass-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--aura-glass-border);
+  box-shadow: var(--aura-shadow-card);
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+}
+
+.aura-auth-nav-link:hover {
+  background: var(--aura-glass-bg-strong);
+  color: var(--aura-primary) !important;
+  transform: translateY(-1px);
+}
+
+.aura-auth-nav-link--primary {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%);
+  color: #ffffff !important;
+  border-color: transparent;
+  box-shadow: var(--aura-primary-shadow);
+}
+
+.aura-auth-nav-link--primary:hover {
+  background: linear-gradient(135deg, #1D6DF2 0%, #2B7FFF 100%);
+  color: #ffffff !important;
+}
+
+.aura-auth-card {
+  background: var(--aura-glass-bg-strong) !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--aura-glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 60px -12px rgba(30, 41, 82, 0.14), 0 4px 16px rgba(30, 41, 82, 0.05) !important;
+}
+
+/* Welcome Hero Layout */
+.aura-welcome-wrap {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.aura-welcome-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 52px 44px;
+  text-align: center;
+}
+
+.aura-welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 22px;
+  background: var(--aura-primary-soft);
+  color: var(--aura-primary);
+}
+
+/* Helper utility fallbacks (not present in precompiled Tailwind bundle) */
+.aura-icon-sm { width: 14px; height: 14px; }
+.aura-dropdown-panel { z-index: 50 !important; }
+.aura-profile-name-truncate { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aura-subtext-xs { font-size: 11px; line-height: 1.3; }
+.aura-location-select-wrap { min-width: 185px; }
+
+/* Registration Wizard Steps */
+.wizard > .steps .current a,
+.wizard > .steps .current a:hover,
+.wizard > .steps .current a:active {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--aura-primary-shadow);
+}
+
+.wizard > .steps .done a,
+.wizard > .steps .done a:hover {
+  background: var(--aura-primary-soft) !important;
+  color: var(--aura-primary) !important;
+  border-radius: 12px !important;
+}
+
+.wizard > .steps .disabled a {
+  background: var(--aura-glass-bg) !important;
+  color: var(--aura-text-muted) !important;
+  border-radius: 12px !important;
+}
+
+.wizard > .content {
+  background: transparent !important;
+}
+
+.wizard > .actions a,
+.wizard > .actions a:hover {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  border-radius: 11px !important;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   11. Dark Mode Contrast Overrides for Tailwind Utility Classes
+   ========================================================================== */
+html.aura-dark .tw-text-gray-900,
+html.aura-dark .tw-text-black,
+html.aura-dark .tw-text-\[\#1e1e1e\],
+html.aura-dark .text-black {
+  color: var(--aura-text) !important;
+}
+
+html.aura-dark .tw-text-gray-600,
+html.aura-dark .tw-text-gray-700,
+html.aura-dark .tw-text-gray-500,
+html.aura-dark .text-muted {
+  color: var(--aura-text-muted) !important;
+}
+
+html.aura-dark .tw-bg-white,
+html.aura-dark .bg-white {
+  background-color: var(--aura-glass-bg) !important;
+}
+
+html.aura-dark .tw-bg-gray-100,
+html.aura-dark .tw-bg-gray-50 {
+  background-color: rgba(30, 41, 68, 0.55) !important;
+}
+
+html.aura-dark .tw-border-gray-200,
+html.aura-dark .tw-ring-gray-200 {
+  border-color: var(--aura-divider) !important;
+}
+
+/* ==========================================================================
+   12. Accessibility, Reduced Motion & Print Safety
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  html, body, .box, .panel, .aura-kpi-card, .modal-content {
+    background: #ffffff !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+  .aura-topbar, .aura-sidebar-footer {
+    display: none !important;
+  }
+}
