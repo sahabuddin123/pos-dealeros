@@ -150,4 +150,30 @@ class UserController extends Controller
 
         return redirect('user/profile')->with('status', $output);
     }
+
+    /**
+     * Switch authenticated user interface language from topbar.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function switchLanguage(Request $request)
+    {
+        $lang = $request->input('language');
+        $langs = config('constants.langs', []);
+
+        if (! is_string($lang) || ! array_key_exists($lang, $langs)) {
+            return redirect()->back();
+        }
+
+        $request->session()->put('user.language', $lang);
+
+        if (config('app.env') !== 'demo') {
+            $user_id = $request->session()->get('user.id');
+            if (! empty($user_id)) {
+                User::where('id', $user_id)->update(['language' => $lang]);
+            }
+        }
+
+        return redirect()->back();
+    }
 }

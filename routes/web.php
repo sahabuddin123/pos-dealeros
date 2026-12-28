@@ -158,6 +158,7 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/user/profile', [UserController::class, 'getProfile'])->name('user.getProfile');
     Route::post('/user/update', [UserController::class, 'updateProfile'])->name('user.updateProfile');
     Route::post('/user/update-password', [UserController::class, 'updatePassword'])->name('user.updatePassword');
+    Route::post('/user/switch-language', [UserController::class, 'switchLanguage'])->name('user.switchLanguage');
 
     Route::resource('brands', BrandController::class);
 

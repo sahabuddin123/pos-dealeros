@@ -156,6 +156,8 @@
 
             @include('layouts.partials.header-notifications')
 
+            @include('layouts.partials.topbar-language')
+
             <!-- Date Pill -->
             <span class="tw-hidden xl:tw-inline-flex aura-glass-btn" style="cursor: default; font-variant-numeric: tabular-nums;">
                 <svg aria-hidden="true" class="tw-size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">

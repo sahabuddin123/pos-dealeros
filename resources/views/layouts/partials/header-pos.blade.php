@@ -262,6 +262,8 @@
                 </button>
             @endcan
 
+            @include('layouts.partials.topbar-language', ['is_pos_header' => true])
+
         </div>
     </div>
 </div>
