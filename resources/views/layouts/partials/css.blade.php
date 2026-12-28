@@ -76,6 +76,10 @@
     #side-bar .theme-sidebar-child-active {
         color: var(--theme-700);
     }
+    .aura-theme-icon-sun { display: none !important; }
+    .aura-theme-icon-moon { display: inline-block !important; }
+    html.aura-dark .aura-theme-icon-sun { display: inline-block !important; }
+    html.aura-dark .aura-theme-icon-moon { display: none !important; }
 </style>
 
 <link rel="stylesheet" href="{{ asset('css/vendor.css?v='.$asset_v) }}">
@@ -89,7 +93,7 @@
 <!-- app css -->
 <link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
 <!-- Aura Glassmorphism Design System -->
-<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_19') }}">
+<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_20') }}">
 
 @if(isset($pos_layout) && $pos_layout)
 	<style type="text/css">

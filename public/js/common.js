@@ -46,10 +46,18 @@ $(document).ready(function () {
         }
     });
 
+    function syncThemeIcons() {
+        var isDark = document.documentElement.classList.contains('aura-dark');
+        $('.aura-theme-icon-moon').toggleClass('tw-hidden', isDark);
+        $('.aura-theme-icon-sun').toggleClass('tw-hidden', !isDark);
+    }
+    syncThemeIcons();
+
     $(document).on('click', '.js-aura-theme-toggle', function (e) {
         e.preventDefault();
         var isDark = document.documentElement.classList.toggle('aura-dark');
         localStorage.setItem('aura_theme_mode', isDark ? 'dark' : 'light');
+        syncThemeIcons();
     });
 
     function closeAllHeaderMenus(exceptEl) {
