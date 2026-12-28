@@ -314,15 +314,26 @@
     var $info = $('#pwa_catalog_sync_info');
     if ($info.length) {
       if (_activeCatalog && _activeCatalog.synced_at) {
-        var prodCount = (_activeCatalog.products || []).length;
+        var variationsList = _activeCatalog.products || [];
+        var uniqueProdIds = {};
+        for (var ui = 0; ui < variationsList.length; ui++) {
+          if (variationsList[ui] && variationsList[ui].product_id) {
+            uniqueProdIds[String(variationsList[ui].product_id)] = true;
+          }
+        }
+        var uniqueProdCount = Object.keys(uniqueProdIds).length;
+        var varCount = variationsList.length;
         var custCount = (_activeCatalog.customers || []).length;
         var supCount = (_activeCatalog.suppliers || []).length;
         var accCount = (_activeCatalog.accounts || []).length;
+        var bizName = (_activeCatalog.business && _activeCatalog.business.name) ? _activeCatalog.business.name : '';
         var dt = new Date(_activeCatalog.synced_at).toLocaleString();
         $info.html(
           '<div class="tw-text-xs tw-text-slate-600">' +
+            (bizName ? '<span class="tw-font-semibold tw-text-slate-800">' + escapeHtml(bizName) + '</span> — ' : '') +
             t('Offline Data Ready: ', 'অফলাইন ডেটা প্রস্তুত: ') +
-            '<strong>' + prodCount + '</strong> ' + t('products', 'পণ্য') + ', ' +
+            '<strong>' + uniqueProdCount + '</strong> ' + t('products', 'পণ্য') +
+            (varCount !== uniqueProdCount ? ' (' + varCount + ' ' + t('SKUs/variations', 'ভ্যারিয়েশন') + ')' : '') + ', ' +
             '<strong>' + custCount + '</strong> ' + t('customers', 'ক্রেতা') + ', ' +
             '<strong>' + supCount + '</strong> ' + t('suppliers', 'সরবরাহকারী') + ', ' +
             '<strong>' + accCount + '</strong> ' + t('accounts', 'অ্যাকাউন্ট') +
