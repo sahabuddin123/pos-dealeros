@@ -677,7 +677,8 @@ html.aura-dark {
   }
 
   body.lockscreen[data-hm-pos-tab="catalog"] .hm-pos-cart-section,
-  body.lockscreen[data-hm-pos-tab="catalog"] .pos_form_totals {
+  body.lockscreen[data-hm-pos-tab="catalog"] .pos_form_totals,
+  body.lockscreen[data-hm-pos-tab="catalog"] .pos-form-actions {
     display: none !important;
   }
 
@@ -724,6 +725,11 @@ html.aura-dark {
   }
 
   /* Fix Products & Report DataTable mobile overflow + clipping at 390px */
+  html, body, .content-wrapper, .content, #scrollable-container {
+    overflow-x: clip !important;
+    max-width: 100vw !important;
+  }
+
   .table-responsive,
   .dataTables_wrapper,
   .dataTables_scroll,
@@ -732,6 +738,10 @@ html.aura-dark {
     max-width: 100% !important;
     width: 100% !important;
     border: 0 !important;
+  }
+
+  #product_table > tbody > tr > td:empty {
+    display: none !important;
   }
 
   .dataTables_scrollHead {
