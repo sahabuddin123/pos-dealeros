@@ -156,6 +156,18 @@
 
             @include('layouts.partials.header-notifications')
 
+            <button type="button" id="pwa_status_btn" title="{{ app()->getLocale() === 'bn' ? 'অফলাইন বিলিং ও সিঙ্ক' : 'Offline Billing & Sync' }}"
+                class="js-pwa-status-btn pwa-pill pwa-pill--online aura-glass-btn">
+                <span class="pwa-status-dot"></span>
+                <span class="js-pwa-status-label">{{ app()->getLocale() === 'bn' ? 'অনলাইন' : 'Online' }}</span>
+            </button>
+
+            <button type="button" id="pwa_install_btn" title="{{ app()->getLocale() === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install App' }}"
+                class="js-pwa-install-btn tw-hidden aura-glass-btn">
+                <i class="fa fa-download" aria-hidden="true"></i>
+                <span>{{ app()->getLocale() === 'bn' ? 'অ্যাপ ইনস্টল' : 'Install App' }}</span>
+            </button>
+
             @include('layouts.partials.topbar-language')
 
             <!-- Date Pill -->

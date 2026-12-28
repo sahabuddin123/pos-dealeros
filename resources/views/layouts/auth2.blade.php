@@ -15,6 +15,10 @@
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#2B7FFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/pwa-icon-192.png') }}">
 
     <title>@yield('title') - {{ config('app.name', 'POS') }}</title>
 

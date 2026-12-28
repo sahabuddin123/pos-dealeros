@@ -48,6 +48,64 @@ function pos_serialize_positive_qty_form(form_obj) {
     }
 }
 
+function pos_apply_brand_bulk_result(result) {
+    if (result && result.success) {
+        if (result.count > 0 && result.html_content) {
+            var tbody = $('table#pos_table tbody');
+            var $inserted = $(result.html_content);
+            tbody.append($inserted);
+            $('input#product_row_count').val(result.next_row_count);
+            $inserted.filter('tr.product_row').each(function() {
+                var $row = $(this);
+                pos_each_row($row);
+                if (__getUnitMultiplier($row) > 1) {
+                    $row.find('select.sub_unit').trigger('change');
+                }
+                round_row_to_iraqi_dinnar($row);
+                __currency_convert_recursively($row);
+            });
+            pos_sync_empty_state();
+            pos_total_row();
+            pos_play_success_sound();
+            toastr.success(__translate('brand_products_loaded', { count: result.count }));
+        } else {
+            pos_sync_empty_state();
+            pos_total_row();
+            toastr.info(LANG.no_brand_products_found);
+        }
+    } else {
+        toastr.error((result && result.msg) ? result.msg : LANG.some_error_in_input_field);
+    }
+}
+
+function pos_handle_offline_queue(formObj, serializedData, statusParam) {
+    if (!window.DealerOfflinePOS || typeof window.DealerOfflinePOS.queueOfflineSale !== 'function') {
+        enable_pos_form_actions();
+        toastr.error(LANG.some_error_in_input_field);
+        return;
+    }
+
+    window.DealerOfflinePOS.queueOfflineSale({
+        actionUrl: $(formObj).attr('action'),
+        formObj: formObj,
+        statusParam: statusParam,
+        serializedPayload: serializedData
+    }).then(function(record) {
+        $('#modal_payment').modal('hide');
+        var isBn = (document.documentElement.getAttribute('lang') || '').toLowerCase() === 'bn';
+        toastr.success(
+            (isBn ? 'অফলাইনে বিল সেভ হয়েছে (' : 'Saved offline (') +
+            record.receipt_no +
+            (isBn ? ')। অনলাইনে এলে অটো সিঙ্ক হবে।' : '). Will auto-sync when online.')
+        );
+        reset_pos_form();
+        enable_pos_form_actions();
+    }).catch(function() {
+        enable_pos_form_actions();
+        toastr.error(LANG.some_error_in_input_field);
+    });
+}
+
 function pos_load_brand_products_to_cart(brand_id) {
     if (!brand_id) {
         return;
@@ -88,6 +146,12 @@ function pos_load_brand_products_to_cart(brand_id) {
         price_group = $('#types_of_service_price_group').val();
     }
 
+    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+        var offlineRes = window.DealerOfflinePOS.getBrandBulkRows(brand_id, existing_variation_ids, product_row, price_group);
+        pos_apply_brand_bulk_result(offlineRes);
+        return;
+    }
+
     var is_direct_sell = $('input[name="is_direct_sale"]').length > 0 && $('input[name="is_direct_sale"]').val() == 1;
     var disable_qty_alert = $('#disable_qty_alert').length > 0;
     var is_sales_order = $('#sale_type').length && $('#sale_type').val() == 'sales_order';
@@ -115,35 +179,14 @@ function pos_load_brand_products_to_cart(brand_id) {
         },
         dataType: 'json',
         success: function(result) {
-            if (result && result.success) {
-                if (result.count > 0 && result.html_content) {
-                    var tbody = $('table#pos_table tbody');
-                    var $inserted = $(result.html_content);
-                    tbody.append($inserted);
-                    $('input#product_row_count').val(result.next_row_count);
-                    $inserted.filter('tr.product_row').each(function() {
-                        var $row = $(this);
-                        pos_each_row($row);
-                        if (__getUnitMultiplier($row) > 1) {
-                            $row.find('select.sub_unit').trigger('change');
-                        }
-                        round_row_to_iraqi_dinnar($row);
-                        __currency_convert_recursively($row);
-                    });
-                    pos_sync_empty_state();
-                    pos_total_row();
-                    pos_play_success_sound();
-                    toastr.success(__translate('brand_products_loaded', { count: result.count }));
-                } else {
-                    pos_sync_empty_state();
-                    pos_total_row();
-                    toastr.info(LANG.no_brand_products_found);
-                }
-            } else {
-                toastr.error((result && result.msg) ? result.msg : LANG.some_error_in_input_field);
-            }
+            pos_apply_brand_bulk_result(result);
         },
-        error: function() {
+        error: function(jqXHR) {
+            if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog()) {
+                var offlineRes = window.DealerOfflinePOS.getBrandBulkRows(brand_id, existing_variation_ids, product_row, price_group);
+                pos_apply_brand_bulk_result(offlineRes);
+                return;
+            }
             toastr.error(LANG.some_error_in_input_field);
         },
         complete: function() {
@@ -216,6 +259,10 @@ $(document).ready(function() {
         if ($('#types_of_service_id').length && $('#types_of_service_id').val()) {
             $('#types_of_service_id').change();
         }
+
+        if (window.DealerOfflinePOS) {
+            window.DealerOfflinePOS.syncCatalog(true);
+        }
     });
 
     //get customer
@@ -224,6 +271,22 @@ $(document).ready(function() {
             url: '/contacts/customers',
             dataType: 'json',
             delay: 250,
+            transport: function(params, success, failure) {
+                if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+                    success(window.DealerOfflinePOS.getCustomers(params.data ? params.data.q : ''));
+                    return { abort: function() {} };
+                }
+                var $request = $.ajax(params);
+                $request.then(success);
+                $request.fail(function(jqXHR) {
+                    if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog()) {
+                        success(window.DealerOfflinePOS.getCustomers(params.data ? params.data.q : ''));
+                    } else {
+                        failure.apply(this, arguments);
+                    }
+                });
+                return $request;
+            },
             data: function(params) {
                 return {
                     q: params.term, // search term
@@ -363,9 +426,24 @@ $(document).ready(function() {
                         is_serial_no = true;
                     }
                     
-                    $.getJSON(
-                        '/products/list',
-                        {
+                    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+                        var offlineMatches = window.DealerOfflinePOS.searchProducts(request.term, price_group);
+                        if (offlineMatches.length === 1 && offlineMatches[0].exact_sku) {
+                            $('#search_product').val('');
+                            var acOffline = $('#search_product').data('ui-autocomplete');
+                            if (acOffline) { acOffline.cache = {}; acOffline.term = ''; }
+                            pos_product_row(offlineMatches[0].variation_id);
+                            response([{ auto_added: true }]);
+                        } else {
+                            response(offlineMatches);
+                        }
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '/products/list',
+                        dataType: 'json',
+                        data: {
                             price_group: price_group,
                             location_id: $('input#location_id').val(),
                             term: request.term,
@@ -380,7 +458,7 @@ $(document).ready(function() {
                             disable_qty_alert: disable_qty_alert,
                             is_draft: is_draft
                         },
-                        function(data) {
+                        success: function(data) {
                             // Check if auto-add is enabled (single product found)
                             if (data.auto_add && data.row_data) {
                                 // Automatically add the product row
@@ -402,8 +480,15 @@ $(document).ready(function() {
                                 // Normal autocomplete response
                                 response(data.products || data);
                             }
+                        },
+                        error: function(jqXHR) {
+                            if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog()) {
+                                response(window.DealerOfflinePOS.searchProducts(request.term, price_group));
+                            } else {
+                                response([]);
+                            }
                         }
-                    );
+                    });
                 },
                 minLength: 2,
                 response: function(event, ui) {
@@ -776,14 +861,19 @@ $(document).ready(function() {
         }
 
         var data = pos_serialize_positive_qty_form(pos_form_obj);
-        data = data + '&status=draft';
         var url = pos_form_obj.attr('action');
 
         disable_pos_form_actions();
+
+        if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+            pos_handle_offline_queue(pos_form_obj, data, 'draft');
+            return;
+        }
+
         $.ajax({
             method: 'POST',
             url: url,
-            data: data,
+            data: data + '&status=draft',
             dataType: 'json',
             success: function(result) {
                 enable_pos_form_actions();
@@ -794,6 +884,14 @@ $(document).ready(function() {
                     toastr.error(result.msg);
                 }
             },
+            error: function(jqXHR) {
+                if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS) {
+                    pos_handle_offline_queue(pos_form_obj, data, 'draft');
+                    return;
+                }
+                enable_pos_form_actions();
+                toastr.error(LANG.some_error_in_input_field);
+            }
         });
     });
 
@@ -811,14 +909,19 @@ $(document).ready(function() {
         }
 
         var data = pos_serialize_positive_qty_form(pos_form_obj);
-        data = data + '&status=quotation';
         var url = pos_form_obj.attr('action');
 
         disable_pos_form_actions();
+
+        if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+            pos_handle_offline_queue(pos_form_obj, data, 'quotation');
+            return;
+        }
+
         $.ajax({
             method: 'POST',
             url: url,
-            data: data,
+            data: data + '&status=quotation',
             dataType: 'json',
             success: function(result) {
                 enable_pos_form_actions();
@@ -834,6 +937,14 @@ $(document).ready(function() {
                     toastr.error(result.msg);
                 }
             },
+            error: function(jqXHR) {
+                if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS) {
+                    pos_handle_offline_queue(pos_form_obj, data, 'quotation');
+                    return;
+                }
+                enable_pos_form_actions();
+                toastr.error(LANG.some_error_in_input_field);
+            }
         });
     });
 
@@ -1074,8 +1185,13 @@ $(document).ready(function() {
             if (cnf) {
                 disable_pos_form_actions();
 
-                var data = pos_serialize_positive_qty_form(form);
-                data = data + '&status=final';
+                var rawData = pos_serialize_positive_qty_form(form);
+                if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+                    pos_handle_offline_queue(form, rawData, 'final');
+                    return false;
+                }
+
+                var data = rawData + '&status=final';
                 var url = $(form).attr('action');
                 $.ajax({
                     method: 'POST',
@@ -1102,6 +1218,14 @@ $(document).ready(function() {
 
                         enable_pos_form_actions();
                     },
+                    error: function(jqXHR) {
+                        if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS) {
+                            pos_handle_offline_queue(form, rawData, 'final');
+                            return;
+                        }
+                        enable_pos_form_actions();
+                        toastr.error(LANG.some_error_in_input_field);
+                    }
                 });
             }
             return false;
@@ -2042,6 +2166,13 @@ function get_product_suggestion_list(category_id, brand_id, location_id, url = n
         $('#suggestion_page_loader').fadeOut(700);
         return false;
     }
+
+    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+        $items_container.append(window.DealerOfflinePOS.renderSuggestionGrid(category_id, brand_id, page));
+        $('#suggestion_page_loader').fadeOut(700);
+        return;
+    }
+
     $.ajax({
         method: 'GET',
         url: url,
@@ -2058,6 +2189,12 @@ function get_product_suggestion_list(category_id, brand_id, location_id, url = n
             $items_container.append(result);
             $('#suggestion_page_loader').fadeOut(700);
         },
+        error: function(jqXHR) {
+            if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog()) {
+                $items_container.append(window.DealerOfflinePOS.renderSuggestionGrid(category_id, brand_id, page));
+            }
+            $('#suggestion_page_loader').fadeOut(700);
+        }
     });
 }
 
@@ -2315,6 +2452,17 @@ function pos_product_row(variation_id = null, purchase_line_id = null, weighing_
             is_serial_no = true;
         }
         
+        if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog() && variation_id != null) {
+            var offProd = window.DealerOfflinePOS.getProduct(variation_id);
+            if (offProd) {
+                var offHtml = window.DealerOfflinePOS.buildProductRowHtml(offProd, (parseInt(product_row, 10) || 0) + 1, quantity, { priceGroupId: price_group, isSalesOrder: is_sales_order });
+                pos_insert_product_row({ success: true, html_content: offHtml, enable_sr_no: offProd.enable_sr_no });
+            } else {
+                toastr.error(LANG.no_products_found);
+            }
+            return;
+        }
+
         $.ajax({
             method: 'GET',
             url: '/sells/pos/get_product_row/' + variation_id + '/' + location_id,
@@ -2345,6 +2493,15 @@ function pos_product_row(variation_id = null, purchase_line_id = null, weighing_
                     }
                 }
             },
+            error: function(jqXHR) {
+                if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog() && variation_id != null) {
+                    var offProd = window.DealerOfflinePOS.getProduct(variation_id);
+                    if (offProd) {
+                        var offHtml = window.DealerOfflinePOS.buildProductRowHtml(offProd, (parseInt(product_row, 10) || 0) + 1, quantity, { priceGroupId: price_group, isSalesOrder: is_sales_order });
+                        pos_insert_product_row({ success: true, html_content: offHtml, enable_sr_no: offProd.enable_sr_no });
+                    }
+                }
+            }
         });
     }
 }

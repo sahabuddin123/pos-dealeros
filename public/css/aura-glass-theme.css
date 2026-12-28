@@ -1249,6 +1249,44 @@ body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty:hover {
   opacity: 1;
 }
 
+.pwa-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pwa-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.pwa-pill--online {
+  background: rgba(236, 253, 245, 0.95) !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+.pwa-pill--online .pwa-status-dot { background: #10b981; }
+
+.pwa-pill--offline {
+  background: rgba(255, 247, 237, 0.96) !important;
+  border-color: #fdba74 !important;
+  color: #c2410c !important;
+}
+.pwa-pill--offline .pwa-status-dot { background: #f97316; }
+
+.pwa-pill--pending {
+  background: rgba(254, 252, 232, 0.96) !important;
+  border-color: #fde047 !important;
+  color: #a16207 !important;
+}
+.pwa-pill--pending .pwa-status-dot { background: #eab308; }
+
 .pos-empty-cart-icon {
   width: 64px;
   height: 64px;

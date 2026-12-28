@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2B7FFF">
+  <title>Offline — Dealer OS POS</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #e0ecff 0%, #f8fafc 45%, #eef2ff 100%);
+      color: #0f172a; padding: 20px;
+    }
+    .card {
+      max-width: 440px; width: 100%; background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.85); border-radius: 22px;
+      padding: 32px 26px; text-align: center;
+      box-shadow: 0 20px 50px rgba(30, 41, 82, 0.12);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      background: #fff7ed; color: #c2410c; font-weight: 700; font-size: 12px; margin-bottom: 16px;
+      border: 1px solid #fed7aa;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; color: #1e293b; }
+    p { margin: 0 0 22px; font-size: 14px; color: #475569; line-height: 1.6; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 12px; font-weight: 700; font-size: 14px;
+      text-decoration: none; cursor: pointer; border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%); color: #fff;
+      box-shadow: 0 8px 18px rgba(43, 127, 255, 0.32);
+    }
+    .btn-secondary { background: #f1f5f9; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">অফলাইন মোড • Offline Mode</div>
+    <h1>ইন্টারনেট সংযোগ নেই</h1>
+    <p>আপনার ডিভাইসটি বর্তমানে অফলাইনে রয়েছে। আপনি সরাসরি অফলাইন POS বিলিং স্ক্রিন চালু করে বিল করতে পারবেন—ইন্টারনেট ফিরলে বিলগুলো অটোমেটিক সিঙ্ক হয়ে যাবে।</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/pos/create">অফলাইন POS খুলুন</a>
+      <button class="btn btn-secondary" type="button" onclick="window.location.reload()">আবার চেষ্টা করুন</button>
+    </div>
+  </div>
+</body>
+</html>

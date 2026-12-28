@@ -55,6 +55,7 @@ use App\Utils\TransactionUtil;
 use App\Variation;
 use App\Warranty;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -388,6 +389,21 @@ class SellPosController extends Controller
 
             if (!empty($input['products'])) {
                 $business_id = $request->session()->get('user.business_id');
+                $offline_client_id = trim((string) $request->input('offline_client_id', ''));
+                $offline_cache_key = null;
+                if ($offline_client_id !== '') {
+                    $offline_cache_key = "pos_offline_tx:{$business_id}:" . sha1($offline_client_id);
+                    $existing_tx_id = Cache::get($offline_cache_key);
+                    if (!empty($existing_tx_id)) {
+                        return [
+                            'success' => 1,
+                            'msg' => trans('sale.pos_sale_added'),
+                            'already_synced' => true,
+                            'receipt' => ['is_enabled' => false],
+                        ];
+                    }
+                }
+                unset($input['offline_client_id']);
 
                 //Check if subscribed or not, then check for users quota
                 if (!$this->moduleUtil->isSubscribed($business_id)) {
@@ -633,6 +649,10 @@ class SellPosController extends Controller
                 
 
                 DB::commit();
+
+                if (!empty($offline_cache_key) && !empty($transaction->id)) {
+                    Cache::put($offline_cache_key, $transaction->id, now()->addDays(30));
+                }
 
                 SellCreatedOrModified::dispatch($transaction);
 
@@ -1773,6 +1793,180 @@ class SellPosController extends Controller
 
             return ['success' => false, 'msg' => __('messages.something_went_wrong')];
         }
+    }
+
+    /**
+     * Returns fresh CSRF token for offline POS background sync.
+     */
+    public function getOfflineCsrf()
+    {
+        return response()->json(['csrf_token' => csrf_token()]);
+    }
+
+    /**
+     * Returns lightweight POS catalog + customers JSON for IndexedDB offline billing.
+     */
+    public function getOfflineCatalog(Request $request)
+    {
+        $business_id = (int) $request->session()->get('user.business_id');
+
+        if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.create') || auth()->user()->can('sell.update') || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') && auth()->user()->can('repair.create')))) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $location_id = (int) $request->input('location_id');
+        $location = BusinessLocation::where('business_id', $business_id)->findOrFail($location_id);
+        $business = $this->businessUtil->getDetails($business_id);
+        $pos_settings = empty($business->pos_settings) ? $this->businessUtil->defaultPosSettings() : json_decode($business->pos_settings, true);
+
+        $tax_rates = TaxRate::where('business_id', $business_id)
+            ->pluck('amount', 'id')
+            ->toArray();
+
+        $variations = Variation::join('products as p', 'variations.product_id', '=', 'p.id')
+            ->join('product_variations as pv', 'variations.product_variation_id', '=', 'pv.id')
+            ->join('product_locations as pl', function ($join) use ($location_id) {
+                $join->on('pl.product_id', '=', 'p.id')
+                    ->where('pl.location_id', '=', $location_id);
+            })
+            ->leftJoin('variation_location_details as vld', function ($join) use ($location_id) {
+                $join->on('vld.variation_id', '=', 'variations.id')
+                    ->where('vld.location_id', '=', $location_id);
+            })
+            ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
+            ->leftJoin('brands as b', function ($join) {
+                $join->on('p.brand_id', '=', 'b.id')
+                    ->whereNull('b.deleted_at');
+            })
+            ->where('p.business_id', $business_id)
+            ->where('p.type', '!=', 'modifier')
+            ->where('p.is_inactive', 0)
+            ->where('p.not_for_selling', 0)
+            ->select([
+                'variations.id as variation_id',
+                'p.id as product_id',
+                DB::raw("IF(pv.is_dummy = 0, CONCAT(p.name, ' (', pv.name, ':', variations.name, ')'), p.name) as product_name"),
+                'p.name as raw_name',
+                'pv.is_dummy',
+                'variations.name as variation_name',
+                'variations.sub_sku',
+                'p.type as product_type',
+                'p.brand_id',
+                'b.name as brand_name',
+                'p.category_id',
+                'p.sub_category_id',
+                'p.unit_id',
+                'u.short_name as unit',
+                'u.allow_decimal as unit_allow_decimal',
+                'p.enable_stock',
+                'p.enable_sr_no',
+                'p.tax as tax_id',
+                'p.image as product_image',
+                'variations.default_sell_price',
+                'variations.sell_price_inc_tax',
+                DB::raw('COALESCE(vld.qty_available, 0) as qty_available'),
+            ])
+            ->with(['media', 'group_prices'])
+            ->orderBy('p.name', 'asc')
+            ->orderBy('variations.id', 'asc')
+            ->limit(5000)
+            ->get();
+
+        $catalog_products = [];
+        foreach ($variations as $v) {
+            $img_url = asset('/img/default.png');
+            if ($v->media && count($v->media) > 0) {
+                $img_url = $v->media->first()->display_url;
+            } elseif (!empty($v->product_image)) {
+                $img_url = asset('/uploads/img/' . rawurlencode($v->product_image));
+            }
+
+            $gp_map = [];
+            if ($v->group_prices) {
+                foreach ($v->group_prices as $gp) {
+                    $gp_map[(string) $gp->price_group_id] = (float) $gp->price_inc_tax;
+                }
+            }
+
+            $sub_units = $this->productUtil->getSubUnits($business_id, $v->unit_id, false, $v->product_id);
+            $tax_rate_pct = !empty($v->tax_id) && isset($tax_rates[$v->tax_id]) ? (float) $tax_rates[$v->tax_id] : 0;
+
+            $catalog_products[] = [
+                'variation_id' => (int) $v->variation_id,
+                'product_id' => (int) $v->product_id,
+                'product_name' => $v->product_name,
+                'raw_name' => $v->raw_name,
+                'is_dummy' => (int) $v->is_dummy,
+                'variation_name' => $v->variation_name,
+                'sub_sku' => $v->sub_sku,
+                'product_type' => $v->product_type,
+                'brand_id' => $v->brand_id ? (int) $v->brand_id : null,
+                'brand_name' => $v->brand_name ?? '',
+                'category_id' => $v->category_id ? (int) $v->category_id : null,
+                'sub_category_id' => $v->sub_category_id ? (int) $v->sub_category_id : null,
+                'unit_id' => (int) $v->unit_id,
+                'unit' => $v->unit ?? '',
+                'unit_allow_decimal' => (int) ($v->unit_allow_decimal ?? 0),
+                'enable_stock' => (int) $v->enable_stock,
+                'enable_sr_no' => (int) $v->enable_sr_no,
+                'tax_id' => $v->tax_id ? (int) $v->tax_id : null,
+                'tax_rate' => $tax_rate_pct,
+                'default_sell_price' => (float) $v->default_sell_price,
+                'sell_price_inc_tax' => (float) $v->sell_price_inc_tax,
+                'qty_available' => (float) $v->qty_available,
+                'image_url' => $img_url,
+                'group_prices' => $gp_map,
+                'sub_units' => $sub_units,
+            ];
+        }
+
+        $customers = Contact::leftJoin('customer_groups as cg', 'contacts.customer_group_id', '=', 'cg.id')
+            ->where('contacts.business_id', $business_id)
+            ->where('contacts.contact_status', 'active')
+            ->whereIn('contacts.type', ['customer', 'both'])
+            ->select([
+                'contacts.id',
+                'contacts.name as text',
+                'contacts.supplier_business_name',
+                'contacts.mobile',
+                'contacts.is_default',
+                'contacts.customer_group_id',
+                'contacts.pay_term_number',
+                'contacts.pay_term_type',
+                'cg.amount as cg_amount',
+                'cg.price_calculation_type',
+                'cg.selling_price_group_id',
+            ])
+            ->orderBy('contacts.is_default', 'desc')
+            ->orderBy('contacts.name', 'asc')
+            ->limit(3000)
+            ->get();
+
+        $currency = $request->session()->get('currency', []);
+
+        return response()->json([
+            'success' => true,
+            'business' => [
+                'id' => $business_id,
+                'name' => $business->name ?? config('app.name'),
+                'currency_symbol' => $currency['symbol'] ?? '৳',
+                'enable_inline_tax' => (int) ($business->enable_inline_tax ?? 0),
+                'allow_overselling' => !empty($pos_settings['allow_overselling']) ? 1 : 0,
+                'is_pos_subtotal_editable' => !empty($pos_settings['is_pos_subtotal_editable']) ? 1 : 0,
+            ],
+            'location' => [
+                'id' => (int) $location->id,
+                'name' => $location->name,
+                'landmark' => $location->landmark,
+                'city' => $location->city,
+                'state' => $location->state,
+                'mobile' => $location->mobile,
+            ],
+            'tax_rates' => $tax_rates,
+            'products' => $catalog_products,
+            'customers' => $customers,
+            'synced_at' => now()->toIso8601String(),
+        ]);
     }
 
     /**

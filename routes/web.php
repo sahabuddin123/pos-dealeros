@@ -260,6 +260,8 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
 
     Route::get('/sells/pos/get_product_row/{variation_id}/{location_id}', [SellPosController::class, 'getProductRow']);
     Route::get('/sells/pos/get-brand-products-rows', [SellPosController::class, 'getBrandProductsRows']);
+    Route::get('/sells/pos/offline-catalog', [SellPosController::class, 'getOfflineCatalog']);
+    Route::get('/sells/pos/offline-csrf', [SellPosController::class, 'getOfflineCsrf']);
     Route::post('/sells/pos/get_payment_row', [SellPosController::class, 'getPaymentRow']);
     Route::post('/sells/pos/get-reward-details', [SellPosController::class, 'getRewardDetails']);
     Route::get('/sells/pos/get-recent-transactions', [SellPosController::class, 'getRecentTransactions']);

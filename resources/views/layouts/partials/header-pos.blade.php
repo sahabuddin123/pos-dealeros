@@ -81,7 +81,7 @@
                     align-items: center !important;
                 }
                 #pos_header_more_options > a.tw-h-10,
-                #pos_header_more_options > button.tw-h-10 {
+                #pos_header_more_options > button.tw-h-10:not(.pwa-pill):not(.js-pwa-install-btn) {
                     width: 40px !important;
                     height: 40px !important;
                     min-width: 40px !important;
@@ -93,6 +93,16 @@
                     float: none !important;
                     align-self: center !important;
                     line-height: 1 !important;
+                    box-sizing: border-box !important;
+                }
+                #pos_header_more_options > button.pwa-pill,
+                #pos_header_more_options > button.js-pwa-install-btn {
+                    width: auto !important;
+                    height: 40px !important;
+                    padding: 6px 12px !important;
+                    margin: 0 !important;
+                    float: none !important;
+                    align-self: center !important;
                     box-sizing: border-box !important;
                 }
                 #pos_header_more_options > a.tw-h-10 strong,
@@ -300,6 +310,18 @@
                     <strong class="tw-inline-flex tw-items-center tw-gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-minus" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M9 12l6 0"/></svg>@lang('expense.add_expense')</strong>
                 </button>
             @endcan
+
+            <button type="button" id="pwa_status_btn" title="{{ app()->getLocale() === 'bn' ? 'অফলাইন বিলিং ও সিঙ্ক' : 'Offline Billing & Sync' }}"
+                class="js-pwa-status-btn pwa-pill pwa-pill--online tw-cursor-pointer tw-h-10 tw-px-2.5 tw-rounded-md tw-inline-flex tw-items-center tw-gap-1.5 tw-border-2 tw-text-xs tw-font-bold tw-whitespace-nowrap active:tw-scale-95 tw-transition-transform">
+                <span class="pwa-status-dot"></span>
+                <span class="js-pwa-status-label">{{ app()->getLocale() === 'bn' ? 'অনলাইন' : 'Online' }}</span>
+            </button>
+
+            <button type="button" id="pwa_install_btn" title="{{ app()->getLocale() === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install App' }}"
+                class="js-pwa-install-btn tw-hidden tw-shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] tw-bg-white hover:tw-bg-white/60 tw-cursor-pointer tw-border-2 tw-w-auto tw-h-10 tw-px-2.5 tw-rounded-md tw-text-xs tw-font-bold tw-text-blue-600 tw-inline-flex tw-items-center tw-gap-1 active:tw-scale-95 tw-transition-transform">
+                <i class="fa fa-download" aria-hidden="true"></i>
+                <span class="tw-hidden xl:tw-inline">{{ app()->getLocale() === 'bn' ? 'অ্যাপ' : 'Install' }}</span>
+            </button>
 
             @include('layouts.partials.topbar-language', ['is_pos_header' => true])
 

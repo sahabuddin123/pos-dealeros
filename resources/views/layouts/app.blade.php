@@ -33,6 +33,12 @@
         name="viewport">
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="pwa-business-id" content="{{ session('user.business_id') ?? '' }}">
+    <meta name="theme-color" content="#2B7FFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/pwa-icon-192.png') }}">
     
     <title>@yield('title') - {{ Session::get('business.name') }}</title>
 
@@ -139,6 +145,7 @@
         {{-- Module JS --}}
         @include('layouts.module-assets')
         <div class="modal fade view_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+        @include('layouts.partials.offline_pos_modal')
 
         @if (!empty($__additional_views) && is_array($__additional_views))
             @foreach ($__additional_views as $additional_view)
