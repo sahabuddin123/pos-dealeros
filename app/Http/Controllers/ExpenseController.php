@@ -17,6 +17,7 @@ use App\Utils\TransactionUtil;
 use DB;
 use Excel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -366,8 +367,20 @@ class ExpenseController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $offline_client_id = trim((string) $request->input('offline_client_id', ''));
+        $offline_cache_key = null;
+
         try {
             $business_id = $request->session()->get('user.business_id');
+            if ($offline_client_id !== '') {
+                $offline_cache_key = "pos_offline_expense:{$business_id}:" . sha1($offline_client_id);
+                if (Cache::get($offline_cache_key)) {
+                    $dup_output = ['success' => 1, 'msg' => __('expense.expense_add_success'), 'already_synced' => true];
+                    return ($request->ajax() || $request->expectsJson() || $offline_client_id !== '')
+                        ? response()->json($dup_output)
+                        : redirect('expenses')->with('status', $dup_output);
+                }
+            }
 
             //Check if subscribed or not
             if (! $this->moduleUtil->isSubscribed($business_id)) {
@@ -396,6 +409,10 @@ class ExpenseController extends Controller
 
             DB::commit();
 
+            if (!empty($offline_cache_key) && !empty($expense->id)) {
+                Cache::put($offline_cache_key, $expense->id, now()->addDays(30));
+            }
+
             $output = ['success' => 1,
                 'msg' => __('expense.expense_add_success'),
             ];
@@ -409,8 +426,8 @@ class ExpenseController extends Controller
             ];
         }
 
-        if (request()->ajax()) {
-            return $output;
+        if (request()->ajax() || $request->expectsJson() || $offline_client_id !== '') {
+            return response()->json($output);
         }
 
         return redirect('expenses')->with('status', $output);

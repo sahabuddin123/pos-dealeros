@@ -1,12 +1,45 @@
 /* Dealer OS PWA Service Worker — App Shell, POS Page Cache & Runtime Static Cache */
-const SW_VERSION = 'dealeros-pwa-v2';
+const SW_VERSION = 'dealeros-pwa-v3';
 const SHELL_CACHE = SW_VERSION + '-shell';
 const PAGES_CACHE = SW_VERSION + '-pages';
 const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
+const APP_SHELL_PAGE_PREFIXES = [
+  '/home',
+  '/pos',
+  '/sells',
+  '/purchases',
+  '/expenses',
+  '/account',
+  '/contacts',
+  '/products',
+  '/reports',
+  '/sell-return',
+  '/purchase-return',
+];
+
+function isCacheableAppPage(pathname) {
+  if (isSensitiveAuthPath(pathname)) return false;
+  return APP_SHELL_PAGE_PREFIXES.some(function (prefix) {
+    return pathname === prefix || pathname.startsWith(prefix + '/');
+  });
+}
+
+function isSensitiveAuthPath(pathname) {
+  return (
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    pathname.startsWith('/logout') ||
+    pathname.startsWith('/password') ||
+    pathname.startsWith('/captcha') ||
+    pathname.startsWith('/superadmin') ||
+    pathname.startsWith('/2fa')
+  );
+}
+
 const PRECACHE_URLS = [
   '/offline.html',
-  '/manifest.json?v=2',
+  '/manifest.json?v=3',
   '/img/pwa-icon-192.png?v=2',
   '/img/pwa-icon-512.png?v=2',
   '/img/default.png',
@@ -63,20 +96,6 @@ function isStaticAsset(url) {
   );
 }
 
-function isPosShellPath(pathname) {
-  return pathname === '/pos/create';
-}
-
-function isSensitiveAuthPath(pathname) {
-  return (
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/register') ||
-    pathname.startsWith('/logout') ||
-    pathname.startsWith('/password') ||
-    pathname.startsWith('/captcha')
-  );
-}
-
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') {
@@ -111,23 +130,32 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // HTML page navigations: cache /pos/create shell when online, serve offline fallback when offline
+  // HTML page navigations: cache app shells when online, serve cached shell or offline fallback when offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(function (res) {
-        if (res && res.status === 200 && !res.redirected && isPosShellPath(url.pathname)) {
+        if (res && res.status === 200 && !res.redirected && isCacheableAppPage(url.pathname)) {
           var copy = res.clone();
+          var pathCopy = res.clone();
           caches.open(PAGES_CACHE).then(function (cache) {
             cache.put(request, copy);
-            cache.put(new Request('/pos/create'), res.clone());
+            cache.put(new Request(url.origin + url.pathname), pathCopy);
           });
         }
         return res;
       }).catch(function () {
-        if (isPosShellPath(url.pathname)) {
+        if (isCacheableAppPage(url.pathname) || url.pathname === '/') {
           return caches.open(PAGES_CACHE).then(function (cache) {
             return cache.match(request).then(function (matched) {
-              return matched || cache.match('/pos/create') || caches.match('/offline.html');
+              if (matched) return matched;
+              if (url.pathname === '/') {
+                return cache.match('/home').then(function (homeMatch) {
+                  return homeMatch || cache.match('/pos/create') || caches.match('/offline.html');
+                });
+              }
+              return cache.match(new Request(url.origin + url.pathname)).then(function (pathMatch) {
+                return pathMatch || caches.match('/offline.html');
+              });
             });
           });
         }
@@ -137,13 +165,13 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Static assets: Stale-While-Revalidate for fast POS loads + offline support
+  // Static assets: Stale-While-Revalidate for fast loads + offline support
   if (isStaticAsset(url)) {
     event.respondWith(
       caches.open(RUNTIME_CACHE).then(function (cache) {
         return cache.match(request).then(function (cached) {
           var fetchPromise = fetch(request).then(function (res) {
-            if (res && res.status === 200) {
+            if (res && res.status === 200 && !res.redirected) {
               cache.put(request, res.clone());
             }
             return res;
@@ -156,19 +184,44 @@ self.addEventListener('fetch', function (event) {
   }
 });
 
+self.addEventListener('sync', function (event) {
+  if (event.tag === 'dealeros-offline-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
+        clients.forEach(function (client) {
+          client.postMessage({ type: 'TRIGGER_OFFLINE_SYNC' });
+        });
+      })
+    );
+  }
+});
+
 self.addEventListener('message', function (event) {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-  if (event.data && event.data.type === 'CACHE_POS_ASSETS' && Array.isArray(event.data.urls)) {
+  var msgType = event.data ? event.data.type : '';
+  if ((msgType === 'CACHE_POS_ASSETS' || msgType === 'CACHE_APP_ASSETS') && Array.isArray(event.data.urls)) {
     event.waitUntil(
-      caches.open(RUNTIME_CACHE).then(function (cache) {
+      Promise.all([caches.open(RUNTIME_CACHE), caches.open(PAGES_CACHE)]).then(function (opened) {
+        var runtimeCache = opened[0];
+        var pagesCache = opened[1];
         return Promise.all(
           event.data.urls.map(function (u) {
-            return cache.match(u).then(function (hit) {
-              if (hit) return hit;
+            var targetUrl = new URL(u, self.location.origin);
+            var isPage = isCacheableAppPage(targetUrl.pathname) && !isStaticAsset(targetUrl);
+            var targetCache = isPage ? pagesCache : runtimeCache;
+            return targetCache.match(u).then(function (hit) {
+              if (hit && !isPage) return hit;
               return fetch(u, { credentials: 'same-origin' }).then(function (r) {
-                if (r && r.status === 200) return cache.put(u, r);
+                if (r && r.status === 200 && !r.redirected) {
+                  var copy = r.clone();
+                  return targetCache.put(u, r).then(function () {
+                    if (isPage) {
+                      return targetCache.put(new Request(targetUrl.origin + targetUrl.pathname), copy);
+                    }
+                  });
+                }
               }).catch(function () { return null; });
             });
           })

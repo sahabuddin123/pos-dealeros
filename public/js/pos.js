@@ -1596,10 +1596,29 @@ $(document).ready(function() {
             }
         }
 
+        if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && $('#invoice_no').length) {
+            try { $('#invoice_no').rules('remove', 'remote'); } catch (_e) {}
+        }
+
         if (sell_form.valid()) {
+            var $btn = $(this);
+            if (sell_form.attr('id') === 'add_sell_form' && window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+                window.onbeforeunload = null;
+                orig_pos_edit_data = null;
+                $btn.attr('disabled', true);
+                window.DealerOfflinePOS.queueDirectSellForm(sell_form).then(function(rec) {
+                    if (rec) {
+                        if (typeof reset_pos_form === 'function') reset_pos_form();
+                        if (typeof pos_total_row === 'function') pos_total_row();
+                        toastr.success((window.LANG && LANG.offline_saved_msg) || 'Sale saved offline! Will auto-sync when online.');
+                    }
+                    $btn.attr('disabled', false);
+                });
+                return false;
+            }
             window.onbeforeunload = null;
             orig_pos_edit_data = null;
-            $(this).attr('disabled', true);
+            $btn.attr('disabled', true);
             sell_form.submit();
         }
     });
@@ -3710,6 +3729,11 @@ $("#sales_order_ids").on("select2:unselect", function (e) {
 });
 
 $(document).on('click', '#add_expense', function(){
+    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+        $('#expense_modal').html(window.DealerOfflinePOS.buildOfflineExpenseModalHtml());
+        $('#expense_modal').modal('show');
+        return;
+    }
     $.ajax({
         url: '/expenses/create',
         data: { 
@@ -3720,6 +3744,12 @@ $(document).on('click', '#add_expense', function(){
             $('#expense_modal').html(result);
             $('#expense_modal').modal('show');
         },
+        error: function(jqXHR) {
+            if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS) {
+                $('#expense_modal').html(window.DealerOfflinePOS.buildOfflineExpenseModalHtml());
+                $('#expense_modal').modal('show');
+            }
+        }
     });
 });
 
@@ -3742,21 +3772,54 @@ $(document).on('hidden.bs.modal', '#expense_modal', function(){
 
 $(document).on('submit', 'form#add_expense_modal_form', function(e) {
     e.preventDefault();
-    var data = $(this).serialize();
+    var $form = $(this);
+    var data = $form.serialize();
+    var queueExpenseOffline = function() {
+        var catText = $form.find('select[name="expense_category_id"] option:selected').text() || 'Expense';
+        var amt = parseFloat($form.find('input[name="final_total"]').val() || 0);
+        window.DealerOfflinePOS.queueTransaction({
+            txType: 'expense',
+            actionUrl: $form.attr('action') || '/expenses',
+            serializedPayload: data,
+            locationId: $form.find('select[name="location_id"]').val() || $('#select_location_id').val(),
+            summary: {
+                customer_name: $.trim(catText),
+                final_total: isNaN(amt) ? 0 : amt,
+                status_label: 'Expense',
+                items: [],
+                created_at_display: new Date().toLocaleString()
+            }
+        }).then(function() {
+            $('#expense_modal').modal('hide');
+            toastr.success('Expense saved offline! Will auto-sync when online.');
+        });
+    };
+
+    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+        queueExpenseOffline();
+        return;
+    }
 
     $.ajax({
         method: 'POST',
-        url: $(this).attr('action'),
+        url: $form.attr('action'),
         dataType: 'json',
         data: data,
         success: function(result) {
-            if (result.success == true) {
+            if (result.success == true || result.success == 1) {
                 $('#expense_modal').modal('hide');
                 toastr.success(result.msg);
             } else {
                 toastr.error(result.msg);
             }
         },
+        error: function(jqXHR) {
+            if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS) {
+                queueExpenseOffline();
+            } else {
+                toastr.error(LANG.something_went_wrong || 'Something went wrong');
+            }
+        }
     });
 });
 
@@ -3766,9 +3829,30 @@ $(document).on('click', '#pos-receive-customer-payment', function() {
     if (!customer_id) {
         return;
     }
+    var openOfflinePaymentPanel = function() {
+        if (!window.DealerOfflinePOS) return;
+        window.DealerOfflinePOS.openQueueModal();
+        setTimeout(function() {
+            $('#pwa_quick_expense_panel').addClass('tw-hidden');
+            $('#pwa_quick_income_panel').removeClass('tw-hidden');
+            $('#pwa_qi_mode').val('customer_payment').trigger('change');
+            if ($('#pwa_qi_contact_id option[value="' + customer_id + '"]').length) {
+                $('#pwa_qi_contact_id').val(customer_id);
+            }
+        }, 120);
+    };
+    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+        openOfflinePaymentPanel();
+        return;
+    }
     $.ajax({
         url: '/payments/pay-contact-due/' + customer_id + '?type=sell',
         dataType: 'html',
+        error: function(jqXHR) {
+            if (jqXHR && jqXHR.status === 0) {
+                openOfflinePaymentPanel();
+            }
+        },
         success: function(result) {
             $('#pos_pay_contact_due_modal').html(result);
             var $modal = $('#pos_pay_contact_due_modal');
@@ -3808,6 +3892,30 @@ $(document).on('click', '#pos-receive-customer-payment', function() {
                 }
                 $form.find('.cash_denomination_error').addClass('hide');
 
+                var queueDueOffline = function() {
+                    var amt = parseFloat($form.find('.payment_amount, [name="amount"]').first().val() || 0);
+                    window.DealerOfflinePOS.queueTransaction({
+                        txType: 'income',
+                        actionUrl: $form.attr('action') || '/payments/pay-contact-due',
+                        serializedPayload: $form.serialize(),
+                        summary: {
+                            customer_name: $('select#customer_id option:selected').text() || 'Customer',
+                            final_total: isNaN(amt) ? 0 : amt,
+                            status_label: 'Due Receive',
+                            items: [],
+                            created_at_display: new Date().toLocaleString()
+                        }
+                    }).then(function() {
+                        $modal.modal('hide');
+                        toastr.success('Payment saved offline! Will auto-sync when online.');
+                    });
+                };
+
+                if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+                    queueDueOffline();
+                    return;
+                }
+
                 // Use FormData to support file upload (document attachment)
                 var formData = new FormData($form[0]);
 
@@ -3825,6 +3933,11 @@ $(document).on('click', '#pos-receive-customer-payment', function() {
                             get_contact_due($('select#customer_id').val());
                         } else {
                             toastr.error(result.msg);
+                        }
+                    },
+                    error: function(jqXHR) {
+                        if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS) {
+                            queueDueOffline();
                         }
                     }
                 });

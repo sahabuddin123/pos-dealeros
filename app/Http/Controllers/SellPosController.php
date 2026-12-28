@@ -34,6 +34,7 @@ use App\BusinessLocation;
 use App\Category;
 use App\Contact;
 use App\CustomerGroup;
+use App\ExpenseCategory;
 use App\InvoiceLayout;
 use App\InvoiceScheme;
 use App\Media;
@@ -718,7 +719,7 @@ class SellPosController extends Controller
             ];
         }
 
-        if (!$is_direct_sale) {
+        if (!$is_direct_sale || $request->ajax() || $request->expectsJson() || !empty($offline_client_id)) {
             return $output;
         } else {
             if ($input['status'] == 'draft') {
@@ -1558,7 +1559,7 @@ class SellPosController extends Controller
             ];
         }
 
-        if (!$is_direct_sale) {
+        if (!$is_direct_sale || $request->ajax() || $request->expectsJson() || !empty($offline_client_id)) {
             return $output;
         } else {
             if ($input['status'] == 'draft') {
@@ -1810,18 +1811,25 @@ class SellPosController extends Controller
     {
         $business_id = (int) $request->session()->get('user.business_id');
 
-        if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.create') || auth()->user()->can('sell.update') || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') && auth()->user()->can('repair.create')))) {
+        if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.create') || auth()->user()->can('sell.update') || auth()->user()->can('purchase.create') || auth()->user()->can('expense.add') || auth()->user()->can('account.access') || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') && auth()->user()->can('repair.create')))) {
             abort(403, 'Unauthorized action.');
         }
 
         $location_id = (int) $request->input('location_id');
-        $location = BusinessLocation::where('business_id', $business_id)->findOrFail($location_id);
+        if ($location_id > 0) {
+            $location = BusinessLocation::where('business_id', $business_id)->findOrFail($location_id);
+        } else {
+            $location = BusinessLocation::where('business_id', $business_id)->active()->first()
+                ?? BusinessLocation::where('business_id', $business_id)->firstOrFail();
+            $location_id = (int) $location->id;
+        }
         $business = $this->businessUtil->getDetails($business_id);
         $pos_settings = empty($business->pos_settings) ? $this->businessUtil->defaultPosSettings() : json_decode($business->pos_settings, true);
 
-        $tax_rates = TaxRate::where('business_id', $business_id)
-            ->pluck('amount', 'id')
-            ->toArray();
+        $taxes_list = TaxRate::where('business_id', $business_id)
+            ->select(['id', 'name', 'amount'])
+            ->get();
+        $tax_rates = $taxes_list->pluck('amount', 'id')->toArray();
 
         $variations = Variation::join('products as p', 'variations.product_id', '=', 'p.id')
             ->join('product_variations as pv', 'variations.product_variation_id', '=', 'pv.id')
@@ -1864,6 +1872,9 @@ class SellPosController extends Controller
                 'p.image as product_image',
                 'variations.default_sell_price',
                 'variations.sell_price_inc_tax',
+                'variations.default_purchase_price',
+                'variations.dpp_inc_tax',
+                'variations.profit_percent',
                 DB::raw('COALESCE(vld.qty_available, 0) as qty_available'),
             ])
             ->with(['media', 'group_prices'])
@@ -1913,6 +1924,9 @@ class SellPosController extends Controller
                 'tax_rate' => $tax_rate_pct,
                 'default_sell_price' => (float) $v->default_sell_price,
                 'sell_price_inc_tax' => (float) $v->sell_price_inc_tax,
+                'default_purchase_price' => (float) ($v->default_purchase_price ?? 0),
+                'dpp_inc_tax' => (float) ($v->dpp_inc_tax ?? 0),
+                'profit_percent' => (float) ($v->profit_percent ?? 0),
                 'qty_available' => (float) $v->qty_available,
                 'image_url' => $img_url,
                 'group_prices' => $gp_map,
@@ -1942,6 +1956,41 @@ class SellPosController extends Controller
             ->limit(3000)
             ->get();
 
+        $suppliers = Contact::where('contacts.business_id', $business_id)
+            ->where('contacts.contact_status', 'active')
+            ->whereIn('contacts.type', ['supplier', 'both'])
+            ->select([
+                'contacts.id',
+                'contacts.name as text',
+                'contacts.supplier_business_name as business_name',
+                'contacts.contact_id',
+                'contacts.mobile',
+                'contacts.pay_term_number',
+                'contacts.pay_term_type',
+            ])
+            ->orderBy('contacts.name', 'asc')
+            ->limit(2000)
+            ->get();
+
+        $expense_categories = ExpenseCategory::where('business_id', $business_id)
+            ->select(['id', 'name', 'parent_id'])
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $locations = BusinessLocation::where('business_id', $business_id)
+            ->active()
+            ->select(['id', 'name', 'default_payment_accounts'])
+            ->get();
+
+        $accounts = [];
+        if ($this->moduleUtil->isModuleEnabled('account')) {
+            $accounts = Account::where('business_id', $business_id)
+                ->where('is_closed', 0)
+                ->select(['id', 'name', 'account_number'])
+                ->orderBy('name', 'asc')
+                ->get();
+        }
+
         $currency = $request->session()->get('currency', []);
 
         return response()->json([
@@ -1962,9 +2011,14 @@ class SellPosController extends Controller
                 'state' => $location->state,
                 'mobile' => $location->mobile,
             ],
+            'locations' => $locations,
             'tax_rates' => $tax_rates,
+            'taxes' => $taxes_list,
             'products' => $catalog_products,
             'customers' => $customers,
+            'suppliers' => $suppliers,
+            'expense_categories' => $expense_categories,
+            'accounts' => $accounts,
             'synced_at' => now()->toIso8601String(),
         ]);
     }

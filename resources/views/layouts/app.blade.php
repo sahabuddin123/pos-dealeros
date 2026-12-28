@@ -34,10 +34,11 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="pwa-business-id" content="{{ session('user.business_id') ?? '' }}">
+    <meta name="pwa-default-location-id" content="{{ session('business.default_location_id') ?? '' }}">
     <meta name="theme-color" content="#2B7FFF">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="manifest" href="{{ asset('manifest.json?v=2') }}">
+    <link rel="manifest" href="{{ asset('manifest.json?v=3') }}">
     <link rel="apple-touch-icon" href="{{ asset('img/pwa-icon-192.png?v=2') }}">
     
     <title>@yield('title') - {{ Session::get('business.name') }}</title>

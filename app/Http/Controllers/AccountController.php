@@ -14,6 +14,7 @@ use App\Utils\Util;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Yajra\DataTables\Facades\DataTables;
 
 class AccountController extends Controller
@@ -686,8 +687,17 @@ class AccountController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $offline_client_id = trim((string) $request->input('offline_client_id', ''));
+        $offline_cache_key = null;
+
         try {
             $business_id = session()->get('user.business_id');
+            if ($offline_client_id !== '') {
+                $offline_cache_key = "pos_offline_deposit:{$business_id}:" . sha1($offline_client_id);
+                if (Cache::get($offline_cache_key)) {
+                    return ['success' => true, 'msg' => __('account.deposited_successfully'), 'already_synced' => true];
+                }
+            }
 
             $amount = $this->commonUtil->num_uf($request->input('amount'));
             $from = $request->input('from_account');
@@ -785,8 +795,17 @@ class AccountController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $offline_client_id = trim((string) $request->input('offline_client_id', ''));
+        $offline_cache_key = null;
+
         try {
             $business_id = session()->get('user.business_id');
+            if ($offline_client_id !== '') {
+                $offline_cache_key = "pos_offline_deposit:{$business_id}:" . sha1($offline_client_id);
+                if (Cache::get($offline_cache_key)) {
+                    return ['success' => true, 'msg' => __('account.deposited_successfully'), 'already_synced' => true];
+                }
+            }
 
             $amount = $this->commonUtil->num_uf($request->input('amount'));
             $account_id = $request->input('account_id');
@@ -820,6 +839,10 @@ class AccountController extends Controller
 
                     $credit->save();
                 }
+            }
+
+            if (!empty($offline_cache_key) && !empty($credit->id)) {
+                Cache::put($offline_cache_key, $credit->id, now()->addDays(30));
             }
 
             $output = ['success' => true,

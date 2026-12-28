@@ -22,6 +22,22 @@ $(document).ready(function() {
             url: '/purchases/get_suppliers',
             dataType: 'json',
             delay: 250,
+            transport: function(params, success, failure) {
+                if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+                    success(window.DealerOfflinePOS.getSuppliers(params.data ? params.data.q : ''));
+                    return { abort: function() {} };
+                }
+                var $request = $.ajax(params);
+                $request.then(success);
+                $request.fail(function(jqXHR) {
+                    if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog()) {
+                        success(window.DealerOfflinePOS.getSuppliers(params.data ? params.data.q : ''));
+                    } else {
+                        failure.apply(this, arguments);
+                    }
+                });
+                return $request;
+            },
             data: function(params) {
                 return {
                     q: params.term, // search term
@@ -204,11 +220,23 @@ $(document).ready(function() {
         $('#search_product')
             .autocomplete({
                 source: function(request, response) {
-                    $.getJSON(
-                        '/purchases/get_products',
-                        { location_id: $('#location_id').val(), term: request.term },
-                        response
-                    );
+                    if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+                        response(window.DealerOfflinePOS.searchProductsForPurchase(request.term));
+                        return;
+                    }
+                    $.ajax({
+                        url: '/purchases/get_products',
+                        dataType: 'json',
+                        data: { location_id: $('#location_id').val(), term: request.term },
+                        success: response,
+                        error: function(jqXHR) {
+                            if (jqXHR && jqXHR.status === 0 && window.DealerOfflinePOS && window.DealerOfflinePOS.hasCatalog()) {
+                                response(window.DealerOfflinePOS.searchProductsForPurchase(request.term));
+                            } else {
+                                response([]);
+                            }
+                        }
+                    });
                 },
                 minLength: 2,
                 response: function(event, ui) {
@@ -793,6 +821,18 @@ function get_purchase_entry_row(product_id, variation_id) {
         if ($('#is_purchase_order').length) {
             data.is_purchase_order = true;
         }
+        var renderOfflineRow = function() {
+            if (!window.DealerOfflinePOS || !window.DealerOfflinePOS.hasCatalog()) return false;
+            var offProd = window.DealerOfflinePOS.getProduct(variation_id);
+            if (!offProd) return false;
+            var offHtml = window.DealerOfflinePOS.buildPurchaseRowHtml(offProd, row_count);
+            append_purchase_lines(offHtml, row_count);
+            return true;
+        };
+        if (window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline() && window.DealerOfflinePOS.hasCatalog()) {
+            renderOfflineRow();
+            return;
+        }
         $.ajax({
             method: 'POST',
             url: '/purchases/get_purchase_entry_row',
@@ -801,6 +841,11 @@ function get_purchase_entry_row(product_id, variation_id) {
             success: function(result) {
                 append_purchase_lines(result, row_count);
             },
+            error: function(jqXHR) {
+                if (jqXHR && jqXHR.status === 0) {
+                    renderOfflineRow();
+                }
+            }
         });
     }
 }
@@ -1055,8 +1100,9 @@ $(document).on('click', 'button#submit_purchase_form', function(e) {
         return false;
     }
 
+    var isOffline = !!(window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline());
     $('form#add_purchase_form').validate({
-        rules: {
+        rules: isOffline ? {} : {
             ref_no: {
                 remote: {
                     url: '/purchases/check_ref_number',
@@ -1085,6 +1131,9 @@ $(document).on('click', 'button#submit_purchase_form', function(e) {
             },
         },
     });
+    if (isOffline && $('#ref_no').length) {
+        try { $('#ref_no').rules('remove', 'remote'); } catch (_e) {}
+    }
     var payment_types_dropdown = $('.payment_types_dropdown')
     var payment_type = payment_types_dropdown.val();
     var payment_row = payment_types_dropdown.closest('.payment_row');
@@ -1134,7 +1183,24 @@ $(document).on('click', 'button#submit_purchase_form', function(e) {
     }
 
     if ($('form#add_purchase_form').valid()) {
-        $(this).attr('disabled', true);
+        var $btn = $(this);
+        if (!$('#purchase_id').length && window.DealerOfflinePOS && window.DealerOfflinePOS.isOffline()) {
+            $btn.attr('disabled', true);
+            window.DealerOfflinePOS.queuePurchaseForm($('form#add_purchase_form')).then(function(rec) {
+                if (rec) {
+                    $('#purchase_entry_table tbody').empty();
+                    $('#row_count').val(0);
+                    update_table_total();
+                    update_grand_total();
+                    $('form#add_purchase_form')[0].reset();
+                    $('#supplier_id').val('').trigger('change');
+                    toastr.success('Purchase saved offline! Will auto-sync when online.');
+                }
+                $btn.attr('disabled', false);
+            });
+            return false;
+        }
+        $btn.attr('disabled', true);
         $('form#add_purchase_form').submit();
     }
 });

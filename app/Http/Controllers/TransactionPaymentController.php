@@ -14,6 +14,7 @@ use App\Utils\TransactionUtil;
 use Datatables;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class TransactionPaymentController extends Controller
 {
@@ -569,10 +570,24 @@ class TransactionPaymentController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $offline_client_id = trim((string) $request->input('offline_client_id', ''));
+        $offline_cache_key = null;
+
         try {
             DB::beginTransaction();
 
             $business_id = request()->session()->get('business.id');
+            if ($offline_client_id !== '') {
+                $offline_cache_key = "pos_offline_payment:{$business_id}:" . sha1($offline_client_id);
+                if (Cache::get($offline_cache_key)) {
+                    DB::rollBack();
+                    $dup_output = ['success' => true, 'msg' => __('purchase.payment_added_success'), 'already_synced' => true];
+                    if ($request->input('from_pos') || $request->ajax() || $request->expectsJson() || $offline_client_id !== '') {
+                        return response()->json($dup_output);
+                    }
+                    return redirect()->back()->with(['status' => $dup_output]);
+                }
+            }
             $tp = $this->transactionUtil->payContact($request);
 
             // Record advance/due payment in the open cash register when called from POS.
@@ -603,6 +618,9 @@ class TransactionPaymentController extends Controller
             }
 
             DB::commit();
+            if (!empty($offline_cache_key) && !empty($tp->id)) {
+                Cache::put($offline_cache_key, $tp->id, now()->addDays(30));
+            }
             $output = ['success' => true,
                 'msg' => __('purchase.payment_added_success'),
             ];
@@ -615,7 +633,7 @@ class TransactionPaymentController extends Controller
             ];
         }
 
-        if ($request->input('from_pos')) {
+        if ($request->input('from_pos') || $request->ajax() || $request->expectsJson() || $offline_client_id !== '') {
             return response()->json($output);
         }
 

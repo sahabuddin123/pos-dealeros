@@ -21,7 +21,24 @@
 
   function getLocationId() {
     var el = document.getElementById('location_id');
-    return el && el.value ? String(el.value) : '0';
+    if (el && el.value) return String(el.value);
+    var sel = document.getElementById('select_location_id');
+    if (sel && sel.value) return String(sel.value);
+    var meta = document.querySelector('meta[name="pwa-default-location-id"]');
+    if (meta && meta.content) return String(meta.content);
+    if (_activeCatalog && _activeCatalog.location && _activeCatalog.location.id) {
+      return String(_activeCatalog.location.id);
+    }
+    return '0';
+  }
+
+  function getFormattedNow() {
+    if (window.moment) {
+      var df = window.moment_date_format || 'YYYY-MM-DD';
+      var tf = window.moment_time_format || 'HH:mm';
+      return window.moment().format(df + ' ' + tf);
+    }
+    return new Date().toISOString().slice(0, 19).replace('T', ' ');
   }
 
   function isBnLocale() {
@@ -129,9 +146,29 @@
   function loadCachedCatalog() {
     var bizId = getBusinessId();
     var locId = getLocationId();
-    if (bizId === '0' || locId === '0') return Promise.resolve(null);
-    return idbGet(STORE_CATALOGS, catalogKey(bizId, locId)).then(function (rec) {
-      if (rec) setMemoryCatalog(rec);
+    if (bizId === '0') return Promise.resolve(null);
+    var trySpecific = locId !== '0'
+      ? idbGet(STORE_CATALOGS, catalogKey(bizId, locId))
+      : Promise.resolve(null);
+
+    return trySpecific.then(function (rec) {
+      if (rec) return rec;
+      return idbGetAll(STORE_CATALOGS).then(function (all) {
+        var found = null;
+        (all || []).forEach(function (item) {
+          if (String(item.business_id) === bizId) {
+            if (!found || (item.synced_at && (!found.synced_at || item.synced_at > found.synced_at))) {
+              found = item;
+            }
+          }
+        });
+        return found;
+      });
+    }).then(function (rec) {
+      if (rec) {
+        setMemoryCatalog(rec);
+        populateQuickModalSelects(rec);
+      }
       return rec;
     }).catch(function () { return null; });
   }
@@ -139,16 +176,19 @@
   function syncCatalog(force) {
     var bizId = getBusinessId();
     var locId = getLocationId();
-    if (bizId === '0' || locId === '0' || !navigator.onLine || _isSyncingCatalog) {
+    if (bizId === '0' || !navigator.onLine || _isSyncingCatalog) {
       return Promise.resolve(_activeCatalog);
     }
 
-    var key = catalogKey(bizId, locId);
-    return idbGet(STORE_CATALOGS, key).then(function (existing) {
+    var key = locId !== '0' ? catalogKey(bizId, locId) : null;
+    var checkExisting = key ? idbGet(STORE_CATALOGS, key) : loadCachedCatalog();
+
+    return checkExisting.then(function (existing) {
       if (!force && existing && existing.synced_at) {
         var ageMs = Date.now() - new Date(existing.synced_at).getTime();
         if (ageMs < 120000) {
           setMemoryCatalog(existing);
+          populateQuickModalSelects(existing);
           updateStatusUI();
           return existing;
         }
@@ -156,27 +196,39 @@
 
       _isSyncingCatalog = true;
       return new Promise(function (resolve) {
+        var reqData = {};
+        if (locId && locId !== '0') {
+          reqData.location_id = locId;
+        }
         $.ajax({
           method: 'GET',
           url: '/sells/pos/offline-catalog',
-          data: { location_id: locId },
+          data: reqData,
           dataType: 'json',
           timeout: 25000,
           success: function (res) {
             if (res && res.success) {
+              var resolvedLocId = (res.location && res.location.id) ? String(res.location.id) : locId;
+              var finalKey = catalogKey(bizId, resolvedLocId || '0');
               var rec = {
-                key: key,
+                key: finalKey,
                 business_id: bizId,
-                location_id: locId,
+                location_id: resolvedLocId || '0',
                 business: res.business,
                 location: res.location,
+                locations: res.locations || [],
                 tax_rates: res.tax_rates || {},
+                taxes: res.taxes || [],
                 products: res.products || [],
                 customers: res.customers || [],
+                suppliers: res.suppliers || [],
+                expense_categories: res.expense_categories || [],
+                accounts: res.accounts || [],
                 synced_at: res.synced_at || new Date().toISOString()
               };
               idbPut(STORE_CATALOGS, rec).then(function () {
                 setMemoryCatalog(rec);
+                populateQuickModalSelects(rec);
                 updateStatusUI();
                 resolve(rec);
               }).catch(function () { resolve(rec); });
@@ -245,23 +297,40 @@
     return sym + ' ' + n.toFixed(2);
   }
 
+  function txTypeBadge(txType) {
+    if (txType === 'purchase') {
+      return '<span class="label label-primary">' + t('Purchase', 'ক্রয়') + '</span>';
+    }
+    if (txType === 'income') {
+      return '<span class="label label-info">' + t('Income', 'আয়') + '</span>';
+    }
+    if (txType === 'expense') {
+      return '<span class="label label-warning">' + t('Expense', 'খরচ') + '</span>';
+    }
+    return '<span class="label label-success">' + t('Sale', 'বিক্রয়') + '</span>';
+  }
+
   function renderQueueModalBody(list) {
     var $info = $('#pwa_catalog_sync_info');
     if ($info.length) {
       if (_activeCatalog && _activeCatalog.synced_at) {
         var prodCount = (_activeCatalog.products || []).length;
         var custCount = (_activeCatalog.customers || []).length;
+        var supCount = (_activeCatalog.suppliers || []).length;
+        var accCount = (_activeCatalog.accounts || []).length;
         var dt = new Date(_activeCatalog.synced_at).toLocaleString();
         $info.html(
           '<div class="tw-text-xs tw-text-slate-600">' +
-            t('Offline Catalog Ready: ', 'অফলাইন ক্যাটালগ প্রস্তুত: ') +
-            '<strong>' + prodCount + '</strong> ' + t('products', 'টি পণ্য') + ', ' +
-            '<strong>' + custCount + '</strong> ' + t('customers', 'জন ক্রেতা') +
+            t('Offline Data Ready: ', 'অফলাইন ডেটা প্রস্তুত: ') +
+            '<strong>' + prodCount + '</strong> ' + t('products', 'পণ্য') + ', ' +
+            '<strong>' + custCount + '</strong> ' + t('customers', 'ক্রেতা') + ', ' +
+            '<strong>' + supCount + '</strong> ' + t('suppliers', 'সরবরাহকারী') + ', ' +
+            '<strong>' + accCount + '</strong> ' + t('accounts', 'অ্যাকাউন্ট') +
             '<br><span class="tw-text-slate-400">' + t('Last synced: ', 'সর্বশেষ সিঙ্ক: ') + escapeHtml(dt) + '</span>' +
           '</div>'
         );
       } else {
-        $info.html('<div class="tw-text-xs tw-text-amber-700">' + t('Offline catalog not synced yet for this location.', 'এই লোকেশনের অফলাইন ক্যাটালগ এখনো সিঙ্ক হয়নি।') + '</div>');
+        $info.html('<div class="tw-text-xs tw-text-amber-700">' + t('Offline data not synced yet. Click Refresh Offline Data while online.', 'অফলাইন ডেটা এখনো সিঙ্ক হয়নি। অনলাইনে থেকে ডেটা সিঙ্ক ক্লিক করুন।') + '</div>');
       }
     }
 
@@ -271,8 +340,8 @@
 
     if (!list || list.length === 0) {
       $tbody.html(
-        '<tr><td colspan="5" class="text-center tw-py-6 tw-text-slate-500">' +
-          t('No pending offline invoices.', 'কোনো পেন্ডিং অফলাইন বিল নেই।') +
+        '<tr><td colspan="6" class="text-center tw-py-6 tw-text-slate-500">' +
+          t('No pending offline transactions.', 'কোনো পেন্ডিং অফলাইন লেনদেন নেই।') +
         '</td></tr>'
       );
       $('#pwa_sync_all_btn').prop('disabled', true);
@@ -283,18 +352,24 @@
 
     list.forEach(function (inv) {
       var s = inv.summary || {};
+      var txType = inv.tx_type || 'sale';
       var statusBadge = inv.status === 'failed'
         ? '<span class="label label-danger">' + t('Failed', 'ব্যর্থ') + '</span>' +
           (inv.error_msg ? '<div class="tw-text-[11px] tw-text-red-600 tw-mt-1">' + escapeHtml(inv.error_msg) + '</div>' : '')
         : '<span class="label label-warning">' + t('Pending', 'পেন্ডিং') + '</span>';
 
+      var printBtn = (txType === 'sale')
+        ? '<button type="button" class="btn btn-xs btn-info js-pwa-print-offline" data-id="' + escapeHtml(inv.offline_client_id) + '" title="Print"><i class="fa fa-print"></i></button> '
+        : '';
+
       var tr = '<tr>' +
+        '<td>' + txTypeBadge(txType) + '</td>' +
         '<td><strong>' + escapeHtml(inv.receipt_no || inv.offline_client_id) + '</strong><br><small class="text-muted">' + escapeHtml(s.created_at_display || '') + '</small></td>' +
-        '<td>' + escapeHtml(s.customer_name || 'Walk-In Customer') + '</td>' +
+        '<td>' + escapeHtml(s.customer_name || '-') + '</td>' +
         '<td class="text-right"><strong>' + formatMoney(s.final_total || 0) + '</strong><br><small class="text-muted">' + escapeHtml(s.status_label || '') + '</small></td>' +
         '<td>' + statusBadge + '</td>' +
         '<td class="text-right" style="white-space:nowrap;">' +
-          '<button type="button" class="btn btn-xs btn-info js-pwa-print-offline" data-id="' + escapeHtml(inv.offline_client_id) + '" title="Print"><i class="fa fa-print"></i></button> ' +
+          printBtn +
           '<button type="button" class="btn btn-xs btn-primary js-pwa-sync-one" data-id="' + escapeHtml(inv.offline_client_id) + '"' + (!navigator.onLine ? ' disabled' : '') + ' title="Sync"><i class="fa fa-sync"></i></button> ' +
           '<button type="button" class="btn btn-xs btn-danger js-pwa-delete-offline" data-id="' + escapeHtml(inv.offline_client_id) + '" title="Delete"><i class="fa fa-trash"></i></button>' +
         '</td>' +
@@ -304,7 +379,8 @@
   }
 
   function openQueueModal() {
-    loadCachedCatalog().then(function () {
+    loadCachedCatalog().then(function (rec) {
+      populateQuickModalSelects(rec);
       return getPendingInvoices();
     }).then(function (list) {
       renderQueueModalBody(list);
@@ -357,7 +433,8 @@
         dataType: 'json',
         timeout: 25000,
         success: function (res) {
-          if (res && res.success == 1) {
+          var isOk = res && (res.success === 1 || res.success === true || res.success == 1);
+          if (isOk) {
             idbDelete(STORE_INVOICES, inv.offline_client_id).then(function () {
               resolve({ ok: true, res: res });
             });
@@ -373,8 +450,8 @@
           var errMsg = t('Network unreachable', 'নেটওয়ার্ক পাওয়া যায়নি');
           if (jqXHR && jqXHR.status === 419) {
             errMsg = t('Session expired. Please login again to sync.', 'সেশন শেষ হয়েছে। সিঙ্ক করতে আবার লগইন করুন।');
-          } else if (jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.message) {
-            errMsg = jqXHR.responseJSON.message;
+          } else if (jqXHR && jqXHR.responseJSON && (jqXHR.responseJSON.msg || jqXHR.responseJSON.message)) {
+            errMsg = jqXHR.responseJSON.msg || jqXHR.responseJSON.message;
           }
           inv.status = 'failed';
           inv.error_msg = errMsg;
@@ -719,15 +796,85 @@
     };
   }
 
-  function decrementLocalStock(items) {
-    if (!_activeCatalog || !Array.isArray(items) || items.length === 0) return Promise.resolve();
+  function adjustLocalStock(items, sign) {
+    if (!_activeCatalog || !Array.isArray(items) || items.length === 0 || !sign) return Promise.resolve();
     items.forEach(function (it) {
       var prod = _variationsMap[String(it.variation_id)];
       if (prod && prod.enable_stock) {
-        prod.qty_available = Math.max(0, parseFloat(prod.qty_available || 0) - parseFloat(it.qty || 0));
+        var nextQty = parseFloat(prod.qty_available || 0) + (sign * parseFloat(it.qty || 0));
+        prod.qty_available = sign < 0 ? Math.max(0, nextQty) : nextQty;
       }
     });
     return idbPut(STORE_CATALOGS, _activeCatalog).catch(function () {});
+  }
+
+  function makeOfflineRef(prefix) {
+    var now = new Date();
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return {
+      clientId: 'off-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      receiptNo: (prefix || 'OFF') + '-' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds()),
+      createdAt: now.toISOString()
+    };
+  }
+
+  function queueTransaction(opts) {
+    var txType = opts.txType || 'sale';
+    var prefixMap = { sale: 'OFF', purchase: 'PUR', income: 'INC', expense: 'EXP' };
+    var ref = makeOfflineRef(opts.receiptPrefix || prefixMap[txType] || 'OFF');
+
+    var payload = opts.serializedPayload || '';
+    var tok = $('meta[name="csrf-token"]').attr('content') || '';
+    if (tok && !/(^|&)_token=/.test(payload)) {
+      payload = '_token=' + encodeURIComponent(tok) + (payload ? '&' + payload : '');
+    }
+    if (!/(^|&)offline_client_id=/.test(payload)) {
+      payload += (payload ? '&' : '') + 'offline_client_id=' + encodeURIComponent(ref.clientId);
+    }
+
+    var record = {
+      offline_client_id: ref.clientId,
+      receipt_no: ref.receiptNo,
+      tx_type: txType,
+      business_id: getBusinessId(),
+      location_id: opts.locationId || getLocationId(),
+      action_url: opts.actionUrl || '/pos',
+      serialized_payload: payload,
+      summary: opts.summary || {
+        customer_name: '-',
+        final_total: 0,
+        status_label: txType,
+        items: [],
+        created_at_display: new Date().toLocaleString()
+      },
+      status: 'pending',
+      error_msg: null,
+      created_at: ref.createdAt
+    };
+
+    var stockSign = opts.stockDeltaSign || 0;
+    return idbPut(STORE_INVOICES, record).then(function () {
+      return adjustLocalStock(record.summary.items, stockSign);
+    }).then(function () {
+      updateStatusUI();
+      if ('serviceWorker' in navigator && 'SyncManager' in window) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          return reg.sync.register('dealeros-offline-sync');
+        }).catch(function () {});
+      }
+      if (opts.printReceipt) {
+        printOfflineReceipt(record);
+      }
+      return record;
+    });
+  }
+
+  function formHasAttachment($form) {
+    var hasFile = false;
+    $form.find('input[type="file"]').each(function () {
+      if (this.files && this.files.length > 0) hasFile = true;
+    });
+    return hasFile;
   }
 
   function queueOfflineSale(opts) {
@@ -736,53 +883,247 @@
       ? t('Draft', 'খসড়া')
       : (opts.statusParam === 'quotation' ? t('Quotation', 'কোটেশন') : t('Final', 'বিক্রয়'));
     var summary = captureInvoiceSummary($form, statusLabel);
-    var now = new Date();
-    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
-    var clientId = 'off-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-    var receiptNo = 'OFF-' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds());
-
     var payload = opts.serializedPayload || '';
     if (opts.statusParam && !/(^|&)status=/.test(payload)) {
       payload += '&status=' + encodeURIComponent(opts.statusParam);
     }
-    payload += '&offline_client_id=' + encodeURIComponent(clientId);
-
-    var record = {
-      offline_client_id: clientId,
-      receipt_no: receiptNo,
-      business_id: getBusinessId(),
-      location_id: getLocationId(),
-      action_url: opts.actionUrl || $form.attr('action') || '/pos',
-      serialized_payload: payload,
+    return queueTransaction({
+      txType: 'sale',
+      actionUrl: opts.actionUrl || $form.attr('action') || '/pos',
+      serializedPayload: payload,
       summary: summary,
-      status: 'pending',
-      error_msg: null,
-      created_at: now.toISOString()
-    };
-
-    return idbPut(STORE_INVOICES, record).then(function () {
-      return decrementLocalStock(summary.items);
-    }).then(function () {
-      updateStatusUI();
-      if (opts.statusParam === 'final' || opts.statusParam === 'quotation') {
-        printOfflineReceipt(record);
-      }
-      return record;
+      stockDeltaSign: -1,
+      printReceipt: (opts.statusParam === 'final' || opts.statusParam === 'quotation')
     });
+  }
+
+  function queueDirectSellForm($form) {
+    if (formHasAttachment($form)) {
+      if (window.toastr) toastr.error(t('File attachments cannot be uploaded offline. Remove attachment or connect online.', 'অফলাইনে ফাইল আপলোড করা যাবে না। ফাইল সরান অথবা অনলাইনে চেষ্টা করুন।'));
+      return Promise.resolve(null);
+    }
+    var statusVal = $form.find('#status, [name="status"]').first().val() || 'final';
+    var statusLabel = statusVal === 'draft' ? t('Draft', 'খসড়া') : (statusVal === 'quotation' ? t('Quotation', 'কোটেশন') : t('Direct Sale', 'সরাসরি বিক্রয়'));
+    var summary = captureInvoiceSummary($form, statusLabel);
+    return queueTransaction({
+      txType: 'sale',
+      actionUrl: $form.attr('action') || '/pos',
+      serializedPayload: $form.serialize(),
+      locationId: $form.find('[name="location_id"]').val() || getLocationId(),
+      summary: summary,
+      stockDeltaSign: statusVal === 'final' ? -1 : 0,
+      printReceipt: false
+    });
+  }
+
+  function queuePurchaseForm($form) {
+    if (formHasAttachment($form)) {
+      if (window.toastr) toastr.error(t('File attachments cannot be uploaded offline. Remove attachment or connect online.', 'অফলাইনে ফাইল আপলোড করা যাবে না। ফাইল সরান অথবা অনলাইনে চেষ্টা করুন।'));
+      return Promise.resolve(null);
+    }
+    var items = [];
+    $('#purchase_entry_table tbody tr').each(function () {
+      var $tr = $(this);
+      var vid = $tr.find('.hidden_variation_id').val();
+      var qty = parseFloat($tr.find('.purchase_quantity').val() || 0);
+      if (vid && qty > 0) {
+        items.push({ variation_id: vid, qty: qty });
+      }
+    });
+    var supText = $form.find('#supplier_id option:selected').text() || t('Supplier', 'সরবরাহকারী');
+    var totalVal = parseFloat($form.find('#grand_total_hidden').val() || $form.find('#final_total').val() || 0);
+    var statusVal = $form.find('#status').val() || 'received';
+    return queueTransaction({
+      txType: 'purchase',
+      actionUrl: $form.attr('action') || '/purchases',
+      serializedPayload: $form.serialize(),
+      locationId: $form.find('#location_id').val() || getLocationId(),
+      summary: {
+        customer_name: $.trim(supText),
+        final_total: isNaN(totalVal) ? 0 : totalVal,
+        status_label: statusVal,
+        items: items,
+        created_at_display: new Date().toLocaleString()
+      },
+      stockDeltaSign: statusVal === 'received' ? 1 : 0,
+      printReceipt: false
+    });
+  }
+
+  function buildPurchaseRowHtml(prod, rowCount) {
+    var rc = parseInt(rowCount || 0, 10);
+    var $ths = $('#purchase_entry_table thead th');
+    var hideTax = (_activeCatalog && _activeCatalog.business && !_activeCatalog.business.enable_inline_tax) ? 'hide' : '';
+    var hideProfit = ($ths.eq(10).length && $ths.eq(10).hasClass('hide')) ? 'hide' : '';
+    var hasLot = $ths.filter(function () { return $(this).text().toLowerCase().indexOf('lot') !== -1; }).length > 0;
+    var hasExp = $ths.filter(function () { return $(this).text().toLowerCase().indexOf('exp') !== -1; }).length > 0;
+
+    var dpp = parseFloat(prod.default_purchase_price || 0);
+    var dppInc = parseFloat(prod.dpp_inc_tax || dpp || 0);
+    var sellPrice = parseFloat(prod.default_sell_price || prod.sell_price_inc_tax || 0);
+    var profitPct = parseFloat(prod.profit_percent || 0);
+
+    var subUnitOptions = '';
+    if (prod.sub_units && typeof prod.sub_units === 'object') {
+      Object.keys(prod.sub_units).forEach(function (uid) {
+        var u = prod.sub_units[uid];
+        subUnitOptions += '<option value="' + escapeHtml(uid) + '" data-multiplier="' + escapeHtml(u.multiplier || 1) + '">' + escapeHtml(u.name || prod.unit || '') + '</option>';
+      });
+    }
+    if (!subUnitOptions) {
+      subUnitOptions = '<option value="' + escapeHtml(prod.unit_id) + '" data-multiplier="1">' + escapeHtml(prod.unit || 'Pc(s)') + '</option>';
+    }
+
+    var taxOptions = '<option value="" data-tax_amount="0">None</option>';
+    var taxes = (_activeCatalog && Array.isArray(_activeCatalog.taxes)) ? _activeCatalog.taxes : [];
+    taxes.forEach(function (tx) {
+      var sel = (prod.tax_id && String(prod.tax_id) === String(tx.id)) ? ' selected' : '';
+      taxOptions += '<option value="' + escapeHtml(tx.id) + '" data-tax_amount="' + escapeHtml(tx.amount) + '"' + sel + '>' + escapeHtml(tx.name) + '</option>';
+    });
+
+    var tr = '<tr>' +
+      '<td><span class="sr_number"></span></td>' +
+      '<td>' + escapeHtml(prod.product_name) + ' (' + escapeHtml(prod.sub_sku || '') + ')' +
+        '<input type="hidden" name="purchases[' + rc + '][product_id]" value="' + escapeHtml(prod.product_id) + '">' +
+        '<input type="hidden" name="purchases[' + rc + '][variation_id]" value="' + escapeHtml(prod.variation_id) + '" class="hidden_variation_id">' +
+      '</td>' +
+      '<td>' +
+        '<input type="text" name="purchases[' + rc + '][quantity]" value="1" class="form-control input-sm purchase_quantity input_number mousetrap" required data-rule-abs_digit="' + (!prod.unit_allow_decimal ? 'true' : 'false') + '">' +
+        '<input type="hidden" class="base_unit_cost" value="' + dpp.toFixed(2) + '">' +
+        '<input type="hidden" class="base_unit_selling_price" value="' + sellPrice.toFixed(2) + '">' +
+        '<input type="hidden" name="purchases[' + rc + '][product_unit_id]" value="' + escapeHtml(prod.unit_id) + '">' +
+        '<select name="purchases[' + rc + '][sub_unit_id]" class="form-control input-sm sub_unit">' + subUnitOptions + '</select>' +
+      '</td>' +
+      '<td class="add_without_price_hide"><input type="text" name="purchases[' + rc + '][pp_without_discount]" value="' + dpp.toFixed(2) + '" class="form-control input-sm purchase_unit_cost_without_discount input_number" required></td>' +
+      '<td class="add_without_price_hide"><input type="text" name="purchases[' + rc + '][discount_percent]" value="0" class="form-control input-sm inline_discounts input_number" required></td>' +
+      '<td class="add_without_price_hide"><input type="text" name="purchases[' + rc + '][purchase_price]" value="' + dpp.toFixed(2) + '" class="form-control input-sm purchase_unit_cost input_number" required></td>' +
+      '<td class="' + hideTax + ' add_without_price_hide"><span class="row_subtotal_before_tax display_currency">' + dpp.toFixed(2) + '</span><input type="hidden" class="row_subtotal_before_tax_hidden" value="' + dpp.toFixed(2) + '"></td>' +
+      '<td class="' + hideTax + ' add_without_price_hide"><div class="input-group"><select name="purchases[' + rc + '][purchase_line_tax_id]" class="form-control select2 input-sm purchase_line_tax_id" placeholder="Please Select">' + taxOptions + '</select><span class="input-group-addon purchase_product_unit_tax_text">0.00</span><input type="hidden" name="purchases[' + rc + '][item_tax]" value="0" class="purchase_product_unit_tax"></div></td>' +
+      '<td class="' + hideTax + ' add_without_price_hide"><input type="text" name="purchases[' + rc + '][purchase_price_inc_tax]" value="' + dppInc.toFixed(2) + '" class="form-control input-sm purchase_unit_cost_after_tax input_number" required></td>' +
+      '<td class="add_without_price_hide"><span class="row_subtotal_after_tax display_currency">' + dppInc.toFixed(2) + '</span><input type="hidden" class="row_subtotal_after_tax_hidden" value="' + dppInc.toFixed(2) + '"></td>' +
+      '<td class="add_without_price_hide ' + hideProfit + '"><input type="text" name="purchases[' + rc + '][profit_percent]" value="' + profitPct.toFixed(2) + '" class="form-control input-sm input_number profit_percent" required></td>' +
+      '<td class="add_without_price_hide"><input type="text" name="purchases[' + rc + '][default_sell_price]" value="' + sellPrice.toFixed(2) + '" class="form-control input-sm input_number default_sell_price" required></td>' +
+      (hasLot ? '<td><input type="text" name="purchases[' + rc + '][lot_number]" value="" class="form-control input-sm"></td>' : '') +
+      (hasExp ? '<td><input type="text" name="purchases[' + rc + '][mfg_date]" value="" class="form-control input-sm"><input type="text" name="purchases[' + rc + '][exp_date]" value="" class="form-control input-sm"></td>' : '') +
+      '<td><i class="fa fa-times remove_purchase_entry_row text-danger" title="Remove" style="cursor:pointer;"></i></td>' +
+    '</tr>';
+
+    return '<table><tbody>' + tr + '</tbody></table>';
+  }
+
+  function populateQuickModalSelects(rec) {
+    var data = rec || _activeCatalog;
+    if (!data) return;
+
+    var locs = Array.isArray(data.locations) && data.locations.length ? data.locations : (data.location ? [data.location] : []);
+    var $qeLoc = $('#pwa_qe_location_id');
+    if ($qeLoc.length) {
+      var curLoc = $qeLoc.val() || getLocationId();
+      $qeLoc.empty();
+      locs.forEach(function (l) {
+        $qeLoc.append('<option value="' + escapeHtml(l.id) + '">' + escapeHtml(l.name) + '</option>');
+      });
+      if (curLoc && curLoc !== '0') $qeLoc.val(curLoc);
+    }
+
+    var $qeCat = $('#pwa_qe_category_id');
+    if ($qeCat.length) {
+      $qeCat.empty().append('<option value="">' + t('Please Select', 'নির্বাচন করুন') + '</option>');
+      (data.expense_categories || []).forEach(function (c) {
+        $qeCat.append('<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>');
+      });
+    }
+
+    var accOpts = '<option value="">' + t('None / Cash Drawer', 'কোনটি নয় / নগদ') + '</option>';
+    (data.accounts || []).forEach(function (a) {
+      accOpts += '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + (a.account_number ? ' (' + escapeHtml(a.account_number) + ')' : '') + '</option>';
+    });
+    if ($('#pwa_qe_account_id').length) $('#pwa_qe_account_id').html(accOpts);
+
+    var $qiAcc = $('#pwa_qi_account_id');
+    if ($qiAcc.length) {
+      if ((data.accounts || []).length) {
+        $qiAcc.empty();
+        data.accounts.forEach(function (a) {
+          $qiAcc.append('<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + (a.account_number ? ' (' + escapeHtml(a.account_number) + ')' : '') + '</option>');
+        });
+      } else {
+        $qiAcc.html('<option value="">' + t('No accounts synced', 'অ্যাকাউন্ট নেই') + '</option>');
+      }
+    }
+
+    var $qiCust = $('#pwa_qi_contact_id');
+    if ($qiCust.length) {
+      $qiCust.empty();
+      (data.customers || []).slice(0, 300).forEach(function (c) {
+        $qiCust.append('<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.text) + (c.mobile ? ' - ' + escapeHtml(c.mobile) : '') + '</option>');
+      });
+    }
+  }
+
+  function buildOfflineExpenseModalHtml() {
+    var rec = _activeCatalog || {};
+    var locId = getLocationId();
+    var locOpts = '';
+    (rec.locations || (rec.location ? [rec.location] : [])).forEach(function (l) {
+      locOpts += '<option value="' + escapeHtml(l.id) + '"' + (String(l.id) === String(locId) ? ' selected' : '') + '>' + escapeHtml(l.name) + '</option>';
+    });
+    var catOpts = '<option value="">' + t('Please Select', 'নির্বাচন করুন') + '</option>';
+    (rec.expense_categories || []).forEach(function (c) {
+      catOpts += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
+    });
+    var accOpts = '<option value="">' + t('None', 'কোনটি নয়') + '</option>';
+    (rec.accounts || []).forEach(function (a) {
+      accOpts += '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + '</option>';
+    });
+    var nowStr = getFormattedNow();
+    return '<div class="modal-dialog" role="document"><div class="modal-content">' +
+      '<form id="add_expense_modal_form" method="POST" action="/expenses">' +
+        '<div class="modal-header">' +
+          '<button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>' +
+          '<h4 class="modal-title">' + t('Add Expense (Offline Mode)', 'খরচ যোগ করুন (অফলাইন)') + '</h4>' +
+        '</div>' +
+        '<div class="modal-body"><div class="row">' +
+          '<div class="col-sm-6"><div class="form-group"><label>' + t('Location*', 'লোকেশন*') + '</label><select name="location_id" class="form-control" required>' + locOpts + '</select></div></div>' +
+          '<div class="col-sm-6"><div class="form-group"><label>' + t('Expense Category', 'খরচের ক্যাটাগরি') + '</label><select name="expense_category_id" class="form-control">' + catOpts + '</select></div></div>' +
+          '<div class="col-sm-6"><div class="form-group"><label>' + t('Date*', 'তারিখ*') + '</label><input type="text" name="transaction_date" class="form-control" value="' + escapeHtml(nowStr) + '" readonly></div></div>' +
+          '<div class="col-sm-6"><div class="form-group"><label>' + t('Total Amount*', 'মোট খরচ*') + '</label><input type="number" step="any" min="0.01" name="final_total" class="form-control input_number" required id="offline_exp_final_total"></div></div>' +
+          '<div class="col-sm-6"><div class="form-group"><label>' + t('Payment Method', 'পরিশোধের মাধ্যম') + '</label><select name="payment[0][method]" class="form-control"><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="card">Card</option></select></div></div>' +
+          '<div class="col-sm-6"><div class="form-group"><label>' + t('Account', 'অ্যাকাউন্ট') + '</label><select name="payment[0][account_id]" class="form-control">' + accOpts + '</select></div></div>' +
+          '<div class="col-sm-12"><div class="form-group"><label>' + t('Expense Note', 'বিবরণ') + '</label><textarea name="additional_notes" class="form-control" rows="2"></textarea></div></div>' +
+          '<input type="hidden" name="payment[0][amount]" id="offline_exp_pay_amount" value="0">' +
+          '<input type="hidden" name="payment[0][paid_on]" value="' + escapeHtml(nowStr) + '">' +
+        '</div></div>' +
+        '<div class="modal-footer">' +
+          '<button type="submit" class="btn btn-primary">' + t('Save Expense Offline', 'অফলাইনে সংরক্ষণ করুন') + '</button>' +
+          '<button type="button" class="btn btn-default" data-dismiss="modal">' + t('Close', 'বন্ধ করুন') + '</button>' +
+        '</div>' +
+      '</form>' +
+    '</div></div>';
   }
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.addEventListener('message', function (event) {
+      if (event.data && event.data.type === 'TRIGGER_OFFLINE_SYNC' && navigator.onLine) {
+        syncPendingInvoices();
+      }
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js?v=2', { scope: '/' }).then(function (reg) {
-        var assetUrls = [];
+      navigator.serviceWorker.register('/sw.js?v=3', { scope: '/' }).then(function (reg) {
+        var urlsToWarm = [];
         document.querySelectorAll('link[rel="stylesheet"][href^="' + window.location.origin + '"], script[src^="' + window.location.origin + '"]').forEach(function (el) {
           var u = el.href || el.src;
-          if (u) assetUrls.push(u);
+          if (u) urlsToWarm.push(u);
         });
+        if (getBusinessId() !== '0') {
+          ['/home', '/pos/create', '/sells/create', '/purchases/create', '/expenses/create', '/account/account'].forEach(function (p) {
+            urlsToWarm.push(p);
+          });
+        }
         var worker = reg.active || reg.waiting || reg.installing;
-        if (worker && assetUrls.length > 0) {
-          worker.postMessage({ type: 'CACHE_POS_ASSETS', urls: assetUrls });
+        if (worker && urlsToWarm.length > 0) {
+          worker.postMessage({ type: 'CACHE_APP_ASSETS', urls: urlsToWarm });
         }
       }).catch(function () {});
     });
@@ -819,38 +1160,324 @@
 
     loadCachedCatalog().then(function () {
       updateStatusUI();
-      if ($('#add_pos_sell_form').length || $('#edit_pos_sell_form').length) {
-        if (navigator.onLine) {
-          syncCatalog(false).then(function () {
-            syncPendingInvoices();
-          });
-        }
-      } else if (navigator.onLine) {
-        syncPendingInvoices();
+      if (navigator.onLine) {
+        syncCatalog(false).then(function () {
+          syncPendingInvoices();
+        });
       }
     });
+
+    setInterval(function () {
+      if (navigator.onLine && document.visibilityState !== 'hidden') {
+        getPendingInvoices().then(function (list) {
+          if (list && list.length > 0) {
+            syncPendingInvoices();
+          }
+        });
+      }
+    }, 30000);
 
     window.addEventListener('online', function () {
       updateStatusUI();
       if (window.toastr) {
-        toastr.info(t('Back online! Syncing offline bills...', 'ইন্টারনেট ফিরে এসেছে! অফলাইন বিল সিঙ্ক হচ্ছে...'));
+        toastr.info(t('Back online! Syncing offline data...', 'ইন্টারনেট ফিরে এসেছে! অফলাইন ডেটা সিঙ্ক হচ্ছে...'));
       }
       syncPendingInvoices().then(function () {
-        if ($('#add_pos_sell_form').length || $('#edit_pos_sell_form').length) {
-          syncCatalog(true);
-        }
+        syncCatalog(true);
       });
     });
 
     window.addEventListener('offline', function () {
       updateStatusUI();
       if (window.toastr) {
-        toastr.warning(t('You are offline. Offline billing is active.', 'আপনি এখন অফলাইনে আছেন। অফলাইন বিলিং চালু আছে।'));
+        toastr.warning(t('You are offline. Offline mode active for Sales, Purchases, Income & Expenses.', 'আপনি অফলাইনে আছেন। বিক্রয়, ক্রয়, আয় এবং খরচ অফলাইনে করা যাবে।'));
       }
     });
 
     $(document).on('click', '.js-pwa-status-btn', function () {
       openQueueModal();
+    });
+
+    $(document).on('click', '#pwa_toggle_quick_income_btn', function () {
+      $('#pwa_quick_expense_panel').addClass('tw-hidden');
+      $('#pwa_quick_income_panel').toggleClass('tw-hidden');
+      populateQuickModalSelects();
+    });
+
+    $(document).on('click', '#pwa_toggle_quick_expense_btn', function () {
+      $('#pwa_quick_income_panel').addClass('tw-hidden');
+      $('#pwa_quick_expense_panel').toggleClass('tw-hidden');
+      populateQuickModalSelects();
+    });
+
+    $(document).on('click', '.js-pwa-close-quick-panel', function () {
+      $('#pwa_quick_income_panel, #pwa_quick_expense_panel').addClass('tw-hidden');
+    });
+
+    $(document).on('change', '#pwa_qi_mode', function () {
+      var mode = $(this).val();
+      if (mode === 'customer_payment') {
+        $('.js-pwa-qi-account-wrap').addClass('tw-hidden');
+        $('.js-pwa-qi-customer-wrap').removeClass('tw-hidden');
+      } else {
+        $('.js-pwa-qi-customer-wrap').addClass('tw-hidden');
+        $('.js-pwa-qi-account-wrap').removeClass('tw-hidden');
+      }
+    });
+
+    $(document).on('input', '#offline_exp_final_total', function () {
+      $('#offline_exp_pay_amount').val($(this).val() || 0);
+    });
+
+    // Quick Income submit (works online & offline)
+    $(document).on('submit', '#pwa_quick_income_form', function (e) {
+      e.preventDefault();
+      var mode = $('#pwa_qi_mode').val();
+      var amount = parseFloat($('#pwa_qi_amount').val() || 0);
+      if (!(amount > 0)) {
+        toastr.error(t('Please enter a valid amount.', 'সঠিক পরিমাণ লিখুন।'));
+        return;
+      }
+      var nowStr = getFormattedNow();
+      var note = $('#pwa_qi_note').val() || '';
+      var method = $('#pwa_qi_method').val() || 'cash';
+      var actionUrl = mode === 'customer_payment' ? '/payments/pay-contact-due' : '/deposit';
+      var payloadObj = {};
+      var partyLabel = '';
+
+      if (mode === 'customer_payment') {
+        var custId = $('#pwa_qi_contact_id').val();
+        if (!custId) {
+          toastr.error(t('Select a customer.', 'ক্রেতা নির্বাচন করুন।'));
+          return;
+        }
+        partyLabel = $('#pwa_qi_contact_id option:selected').text() || 'Customer';
+        payloadObj = {
+          contact_id: custId,
+          due_payment_type: 'sell',
+          amount: amount,
+          method: method,
+          paid_on: nowStr,
+          note: note,
+          from_pos: 1
+        };
+      } else {
+        var accId = $('#pwa_qi_account_id').val();
+        if (!accId) {
+          toastr.error(t('Select an account.', 'অ্যাকাউন্ট নির্বাচন করুন।'));
+          return;
+        }
+        partyLabel = $('#pwa_qi_account_id option:selected').text() || 'Account';
+        payloadObj = {
+          account_id: accId,
+          amount: amount,
+          operation_date: nowStr,
+          note: note + (method ? ' [' + method + ']' : '')
+        };
+      }
+
+      var serialized = $.param(payloadObj);
+      var queueFallback = function () {
+        queueTransaction({
+          txType: 'income',
+          actionUrl: actionUrl,
+          serializedPayload: serialized,
+          summary: {
+            customer_name: $.trim(partyLabel),
+            final_total: amount,
+            status_label: mode === 'customer_payment' ? t('Due Receive', 'বকেয়া আদায়') : t('Deposit', 'জমা'),
+            items: [],
+            created_at_display: new Date().toLocaleString()
+          }
+        }).then(function () {
+          $('#pwa_quick_income_form')[0].reset();
+          $('#pwa_quick_income_panel').addClass('tw-hidden');
+          getPendingInvoices().then(renderQueueModalBody);
+          toastr.success(t('Income saved offline. Will auto-sync online.', 'আয় অফলাইনে সংরক্ষিত হয়েছে। অনলাইনে অটো-সিঙ্ক হবে।'));
+        });
+      };
+
+      if (!navigator.onLine) {
+        queueFallback();
+        return;
+      }
+
+      var tok = $('meta[name="csrf-token"]').attr('content') || '';
+      $.ajax({
+        method: 'POST',
+        url: actionUrl,
+        data: serialized + '&_token=' + encodeURIComponent(tok),
+        dataType: 'json',
+        success: function (res) {
+          if (res && (res.success === 1 || res.success === true || res.success == 1)) {
+            $('#pwa_quick_income_form')[0].reset();
+            $('#pwa_quick_income_panel').addClass('tw-hidden');
+            toastr.success(res.msg || t('Income saved!', 'আয় সংরক্ষিত হয়েছে!'));
+          } else {
+            toastr.error((res && res.msg) || t('Failed to save income.', 'আয় সংরক্ষণ ব্যর্থ হয়েছে।'));
+          }
+        },
+        error: function (jqXHR) {
+          if (jqXHR && jqXHR.status === 0) queueFallback();
+          else toastr.error(t('Failed to save income.', 'আয় সংরক্ষণ ব্যর্থ হয়েছে।'));
+        }
+      });
+    });
+
+    // Quick Expense submit (works online & offline)
+    $(document).on('submit', '#pwa_quick_expense_form', function (e) {
+      e.preventDefault();
+      var locId = $('#pwa_qe_location_id').val();
+      var amount = parseFloat($('#pwa_qe_amount').val() || 0);
+      if (!locId || !(amount > 0)) {
+        toastr.error(t('Location and amount are required.', 'লোকেশন ও পরিমাণ আবশ্যক।'));
+        return;
+      }
+      var nowStr = getFormattedNow();
+      var catLabel = $('#pwa_qe_category_id option:selected').text() || t('Expense', 'খরচ');
+      var payloadObj = {
+        location_id: locId,
+        expense_category_id: $('#pwa_qe_category_id').val() || '',
+        transaction_date: nowStr,
+        final_total: amount,
+        additional_notes: $('#pwa_qe_note').val() || '',
+        'payment[0][amount]': amount,
+        'payment[0][method]': $('#pwa_qe_method').val() || 'cash',
+        'payment[0][account_id]': $('#pwa_qe_account_id').val() || '',
+        'payment[0][paid_on]': nowStr
+      };
+      var serialized = $.param(payloadObj);
+      var queueFallback = function () {
+        queueTransaction({
+          txType: 'expense',
+          actionUrl: '/expenses',
+          serializedPayload: serialized,
+          locationId: locId,
+          summary: {
+            customer_name: $.trim(catLabel),
+            final_total: amount,
+            status_label: t('Expense', 'খরচ'),
+            items: [],
+            created_at_display: new Date().toLocaleString()
+          }
+        }).then(function () {
+          $('#pwa_quick_expense_form')[0].reset();
+          $('#pwa_quick_expense_panel').addClass('tw-hidden');
+          getPendingInvoices().then(renderQueueModalBody);
+          toastr.success(t('Expense saved offline. Will auto-sync online.', 'খরচ অফলাইনে সংরক্ষিত হয়েছে। অনলাইনে অটো-সিঙ্ক হবে।'));
+        });
+      };
+
+      if (!navigator.onLine) {
+        queueFallback();
+        return;
+      }
+
+      var tok = $('meta[name="csrf-token"]').attr('content') || '';
+      $.ajax({
+        method: 'POST',
+        url: '/expenses',
+        data: serialized + '&_token=' + encodeURIComponent(tok),
+        dataType: 'json',
+        success: function (res) {
+          if (res && (res.success === 1 || res.success === true || res.success == 1)) {
+            $('#pwa_quick_expense_form')[0].reset();
+            $('#pwa_quick_expense_panel').addClass('tw-hidden');
+            toastr.success(res.msg || t('Expense added!', 'খরচ সংরক্ষিত হয়েছে!'));
+          } else {
+            toastr.error((res && res.msg) || t('Failed to save expense.', 'খরচ সংরক্ষণ ব্যর্থ হয়েছে।'));
+          }
+        },
+        error: function (jqXHR) {
+          if (jqXHR && jqXHR.status === 0) queueFallback();
+          else toastr.error(t('Failed to save expense.', 'খরচ সংরক্ষণ ব্যর্থ হয়েছে।'));
+        }
+      });
+    });
+
+    // Global offline intercept for Full Expense Form (/expenses/create)
+    $(document).on('submit', 'form#add_expense_form', function (e) {
+      if (navigator.onLine) return true;
+      e.preventDefault();
+      var $form = $(this);
+      if (formHasAttachment($form)) {
+        toastr.error(t('File attachments cannot be uploaded offline.', 'অফলাইনে ফাইল আপলোড করা যাবে না।'));
+        return false;
+      }
+      var catText = $form.find('#expense_category_id option:selected').text() || t('Expense', 'খরচ');
+      var totalVal = parseFloat($form.find('#final_total').val() || 0);
+      queueTransaction({
+        txType: 'expense',
+        actionUrl: $form.attr('action') || '/expenses',
+        serializedPayload: $form.serialize(),
+        locationId: $form.find('#location_id').val() || getLocationId(),
+        summary: {
+          customer_name: $.trim(catText),
+          final_total: isNaN(totalVal) ? 0 : totalVal,
+          status_label: t('Expense', 'খরচ'),
+          items: [],
+          created_at_display: new Date().toLocaleString()
+        }
+      }).then(function () {
+        $form[0].reset();
+        $form.find('.select2').trigger('change');
+        $form.find('button[type="submit"]').prop('disabled', false);
+        toastr.success(t('Expense saved offline! Will auto-sync when online.', 'খরচ অফলাইনে সংরক্ষিত হয়েছে! অনলাইনে অটো-সিঙ্ক হবে।'));
+      });
+      return false;
+    });
+
+    // Global offline intercept for Account Deposit Form (/account/account -> deposit modal)
+    $(document).on('submit', 'form#deposit_form', function (e) {
+      if (navigator.onLine) return true;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var $form = $(this);
+      var amount = parseFloat($form.find('[name="amount"]').val() || 0);
+      var accText = $form.find('[name="account_id"] option:selected').text() || 'Account Deposit';
+      queueTransaction({
+        txType: 'income',
+        actionUrl: $form.attr('action') || '/deposit',
+        serializedPayload: $form.serialize(),
+        summary: {
+          customer_name: $.trim(accText),
+          final_total: isNaN(amount) ? 0 : amount,
+          status_label: t('Deposit', 'জমা'),
+          items: [],
+          created_at_display: new Date().toLocaleString()
+        }
+      }).then(function () {
+        $form.closest('.modal').modal('hide');
+        toastr.success(t('Deposit saved offline! Will auto-sync when online.', 'জমা অফলাইনে সংরক্ষিত হয়েছে! অনলাইনে অটো-সিঙ্ক হবে।'));
+      });
+      return false;
+    });
+
+    // Global offline intercept for Contact Due Payment Form (when opened from contacts/sales/purchases)
+    $(document).on('submit', 'form#pay_contact_due_form', function (e) {
+      if (navigator.onLine) return true;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var $form = $(this);
+      var amount = parseFloat($form.find('.payment_amount, [name="amount"]').first().val() || 0);
+      var dueType = $form.find('[name="due_payment_type"]').val() || 'sell';
+      var isExpense = (dueType === 'purchase' || dueType === 'sell_return');
+      queueTransaction({
+        txType: isExpense ? 'expense' : 'income',
+        actionUrl: $form.attr('action') || '/payments/pay-contact-due',
+        serializedPayload: $form.serialize(),
+        summary: {
+          customer_name: (isExpense ? t('Supplier Payment', 'সরবরাহকারী পেমেন্ট') : t('Due Receive', 'বকেয়া আদায়')),
+          final_total: isNaN(amount) ? 0 : amount,
+          status_label: dueType,
+          items: [],
+          created_at_display: new Date().toLocaleString()
+        }
+      }).then(function () {
+        $form.closest('.modal').modal('hide');
+        toastr.success(t('Payment saved offline! Will auto-sync when online.', 'পেমেন্ট অফলাইনে সংরক্ষিত হয়েছে! অনলাইনে অটো-সিঙ্ক হবে।'));
+      });
+      return false;
     });
 
     $(document).on('click', '#pwa_sync_all_btn', function () {
@@ -863,7 +1490,7 @@
         $btn.prop('disabled', false);
         getPendingInvoices().then(renderQueueModalBody);
         if (rec && window.toastr) {
-          toastr.success(t('Offline catalog updated.', 'অফলাইন ক্যাটালগ আপডেট হয়েছে।'));
+          toastr.success(t('Offline data updated.', 'অফলাইন ডেটা আপডেট হয়েছে।'));
         }
       });
     });
@@ -902,9 +1529,33 @@
           ((c.supplier_business_name || '').toLowerCase().indexOf(q) !== -1);
       }).slice(0, 30);
     },
+    getSuppliers: function (term) {
+      if (!_activeCatalog || !Array.isArray(_activeCatalog.suppliers)) return [];
+      var q = String(term || '').trim().toLowerCase();
+      return _activeCatalog.suppliers.filter(function (s) {
+        if (!q) return true;
+        return ((s.text || '').toLowerCase().indexOf(q) !== -1) ||
+          ((s.business_name || '').toLowerCase().indexOf(q) !== -1) ||
+          ((s.contact_id || '').toLowerCase().indexOf(q) !== -1) ||
+          ((s.mobile || '').toLowerCase().indexOf(q) !== -1);
+      }).slice(0, 30);
+    },
     searchProducts: searchOfflineProducts,
+    searchProductsForPurchase: function (term) {
+      var matches = searchOfflineProducts(term, '');
+      return matches.map(function (m, idx) {
+        return {
+          id: idx + 1,
+          text: m.name + (m.sub_sku ? ' - ' + m.sub_sku : ''),
+          product_id: m.product_id,
+          variation_id: m.variation_id
+        };
+      });
+    },
     renderSuggestionGrid: renderOfflineSuggestionGrid,
     buildProductRowHtml: buildProductRowHtml,
+    buildPurchaseRowHtml: buildPurchaseRowHtml,
+    buildOfflineExpenseModalHtml: buildOfflineExpenseModalHtml,
     getBrandBulkRows: function (brandId, existingIds, startRowCount, priceGroupId) {
       if (!_activeCatalog || !Array.isArray(_activeCatalog.products)) return null;
       var existingSet = {};
@@ -921,7 +1572,10 @@
       });
       return { success: true, html_content: html, count: count, next_row_count: rowCount };
     },
+    queueTransaction: queueTransaction,
     queueOfflineSale: queueOfflineSale,
+    queueDirectSellForm: queueDirectSellForm,
+    queuePurchaseForm: queuePurchaseForm,
     syncCatalog: syncCatalog,
     syncPendingInvoices: syncPendingInvoices,
     openQueueModal: openQueueModal,
