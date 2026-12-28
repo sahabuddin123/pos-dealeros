@@ -298,6 +298,28 @@ class HomeController extends Controller
             //NET = TOTAL SALES - INVOICE DUE - EXPENSE
             $output['net'] = $output['total_sell'] - $output['invoice_due'] - $output['total_expense'];
 
+            // Closing Stock Value (By Purchase Price & By Sale Price)
+            $stock_end_date = ! empty($end) ? $end : \Carbon::now()->format('Y-m-d');
+            $permitted_locations = auth()->user()->permitted_locations();
+            $output['stock_value_by_pp'] = (float) ($this->transactionUtil->getOpeningClosingStock(
+                $business_id,
+                $stock_end_date,
+                $location_id,
+                false,
+                false,
+                [],
+                $permitted_locations
+            ) ?? 0);
+            $output['stock_value_by_sp'] = (float) ($this->transactionUtil->getOpeningClosingStock(
+                $business_id,
+                $stock_end_date,
+                $location_id,
+                false,
+                true,
+                [],
+                $permitted_locations
+            ) ?? 0);
+
             return $output;
         }
     }

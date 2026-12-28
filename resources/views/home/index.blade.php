@@ -286,6 +286,59 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Row 3: Inventory Valuation KPI Sparkline Cards -->
+                <div class="tw-grid tw-grid-cols-1 tw-gap-4 tw-mt-4 sm:tw-mt-5 sm:tw-grid-cols-2 sm:tw-gap-5">
+                    <!-- Stock Value by Purchase -->
+                    <div class="aura-kpi-card">
+                        <div class="aura-kpi-header">
+                            <p class="aura-kpi-label">{{ app()->getLocale() === 'bn' ? 'স্টক মূল্য (ক্রয়মূল্য)' : 'Stock Value by Purchase' }}</p>
+                            <span class="aura-kpi-icon aura-kpi-icon--blue">
+                                <svg aria-hidden="true" class="tw-size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                    <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+                                    <path d="M12 12l8 -4.5" />
+                                    <path d="M12 12l0 9" />
+                                    <path d="M12 12l-8 -4.5" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="aura-kpi-body">
+                            <div class="tw-min-w-0">
+                                <p class="stock_value_by_pp aura-kpi-value tw-truncate"></p>
+                                <span class="aura-kpi-sub aura-kpi-sub--info">{{ __('lang_v1.by_purchase_price') }}</span>
+                            </div>
+                            <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
+                                <path d="M2 27 C16 25, 28 19, 42 15 C56 12, 66 10, 78 6 L78 36 L2 36 Z" fill="url(#spBlue1)"/>
+                                <path d="M2 27 C16 25, 28 19, 42 15 C56 12, 66 10, 78 6" stroke="#2B7FFF" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Stock Value by Sale -->
+                    <div class="aura-kpi-card">
+                        <div class="aura-kpi-header">
+                            <p class="aura-kpi-label">{{ app()->getLocale() === 'bn' ? 'স্টক মূল্য (বিক্রয়মূল্য)' : 'Stock Value by Sale' }}</p>
+                            <span class="aura-kpi-icon aura-kpi-icon--green">
+                                <svg aria-hidden="true" class="tw-size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                    <path d="M7.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                    <path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a2 2 0 0 0 -2 2z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="aura-kpi-body">
+                            <div class="tw-min-w-0">
+                                <p class="stock_value_by_sp aura-kpi-value tw-truncate"></p>
+                                <span class="aura-kpi-sub aura-kpi-sub--up">{{ __('lang_v1.by_sale_price') }}</span>
+                            </div>
+                            <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
+                                <path d="M2 29 C16 26, 26 20, 42 16 C56 12, 66 7, 78 4 L78 36 L2 36 Z" fill="url(#spGreen1)"/>
+                                <path d="M2 29 C16 26, 26 20, 42 16 C56 12, 66 7, 78 4" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
             @endif
         @endif
     </div>
@@ -953,7 +1006,7 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/home.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/home.js?v=' . $asset_v . '_2') }}"></script>
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     @includeIf('sales_order.common_js')
     @includeIf('purchase_order.common_js')

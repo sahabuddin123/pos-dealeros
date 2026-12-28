@@ -185,6 +185,8 @@ function update_statistics(start, end) {
     $('.total_purchase_return').html(loader);
     $('.total_sell_return').html(loader);
     $('.net').html(loader);
+    $('.stock_value_by_pp').html(loader);
+    $('.stock_value_by_sp').html(loader);
     $.ajax({
         method: 'get',
         url: '/home/get-totals',
@@ -209,6 +211,8 @@ function update_statistics(start, end) {
             $('.total_pr').html(__currency_trans_from_en(data.total_purchase_return, true));
             $('.total_prp').html(__currency_trans_from_en(data.total_purchase_return_paid, true));
             $('.net').html(__currency_trans_from_en(data.net, true));
+            $('.stock_value_by_pp').html(__currency_trans_from_en(data.stock_value_by_pp || 0, true));
+            $('.stock_value_by_sp').html(__currency_trans_from_en(data.stock_value_by_sp || 0, true));
 
             // assign tooltip total_sell_return 
             var lang = $('#total_srp').data('value');
