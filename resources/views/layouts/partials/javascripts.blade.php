@@ -102,7 +102,7 @@
 @endif
 
 <script src="{{ asset('js/functions.js?v=' . $asset_v . '_2') }}"></script>
-<script src="{{ asset('js/common.js?v=' . $asset_v . '_10') }}"></script>
+<script src="{{ asset('js/common.js?v=' . $asset_v . '_11') }}"></script>
 <script src="{{ asset('js/pwa-offline-pos.js?v=' . $asset_v . '_14') }}"></script>
 <script src="{{ asset('js/app.js?v=' . $asset_v . '_5') }}"></script>
 <script src="{{ asset('js/help-tour.js?v=' . $asset_v . '_2') }}"></script>

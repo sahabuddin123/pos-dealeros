@@ -110,8 +110,9 @@ $(document).ready(function () {
         }
     });
 
-    // Skeleton shimmer loader on DataTables AJAX loading (replaces opaque processing spinner)
+    // Skeleton shimmer loader on DataTables AJAX loading (mobile <= 991px only)
     $(document).on('preXhr.dt processing.dt', function (e, settings, processing) {
+        if (window.matchMedia && !window.matchMedia('(max-width: 991px)').matches) return;
         if (!settings || !settings.oInstance) return;
         var api = new $.fn.dataTable.Api(settings);
         var $wrapper = $(api.table().container());

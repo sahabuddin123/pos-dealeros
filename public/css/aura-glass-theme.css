@@ -4,88 +4,97 @@
    Supports Light Mode (default) and Dark Mode (html.aura-dark)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --aura-font: 'Hind Siliguri', 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --aura-font: 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Brand & Accent (Hybrid Modern A2 Tokens) */
-  --aura-primary: #185FAD;
-  --aura-primary-hover: #0D3F73;
-  --aura-primary-deep: #0D3F73;
-  --aura-primary-soft: #EEF4FD;
-  --aura-primary-ring: rgba(24, 95, 173, 0.22);
-  --aura-primary-shadow: 0 8px 20px -4px rgba(24, 95, 173, 0.34);
+  /* Brand & Accent */
+  --aura-primary: #2B7FFF;
+  --aura-primary-hover: #1D6DF2;
+  --aura-primary-deep: #1558CE;
+  --aura-primary-soft: rgba(43, 127, 255, 0.12);
+  --aura-primary-ring: rgba(43, 127, 255, 0.22);
+  --aura-primary-shadow: 0 8px 20px -4px rgba(43, 127, 255, 0.42);
 
   /* Semantic Colors */
-  --aura-success: #16A34A;
-  --aura-success-bg: #ECFDF3;
-  --aura-success-text: #15803D;
-  --aura-danger: #B42318;
-  --aura-danger-bg: #FEF3F2;
-  --aura-danger-text: #B42318;
-  --aura-warning: #D97706;
-  --aura-warning-bg: #FFFAEB;
-  --aura-warning-text: #B54708;
-  --aura-info: #0284C7;
-  --aura-info-bg: #F0F9FF;
+  --aura-success: #10B981;
+  --aura-success-bg: rgba(16, 185, 129, 0.15);
+  --aura-success-text: #047857;
+  --aura-danger: #EF4444;
+  --aura-danger-bg: rgba(239, 68, 68, 0.14);
+  --aura-danger-text: #DC2626;
+  --aura-warning: #F59E0B;
+  --aura-warning-bg: rgba(245, 158, 11, 0.16);
+  --aura-warning-text: #B45309;
+  --aura-info: #0EA5E9;
+  --aura-info-bg: rgba(14, 165, 233, 0.14);
   --aura-info-text: #0369A1;
 
-  /* Hybrid Modern Solid Light Palette (zero blur, soft blue-mint canvas) */
-  --aura-canvas-base: #EEF4FD;
-  --aura-canvas-mesh: linear-gradient(155deg, #EEF4FD 0%, #F7FAF5 100%);
+  /* Light Glass Palette */
+  --aura-canvas-base: #ECEFF8;
+  --aura-canvas-mesh:
+    radial-gradient(circle at 8% 12%, rgba(166, 198, 255, 0.58) 0%, transparent 45%),
+    radial-gradient(circle at 4% 85%, rgba(230, 156, 246, 0.58) 0%, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(252, 214, 194, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 86% 88%, rgba(182, 232, 222, 0.54) 0%, transparent 46%),
+    radial-gradient(circle at 50% 48%, rgba(244, 241, 253, 0.72) 0%, transparent 60%);
 
-  --aura-glass-bg: #FFFFFF;
-  --aura-glass-bg-strong: #FFFFFF;
-  --aura-glass-sidebar: #FFFFFF;
-  --aura-glass-input: #FFFFFF;
-  --aura-glass-hover: #F8FAFC;
-  --aura-glass-border: #EAECF0;
-  --aura-divider: #EAECF0;
-  --aura-row-hover: rgba(24, 95, 173, 0.045);
+  --aura-glass-bg: rgba(255, 255, 255, 0.74);
+  --aura-glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --aura-glass-sidebar: rgba(255, 255, 255, 0.48);
+  --aura-glass-input: rgba(255, 255, 255, 0.78);
+  --aura-glass-hover: rgba(255, 255, 255, 0.85);
+  --aura-glass-border: rgba(255, 255, 255, 0.86);
+  --aura-divider: rgba(148, 163, 184, 0.20);
+  --aura-row-hover: rgba(43, 127, 255, 0.045);
 
-  --aura-text: #0B1526;
-  --aura-text-secondary: #344054;
-  --aura-text-muted: #5B6B8C;
-  --aura-icon-muted: #667085;
+  --aura-text: #111827;
+  --aura-text-secondary: #334155;
+  --aura-text-muted: #64748B;
+  --aura-icon-muted: #64748B;
 
-  --aura-shadow-card: 0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-  --aura-shadow-card-hover: 0 10px 24px -6px rgba(24, 95, 173, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --aura-shadow-dropdown: 0 14px 32px -8px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05);
+  --aura-shadow-card: 0 10px 30px -6px rgba(30, 41, 82, 0.06), 0 2px 8px rgba(30, 41, 82, 0.03);
+  --aura-shadow-card-hover: 0 16px 36px -8px rgba(43, 127, 255, 0.13), 0 4px 12px rgba(30, 41, 82, 0.05);
+  --aura-shadow-dropdown: 0 18px 42px -10px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.06);
 
-  --aura-radius-xl: 18px;
-  --aura-radius-lg: 14px;
+  --aura-radius-xl: 20px;
+  --aura-radius-lg: 16px;
   --aura-radius-md: 12px;
   --aura-radius-sm: 9px;
 
   /* Keep compatibility with UltimatePOS CSS vars */
-  --theme-700: #185FAD;
-  --theme-800: #0D3F73;
-  --theme-900: #0A3059;
+  --theme-700: #2B7FFF;
+  --theme-800: #1D6DF2;
+  --theme-900: #1558CE;
 }
 
 /* Dark Glass Mode */
 html.aura-dark {
-  --aura-canvas-base: #0B1220;
-  --aura-canvas-mesh: none;
+  --aura-canvas-base: #0B1120;
+  --aura-canvas-mesh:
+    radial-gradient(circle at 10% 15%, rgba(43, 127, 255, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 6% 86%, rgba(168, 85, 247, 0.22) 0%, transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(244, 114, 182, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 85% 86%, rgba(16, 185, 129, 0.16) 0%, transparent 46%);
 
-  --aura-glass-bg: #162033;
-  --aura-glass-bg-strong: #1B273E;
-  --aura-glass-sidebar: #111A2B;
-  --aura-glass-input: #0F172A;
-  --aura-glass-hover: #1E293B;
-  --aura-glass-border: #283548;
-  --aura-divider: #283548;
-  --aura-row-hover: rgba(59, 130, 246, 0.10);
+  --aura-glass-bg: rgba(18, 26, 46, 0.76);
+  --aura-glass-bg-strong: rgba(22, 32, 56, 0.94);
+  --aura-glass-sidebar: rgba(15, 22, 40, 0.72);
+  --aura-glass-input: rgba(15, 23, 42, 0.75);
+  --aura-glass-hover: rgba(30, 41, 68, 0.85);
+  --aura-glass-border: rgba(148, 163, 184, 0.18);
+  --aura-divider: rgba(148, 163, 184, 0.16);
+  --aura-row-hover: rgba(43, 127, 255, 0.10);
 
   --aura-text: #F8FAFC;
   --aura-text-secondary: #CBD5E1;
   --aura-text-muted: #94A3B8;
   --aura-icon-muted: #94A3B8;
 
-  --aura-success-bg: rgba(22, 163, 74, 0.20);
+  --aura-success-bg: rgba(16, 185, 129, 0.22);
   --aura-success-text: #6EE7B7;
-  --aura-danger-bg: rgba(180, 35, 24, 0.22);
+  --aura-danger-bg: rgba(239, 68, 68, 0.22);
   --aura-danger-text: #FCA5A5;
   --aura-warning-bg: rgba(245, 158, 11, 0.22);
   --aura-warning-text: #FCD34D;
@@ -176,10 +185,10 @@ button, input, select, textarea, .form-control, .select2-container, table.dataTa
    ========================================================================== */
 aside.side-bar {
   background: var(--aura-glass-sidebar) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border-inline-end: 1px solid var(--aura-glass-border) !important;
-  box-shadow: 2px 0 14px rgba(15, 23, 42, 0.03);
+  box-shadow: 4px 0 24px rgba(30, 41, 82, 0.04);
   transition: background-color 0.25s ease, width 0.2s ease;
   height: 100vh;
   height: 100dvh;
@@ -201,7 +210,7 @@ aside.side-bar {
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #185FAD 0%, #0D3F73 100%);
+  background: linear-gradient(135deg, #2B7FFF 0%, #5B9CFF 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -508,13 +517,13 @@ html.aura-dark .aura-switch::after {
   padding: 0 13px;
   border-radius: 11px !important;
   background: var(--aura-glass-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--aura-glass-border) !important;
   color: var(--aura-text-secondary) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(30, 41, 82, 0.05);
   transition: all 0.2s ease !important;
   cursor: pointer;
   text-decoration: none !important;
@@ -559,7 +568,7 @@ html.aura-dark .aura-switch::after {
   height: 38px;
   padding: 0 16px;
   border-radius: 11px !important;
-  background: linear-gradient(135deg, #185FAD 0%, #0D3F73 100%) !important;
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
   color: #ffffff !important;
   border: none !important;
   font-size: 13px !important;
@@ -572,10 +581,10 @@ html.aura-dark .aura-switch::after {
 
 .aura-primary-cta:hover,
 .aura-primary-cta:focus {
-  background: linear-gradient(135deg, #0D3F73 0%, #185FAD 100%) !important;
+  background: linear-gradient(135deg, #1D6DF2 0%, #2B7FFF 100%) !important;
   color: #ffffff !important;
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px -4px rgba(24, 95, 173, 0.42);
+  box-shadow: 0 10px 24px -4px rgba(43, 127, 255, 0.52);
 }
 
 /* ==========================================================================
@@ -584,8 +593,8 @@ html.aura-dark .aura-switch::after {
 .aura-kpi-card {
   position: relative;
   background: var(--aura-glass-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: var(--aura-radius-xl) !important;
   box-shadow: var(--aura-shadow-card) !important;
@@ -685,8 +694,8 @@ html.aura-dark .aura-switch::after {
 .nav-tabs-custom,
 .pos-header > div {
   background: var(--aura-glass-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: var(--aura-radius-xl) !important;
   box-shadow: var(--aura-shadow-card) !important;
@@ -767,8 +776,8 @@ html.aura-dark .aura-switch::after {
 
 .modal-content {
   background: var(--aura-glass-bg-strong) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: var(--aura-radius-xl) !important;
   box-shadow: var(--aura-shadow-dropdown) !important;
@@ -795,7 +804,7 @@ html.aura-dark .aura-switch::after {
 
 .modal-backdrop.in,
 .modal-backdrop.show {
-  backdrop-filter: none;
+  backdrop-filter: blur(4px);
 }
 
 /* Dropdown Menus & Popovers */
@@ -803,8 +812,8 @@ html.aura-dark .aura-switch::after {
 .tw-dw-dropdown-content,
 .popover {
   background: var(--aura-glass-bg-strong) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: 14px !important;
   box-shadow: var(--aura-shadow-dropdown) !important;
@@ -1212,7 +1221,7 @@ label {
 
 .select2-dropdown {
   background: var(--aura-glass-bg-strong) !important;
-  backdrop-filter: none !important;
+  backdrop-filter: blur(18px);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: 12px !important;
   box-shadow: var(--aura-shadow-dropdown) !important;
@@ -1421,8 +1430,8 @@ body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty > td {
 
 .pos-sidebar-root {
   background: var(--aura-glass-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: var(--aura-radius-xl) !important;
   box-shadow: var(--aura-shadow-card) !important;
@@ -1573,7 +1582,7 @@ body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty > td {
 
 .pos-form-actions {
   background: var(--aura-glass-bg-strong) !important;
-  backdrop-filter: none !important;
+  backdrop-filter: blur(20px);
   border-top: 1px solid var(--aura-glass-border) !important;
   box-shadow: 0 -8px 28px rgba(30, 41, 82, 0.08);
 }
@@ -1610,7 +1619,7 @@ body.aura-auth-page {
   font-weight: 600;
   color: var(--aura-text) !important;
   background: var(--aura-glass-bg);
-  backdrop-filter: none;
+  backdrop-filter: blur(14px);
   border: 1px solid var(--aura-glass-border);
   box-shadow: var(--aura-shadow-card);
   text-decoration: none !important;
@@ -1624,21 +1633,21 @@ body.aura-auth-page {
 }
 
 .aura-auth-nav-link--primary {
-  background: linear-gradient(135deg, #185FAD 0%, #0D3F73 100%);
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%);
   color: #ffffff !important;
   border-color: transparent;
   box-shadow: var(--aura-primary-shadow);
 }
 
 .aura-auth-nav-link--primary:hover {
-  background: linear-gradient(135deg, #0D3F73 0%, #185FAD 100%);
+  background: linear-gradient(135deg, #1D6DF2 0%, #2B7FFF 100%);
   color: #ffffff !important;
 }
 
 .aura-auth-card {
   background: var(--aura-glass-bg-strong) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid var(--aura-glass-border) !important;
   border-radius: 24px !important;
   box-shadow: 0 24px 60px -12px rgba(30, 41, 82, 0.14), 0 4px 16px rgba(30, 41, 82, 0.05) !important;
@@ -2008,8 +2017,8 @@ div.dataTables_wrapper div.dataTables_processing {
   padding: 6px 18px !important;
   border-radius: 999px !important;
   background: var(--aura-glass-bg-strong) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   border: 1px solid var(--aura-glass-border) !important;
   box-shadow: var(--aura-shadow-dropdown) !important;
   color: var(--aura-primary) !important;
@@ -2081,13 +2090,13 @@ html.aura-dark .close {
     top: 0;
     padding: 8px 14px !important;
     min-height: 56px;
-    background: #FFFFFF !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
   }
 
   html.aura-dark .aura-topbar {
-    background: #111A2B !important;
+    background: rgba(15, 23, 42, 0.84) !important;
   }
 
   .aura-topbar .aura-glass-btn {
@@ -2110,9 +2119,9 @@ html.aura-dark .close {
   /* Ensure mobile slide-over drawer and scrim sit cleanly above everything */
   .overlay {
     z-index: 1050 !important;
-    background: rgba(15, 23, 42, 0.42) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
 
   .side-bar.small-view-side-active {
@@ -2139,9 +2148,9 @@ html.aura-dark .close {
     justify-content: space-around;
     height: calc(64px + env(safe-area-inset-bottom));
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: #FFFFFF;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
     border-top: 1px solid var(--aura-divider);
     box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08);
   }
@@ -2630,9 +2639,9 @@ html.aura-dark .close {
 
 .aura-register-card {
   background: var(--aura-glass-bg-strong, #ffffff);
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid var(--aura-glass-border, #EAECF0);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--aura-glass-border, rgba(148, 163, 184, 0.25));
   border-radius: 22px;
   box-shadow: var(--aura-shadow-card, 0 12px 32px rgba(15, 23, 42, 0.08));
   padding: 26px 28px;

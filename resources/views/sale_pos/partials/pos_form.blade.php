@@ -3,7 +3,7 @@
 	$__is_bn_pos = app()->getLocale() === 'bn';
 @endphp
 @if(in_array($__pos_biz_type, ['computer_shop', 'electric_shop', 'pharmacy', 'agro_distributor', 'super_shop', 'restaurant']))
-	<div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-mb-2">
+	<div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-mb-2 lg:tw-hidden">
 		@if($__pos_biz_type === 'computer_shop' || $__pos_biz_type === 'electric_shop')
 			<span class="hm-status-badge hm-status-badge--blue"><i class="fa fa-microchip"></i> {{ $__is_bn_pos ? 'সিরিয়াল / IMEI ও ওয়ারেন্টি প্রস্তুত' : 'Serial / IMEI & Warranty Ready' }}</span>
 			<a href="{{ route('mobile.service-jobs') }}" class="hm-status-badge hm-status-badge--amber" style="text-decoration:none;"><i class="fa fa-wrench"></i> {{ $__is_bn_pos ? 'সার্ভিস জব' : 'Service Jobs' }}</a>

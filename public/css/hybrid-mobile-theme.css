@@ -1249,8 +1249,10 @@ html.aura-dark .hm-skeleton {
 .hm-sk-line-lg { width: 62%; height: 14px; }
 .hm-sk-line-sm { width: 38%; height: 11px; }
 
-div.dataTables_processing {
-  display: none !important;
+@media (max-width: 991px) {
+  div.dataTables_processing {
+    display: none !important;
+  }
 }
 
 .hm-template-preview {
