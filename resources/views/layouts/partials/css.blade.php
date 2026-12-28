@@ -1,3 +1,6 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="{{ asset('css/tailwind/app.css?v='.$asset_v) }}" rel="stylesheet">
 
 @php
@@ -86,7 +89,7 @@
 <!-- app css -->
 <link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
 <!-- Aura Glassmorphism Design System -->
-<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_2') }}">
+<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_3') }}">
 
 @if(isset($pos_layout) && $pos_layout)
 	<style type="text/css">

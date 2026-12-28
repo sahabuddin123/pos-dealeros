@@ -4,10 +4,10 @@
    Supports Light Mode (default) and Dark Mode (html.aura-dark)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --aura-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --aura-font: 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Brand & Accent */
   --aura-primary: #2B7FFF;
@@ -135,6 +135,23 @@ h1, h2, h3, h4, h5, h6,
   font-family: var(--aura-font) !important;
   color: var(--aura-text);
   letter-spacing: -0.02em;
+}
+
+html[lang="bn"] {
+  --aura-font: 'Noto Sans Bengali', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] h3,
+html[lang="bn"] h4, html[lang="bn"] h5, html[lang="bn"] h6,
+html[lang="bn"] .h1, html[lang="bn"] .h2, html[lang="bn"] .h3,
+html[lang="bn"] .h4, html[lang="bn"] .h5, html[lang="bn"] .h6,
+html[lang="bn"] .content-header > h1 {
+  letter-spacing: 0 !important;
+  line-height: 1.4;
+}
+
+button, input, select, textarea, .form-control, .select2-container, table.dataTable {
+  font-family: var(--aura-font);
 }
 
 .content-header > h1 {
