@@ -116,8 +116,22 @@
                     height: 100%;
                 }
                 #pos_header_more_options svg {
-                    display: block !important;
                     flex-shrink: 0;
+                }
+                #pos_header_more_options svg:not(.aura-theme-icon-moon):not(.aura-theme-icon-sun):not(.tw-hidden) {
+                    display: block !important;
+                }
+                #pos_header_more_options svg.aura-theme-icon-sun {
+                    display: none !important;
+                }
+                #pos_header_more_options svg.aura-theme-icon-moon {
+                    display: block !important;
+                }
+                html.aura-dark #pos_header_more_options svg.aura-theme-icon-sun {
+                    display: block !important;
+                }
+                html.aura-dark #pos_header_more_options svg.aura-theme-icon-moon {
+                    display: none !important;
                 }
                 #pos_header_more_options > a.tw-h-auto,
                 #pos_header_more_options > button.tw-h-auto {
