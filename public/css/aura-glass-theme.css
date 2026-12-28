@@ -740,6 +740,7 @@ html.aura-dark .aura-switch::after {
   -webkit-backdrop-filter: none !important;
   transform: none !important;
   filter: none !important;
+  overflow: visible !important;
   z-index: auto !important;
 }
 
@@ -1241,12 +1242,11 @@ body.lockscreen #pos_table > tbody > tr.pos-empty-state-row:hover {
 }
 
 body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty {
-  background: rgba(248, 250, 252, 0.65) !important;
-  opacity: 0.78;
+  background: rgba(248, 250, 252, 0.75) !important;
 }
 
-body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty:hover {
-  opacity: 1;
+body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty > td {
+  color: #64748b;
 }
 
 .pos-clear-cart-btn {

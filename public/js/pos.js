@@ -1323,8 +1323,16 @@ $(document).ready(function() {
             // $('.select2-selection__rendered').css('padding-right', '150px');
     });
 
+    $(document).on('show.bs.modal', '.row_edit_product_price_model', function() {
+        $(this).closest('.tw-bg-white.tw-rounded-2xl, .box').addClass('aura-modal-ancestor');
+    });
+
+    $(document).on('hidden.bs.modal', '.row_edit_product_price_model', function() {
+        $(this).closest('.tw-bg-white.tw-rounded-2xl, .box').removeClass('aura-modal-ancestor');
+    });
+
     $(document).on('shown.bs.modal', '.row_edit_product_price_model', function() {
-        $('.row_edit_product_price_model')
+        $(this)
             .find('input')
             .filter(':visible:first')
             .focus()
