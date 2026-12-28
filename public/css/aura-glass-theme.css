@@ -1710,9 +1710,92 @@ body.aura-auth-page {
 }
 
 /* ==========================================================================
-   11. Dark Mode Contrast Overrides for Tailwind Utility Classes
+   11. Light & Dark Mode Overrides (Tailwind, Bootstrap, Highcharts, POS & Controls)
    ========================================================================== */
+.aura-theme-icon-sun { display: none !important; }
+.aura-theme-icon-moon { display: inline-block !important; }
+html.aura-dark .aura-theme-icon-sun { display: inline-block !important; }
+html.aura-dark .aura-theme-icon-moon { display: none !important; }
+
+.aura-soft-banner {
+  background: rgba(241, 245, 249, 0.78);
+  border: 1px solid #e2e8f0;
+}
+.aura-soft-banner--green {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+.aura-soft-banner--amber {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.highcharts-background,
+.highcharts-plot-background {
+  fill: transparent !important;
+}
+
+html.aura-dark .aura-soft-banner {
+  background: rgba(30, 41, 68, 0.65);
+  border-color: var(--aura-divider);
+}
+html.aura-dark .aura-soft-banner--green {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+html.aura-dark .aura-soft-banner--amber {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* Highcharts Dark Mode */
+html.aura-dark .highcharts-title,
+html.aura-dark .highcharts-subtitle,
+html.aura-dark .highcharts-axis-title,
+html.aura-dark .highcharts-axis-labels text,
+html.aura-dark .highcharts-legend-item text,
+html.aura-dark .highcharts-data-label text {
+  fill: var(--aura-text-secondary) !important;
+  color: var(--aura-text-secondary) !important;
+}
+html.aura-dark .highcharts-grid-line {
+  stroke: rgba(148, 163, 184, 0.16) !important;
+}
+html.aura-dark .highcharts-axis-line,
+html.aura-dark .highcharts-tick {
+  stroke: rgba(148, 163, 184, 0.25) !important;
+}
+html.aura-dark .highcharts-button-box {
+  fill: rgba(30, 41, 68, 0.85) !important;
+  stroke: var(--aura-divider) !important;
+}
+html.aura-dark .highcharts-button-symbol {
+  stroke: var(--aura-text-secondary) !important;
+}
+html.aura-dark .highcharts-tooltip-box {
+  fill: rgba(15, 23, 42, 0.96) !important;
+  stroke: rgba(148, 163, 184, 0.32) !important;
+}
+html.aura-dark .highcharts-tooltip text {
+  fill: #f8fafc !important;
+}
+html.aura-dark .highcharts-menu {
+  background: var(--aura-glass-bg-strong) !important;
+  border: 1px solid var(--aura-glass-border) !important;
+  box-shadow: var(--aura-shadow-dropdown) !important;
+}
+html.aura-dark .highcharts-menu-item {
+  color: var(--aura-text) !important;
+}
+html.aura-dark .highcharts-menu-item:hover {
+  background: var(--aura-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Tailwind Dark Mode Text/Background Utilities */
 html.aura-dark .tw-text-gray-900,
+html.aura-dark .tw-text-gray-800,
+html.aura-dark .tw-text-slate-800,
 html.aura-dark .tw-text-black,
 html.aura-dark .tw-text-\[\#1e1e1e\],
 html.aura-dark .text-black {
@@ -1722,6 +1805,9 @@ html.aura-dark .text-black {
 html.aura-dark .tw-text-gray-600,
 html.aura-dark .tw-text-gray-700,
 html.aura-dark .tw-text-gray-500,
+html.aura-dark .tw-text-slate-700,
+html.aura-dark .tw-text-slate-600,
+html.aura-dark .tw-text-slate-500,
 html.aura-dark .text-muted {
   color: var(--aura-text-muted) !important;
 }
@@ -1732,13 +1818,163 @@ html.aura-dark .bg-white {
 }
 
 html.aura-dark .tw-bg-gray-100,
-html.aura-dark .tw-bg-gray-50 {
+html.aura-dark .tw-bg-gray-50,
+html.aura-dark .tw-bg-slate-50,
+html.aura-dark .tw-bg-slate-100\/80 {
   background-color: rgba(30, 41, 68, 0.55) !important;
+  color: var(--aura-text) !important;
 }
 
 html.aura-dark .tw-border-gray-200,
 html.aura-dark .tw-ring-gray-200 {
   border-color: var(--aura-divider) !important;
+}
+
+/* Bootstrap Tables, Wells, Tabs, Inputs, Select2 & Pickers in Dark Mode */
+html.aura-dark .table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: rgba(30, 41, 68, 0.42) !important;
+}
+html.aura-dark .table-striped > tbody > tr:nth-of-type(even) {
+  background-color: transparent !important;
+}
+html.aura-dark .table-hover > tbody > tr:hover,
+html.aura-dark .table > tbody > tr:hover {
+  background-color: var(--aura-row-hover) !important;
+}
+html.aura-dark .table-bordered,
+html.aura-dark .table-bordered > thead > tr > th,
+html.aura-dark .table-bordered > tbody > tr > td,
+html.aura-dark .table-bordered > tfoot > tr > td {
+  border-color: var(--aura-divider) !important;
+}
+
+html.aura-dark .well,
+html.aura-dark .panel,
+html.aura-dark .panel-default,
+html.aura-dark .panel-default > .panel-heading,
+html.aura-dark .nav-tabs-custom,
+html.aura-dark .nav-tabs-custom > .tab-content {
+  background: var(--aura-glass-bg) !important;
+  border-color: var(--aura-glass-border) !important;
+  color: var(--aura-text) !important;
+}
+html.aura-dark .nav-tabs-custom > .nav-tabs > li > a {
+  color: var(--aura-text-secondary) !important;
+}
+html.aura-dark .nav-tabs-custom > .nav-tabs > li.active > a {
+  background: var(--aura-glass-bg-strong) !important;
+  color: var(--aura-text) !important;
+  border-color: var(--aura-glass-border) !important;
+}
+
+html.aura-dark .form-control,
+html.aura-dark .input-group-addon,
+html.aura-dark .select2-container--default .select2-selection--single,
+html.aura-dark .select2-container--default .select2-selection--multiple {
+  background-color: var(--aura-glass-input) !important;
+  color: var(--aura-text) !important;
+  border-color: var(--aura-divider) !important;
+}
+html.aura-dark .select2-container--default .select2-selection--single .select2-selection__rendered,
+html.aura-dark .select2-container--default .select2-selection--single .select2-selection__placeholder {
+  color: var(--aura-text) !important;
+}
+html.aura-dark .select2-dropdown,
+html.aura-dark .select2-search--dropdown .select2-search__field,
+html.aura-dark .ui-autocomplete {
+  background: var(--aura-glass-bg-strong) !important;
+  color: var(--aura-text) !important;
+  border-color: var(--aura-glass-border) !important;
+}
+html.aura-dark .select2-results__option,
+html.aura-dark .ui-menu-item-wrapper {
+  color: var(--aura-text-secondary) !important;
+}
+html.aura-dark .select2-results__option--highlighted[aria-selected],
+html.aura-dark .ui-state-active {
+  background-color: var(--aura-primary) !important;
+  color: #ffffff !important;
+}
+
+html.aura-dark .daterangepicker,
+html.aura-dark .datepicker,
+html.aura-dark .bootstrap-datetimepicker-widget,
+html.aura-dark .daterangepicker .calendar-table {
+  background: var(--aura-glass-bg-strong) !important;
+  color: var(--aura-text) !important;
+  border-color: var(--aura-glass-border) !important;
+}
+html.aura-dark .daterangepicker td.off,
+html.aura-dark .daterangepicker td.off.in-range {
+  background: transparent !important;
+  color: var(--aura-text-muted) !important;
+}
+html.aura-dark .daterangepicker td.available:hover,
+html.aura-dark .daterangepicker th.available:hover,
+html.aura-dark .daterangepicker .ranges li:hover,
+html.aura-dark .datepicker table tr td:hover {
+  background: var(--aura-row-hover) !important;
+  color: var(--aura-text) !important;
+}
+html.aura-dark .daterangepicker .ranges li {
+  color: var(--aura-text-secondary) !important;
+}
+
+/* PWA Pills & POS Product Cards in Dark Mode */
+html.aura-dark .pwa-pill--online {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #6ee7b7 !important;
+}
+html.aura-dark .pwa-pill--offline {
+  background: rgba(249, 115, 22, 0.18) !important;
+  border-color: rgba(249, 115, 22, 0.4) !important;
+  color: #fdba74 !important;
+}
+html.aura-dark .pwa-pill--pending {
+  background: rgba(234, 179, 8, 0.18) !important;
+  border-color: rgba(234, 179, 8, 0.4) !important;
+  color: #fde047 !important;
+}
+
+html.aura-dark .pos-header > div,
+html.aura-dark .pos-form-actions {
+  background: var(--aura-glass-bg-strong) !important;
+  border-color: var(--aura-glass-border) !important;
+  color: var(--aura-text) !important;
+}
+html.aura-dark .pos-form-actions button.tw-text-gray-700 {
+  color: var(--aura-text-secondary) !important;
+}
+html.aura-dark #pos_header_more_options > a,
+html.aura-dark #pos_header_more_options > button:not(.pwa-pill) {
+  background: var(--aura-glass-bg) !important;
+  border-color: var(--aura-glass-border) !important;
+  color: var(--aura-text-secondary) !important;
+}
+html.aura-dark .pos_product_div .product_box,
+html.aura-dark #product_list_body .product_box {
+  background: var(--aura-glass-bg) !important;
+  border-color: var(--aura-glass-border) !important;
+}
+html.aura-dark #product_list_body .product_box .pos-product-img,
+html.aura-dark #product_list_body .product_box .image-container {
+  background-color: rgba(15, 23, 42, 0.65);
+  border-color: var(--aura-divider);
+}
+html.aura-dark .pos-product-title,
+html.aura-dark .pos-product-price {
+  color: var(--aura-text) !important;
+}
+html.aura-dark .pos-product-sku {
+  color: var(--aura-text-muted) !important;
+}
+html.aura-dark body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty {
+  background: rgba(30, 41, 68, 0.45) !important;
+}
+html.aura-dark .close {
+  color: var(--aura-text) !important;
+  text-shadow: none;
 }
 
 /* ==========================================================================

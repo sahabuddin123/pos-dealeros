@@ -9,7 +9,7 @@
         </h4>
       </div>
       <div class="modal-body">
-        <div class="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-flex-wrap tw-mb-3 tw-p-3 tw-rounded-xl" style="background: rgba(241, 245, 249, 0.75); border: 1px solid #e2e8f0;">
+        <div class="aura-soft-banner tw-flex tw-items-center tw-justify-between tw-gap-3 tw-flex-wrap tw-mb-3 tw-p-3 tw-rounded-xl">
           <div id="pwa_catalog_sync_info"></div>
           <div class="tw-flex tw-items-center tw-gap-2 tw-flex-wrap">
             <button type="button" id="pwa_toggle_quick_income_btn" class="btn btn-success btn-sm">
@@ -28,7 +28,7 @@
         </div>
 
         {{-- Quick Offline Income Panel --}}
-        <div id="pwa_quick_income_panel" class="tw-hidden tw-mb-3 tw-p-3 tw-rounded-xl" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
+        <div id="pwa_quick_income_panel" class="aura-soft-banner--green tw-hidden tw-mb-3 tw-p-3 tw-rounded-xl">
           <div class="tw-flex tw-items-center tw-justify-between tw-mb-2">
             <strong class="text-success"><i class="fa fa-arrow-down"></i> {{ app()->getLocale() === 'bn' ? 'দ্রুত আয় / জমা (অফলাইন ও অনলাইন)' : 'Quick Income / Deposit (Works Offline & Online)' }}</strong>
             <button type="button" class="btn btn-xs btn-default js-pwa-close-quick-panel">&times;</button>
@@ -91,7 +91,7 @@
         </div>
 
         {{-- Quick Offline Expense Panel --}}
-        <div id="pwa_quick_expense_panel" class="tw-hidden tw-mb-3 tw-p-3 tw-rounded-xl" style="background: #fffbeb; border: 1px solid #fde68a;">
+        <div id="pwa_quick_expense_panel" class="aura-soft-banner--amber tw-hidden tw-mb-3 tw-p-3 tw-rounded-xl">
           <div class="tw-flex tw-items-center tw-justify-between tw-mb-2">
             <strong class="text-warning"><i class="fa fa-arrow-up"></i> {{ app()->getLocale() === 'bn' ? 'দ্রুত খরচ (অফলাইন ও অনলাইন)' : 'Quick Expense (Works Offline & Online)' }}</strong>
             <button type="button" class="btn btn-xs btn-default js-pwa-close-quick-panel">&times;</button>

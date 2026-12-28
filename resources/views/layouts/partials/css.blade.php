@@ -89,7 +89,7 @@
 <!-- app css -->
 <link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
 <!-- Aura Glassmorphism Design System -->
-<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_14') }}">
+<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_15') }}">
 
 @if(isset($pos_layout) && $pos_layout)
 	<style type="text/css">

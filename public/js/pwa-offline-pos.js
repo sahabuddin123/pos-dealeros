@@ -1121,7 +1121,7 @@
       }
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js?v=6', { scope: '/' }).then(function (reg) {
+      navigator.serviceWorker.register('/sw.js?v=7', { scope: '/' }).then(function (reg) {
         var urlsToWarm = [];
         document.querySelectorAll('link[rel="stylesheet"][href^="' + window.location.origin + '"], script[src^="' + window.location.origin + '"]').forEach(function (el) {
           var u = el.href || el.src;

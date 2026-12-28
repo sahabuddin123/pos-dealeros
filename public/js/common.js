@@ -46,6 +46,12 @@ $(document).ready(function () {
         }
     });
 
+    $(document).on('click', '.js-aura-theme-toggle', function (e) {
+        e.preventDefault();
+        var isDark = document.documentElement.classList.toggle('aura-dark');
+        localStorage.setItem('aura_theme_mode', isDark ? 'dark' : 'light');
+    });
+
     $.ajaxSetup({
         beforeSend: function (jqXHR, settings) {
             if (!__is_online()) {
