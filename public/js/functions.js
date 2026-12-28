@@ -480,21 +480,66 @@ function __datatable_ajax_callback(data){
     return data;
 }
 
-//Confirmation before page load.
+//Confirmation before page load without trapping clean navigation.
 function __page_leave_confirmation(form) {
     var form_obj = $(form);
-    var orig_form_data = form_obj.serialize();
+    if (!form_obj.length) return;
 
-    setTimeout(function(){ orig_form_data = form_obj.serialize(); }, 1000);
-    
-    $(document).on("submit", "form", function(event){
+    var isDirty = false;
+    var readyForTrack = false;
+    setTimeout(function () {
+        readyForTrack = true;
+    }, 1500);
+
+    form_obj.on('input change', 'input, select, textarea', function () {
+        if (readyForTrack) {
+            isDirty = true;
+        }
+    });
+
+    $(document).on('submit', form, function () {
+        isDirty = false;
         window.onbeforeunload = null;
     });
-    window.onbeforeunload = function() {
-        if (form_obj.serialize() != orig_form_data) {
-            return LANG.sure;
+
+    $(document).on('click.pwaLeaveGuard', '#side-bar a:not(.drop_down), .aura-mbnav-item[href], .aura-mbnav-fab[href], .aura-topbar a[href], .aura-sidebar-profile[href]', function (e) {
+        if (!isDirty) return true;
+        var href = $(this).attr('href');
+        if (!href || href === '#' || href.indexOf('javascript:') === 0 || $(this).hasClass('btn-modal') || $(this).attr('target') === '_blank') {
+            return true;
         }
-    }
+        e.preventDefault();
+        var isBn = (document.documentElement.getAttribute('lang') || 'en').toLowerCase() === 'bn';
+        if (typeof swal === 'function') {
+            swal({
+                title: isBn ? 'অসংরক্ষিত পরিবর্তন রয়েছে' : 'Unsaved changes',
+                text: isBn ? 'আপনি কি পরিবর্তন সংরক্ষণ না করেই এই পেজ ছেড়ে যেতে চান?' : 'You have unsaved changes. Leave this page anyway?',
+                icon: 'warning',
+                buttons: [
+                    isBn ? 'এখানে থাকুন' : 'Stay',
+                    isBn ? 'চলে যান' : 'Leave'
+                ],
+                dangerMode: true
+            }).then(function (willLeave) {
+                if (willLeave) {
+                    isDirty = false;
+                    window.onbeforeunload = null;
+                    window.location.href = href;
+                }
+            });
+        } else if (window.confirm(isBn ? 'অসংরক্ষিত পরিবর্তন রয়েছে। চলে যেতে চান?' : 'Unsaved changes. Leave anyway?')) {
+            isDirty = false;
+            window.onbeforeunload = null;
+            window.location.href = href;
+        }
+        return false;
+    });
+
+    window.onbeforeunload = function () {
+        if (isDirty) {
+            return (window.LANG && LANG.sure) ? LANG.sure : 'Are you sure you want to leave?';
+        }
+    };
 }
 
 //initialize tinyMCE editor for invoice template

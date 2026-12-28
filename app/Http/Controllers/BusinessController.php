@@ -299,6 +299,11 @@ class BusinessController extends Controller
 
         $business_id = request()->session()->get('user.business_id');
         $business = Business::where('id', $business_id)->first();
+        if ($business && (empty($business->start_date) || substr((string) $business->start_date, 0, 4) === '1970' || substr((string) $business->start_date, 0, 4) === '0000')) {
+            $fallback_date = ! empty($business->created_at) ? \Carbon::parse($business->created_at)->format('Y-m-d') : date('Y-m-d');
+            $business->start_date = $fallback_date;
+            Business::where('id', $business_id)->update(['start_date' => $fallback_date]);
+        }
 
         $currencies = $this->businessUtil->allCurrencies();
         $tax_details = TaxRate::forBusinessDropdown($business_id);
@@ -395,7 +400,14 @@ class BusinessController extends Controller
             $business_details['default_sales_discount'] = ! empty($business_details['default_sales_discount']) ? $this->businessUtil->num_uf($business_details['default_sales_discount']) : 0;
 
             if (! empty($business_details['start_date'])) {
-                $business_details['start_date'] = $this->businessUtil->uf_date($business_details['start_date']);
+                $parsed_start = $this->businessUtil->uf_date($business_details['start_date']);
+                if (empty($parsed_start) || $parsed_start < '1990-01-01') {
+                    unset($business_details['start_date']);
+                } else {
+                    $business_details['start_date'] = $parsed_start;
+                }
+            } else {
+                unset($business_details['start_date']);
             }
 
             if (! empty($request->input('enable_tooltip')) && $request->input('enable_tooltip') == 1) {
@@ -438,6 +450,11 @@ class BusinessController extends Controller
 
             $business_id = request()->session()->get('user.business_id');
             $business = Business::where('id', $business_id)->first();
+        if ($business && (empty($business->start_date) || substr((string) $business->start_date, 0, 4) === '1970' || substr((string) $business->start_date, 0, 4) === '0000')) {
+            $fallback_date = ! empty($business->created_at) ? \Carbon::parse($business->created_at)->format('Y-m-d') : date('Y-m-d');
+            $business->start_date = $fallback_date;
+            Business::where('id', $business_id)->update(['start_date' => $fallback_date]);
+        }
 
             //Update business settings
             if (! empty($business_details['logo'])) {

@@ -2452,8 +2452,13 @@ $(document).on('click', 'a.load_notifications', function(e) {
             dataType: 'html',
             success: function(result) {
                 $('li.notification-li').remove();
-                $('ul#notifications_list').prepend(result);
-                $('span.notifications_count').text('');
+                if ($.trim(result)) {
+                    $('ul#notifications_list').prepend(result);
+                } else {
+                    var isBn = (document.documentElement.getAttribute('lang') || 'en').toLowerCase() === 'bn';
+                    $('ul#notifications_list').html('<li class="text-center no-notification notification-li tw-py-5 tw-text-xs" style="color: var(--aura-text-muted);">' + (isBn ? 'কোনো নোটিফিকেশন নেই' : 'No notifications found') + '</li>');
+                }
+                $('span.notifications_count').text('').addClass('hide');
                 $('li.load_more_li').removeClass('hide');
             },
         });

@@ -52,6 +52,56 @@ $(document).ready(function () {
         localStorage.setItem('aura_theme_mode', isDark ? 'dark' : 'light');
     });
 
+    function closeAllHeaderMenus(exceptEl) {
+        document.querySelectorAll('details.tw-dw-dropdown[open]').forEach(function (det) {
+            if (!exceptEl || det !== exceptEl) {
+                det.removeAttribute('open');
+            }
+        });
+        if (!exceptEl || !$(exceptEl).closest('.notifications-menu').length) {
+            $('.notifications-menu.open').removeClass('open');
+        }
+        if (!exceptEl || exceptEl.id !== 'btnCalculator') {
+            var $calc = $('#btnCalculator');
+            if ($calc.length && $calc.data('bs.popover')) {
+                $calc.popover('hide');
+            }
+        }
+    }
+
+    document.addEventListener('toggle', function (e) {
+        var target = e.target;
+        if (target && target.tagName === 'DETAILS' && target.classList.contains('tw-dw-dropdown') && target.hasAttribute('open')) {
+            closeAllHeaderMenus(target);
+        }
+    }, true);
+
+    $(document).on('show.bs.dropdown', '.notifications-menu', function () {
+        closeAllHeaderMenus(this);
+    });
+
+    $(document).on('show.bs.popover', '#btnCalculator', function () {
+        closeAllHeaderMenus(this);
+    });
+
+    $(document).on('click', '.js-close-notifications-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $(this).closest('.notifications-menu').removeClass('open');
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('details.tw-dw-dropdown, .notifications-menu, #btnCalculator, .popover').length) {
+            closeAllHeaderMenus(null);
+        }
+    });
+
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeAllHeaderMenus(null);
+        }
+    });
+
     $.ajaxSetup({
         beforeSend: function (jqXHR, settings) {
             if (!__is_online()) {

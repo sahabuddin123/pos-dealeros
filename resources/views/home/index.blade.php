@@ -53,7 +53,7 @@
                 <!-- Row 1: Primary Revenue & Sales KPI Sparkline Cards -->
                 <div class="aura-kpi-grid aura-kpi-grid--4 tw-mt-4 sm:tw-mt-6">
                     <!-- Total Sell -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/sells') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ __('home.total_sell') }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--blue">
@@ -84,7 +84,7 @@
                     </div>
 
                     <!-- Net -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/reports/profit-loss') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ __('lang_v1.net') }} @show_tooltip(__('lang_v1.net_home_tooltip'))</p>
                             <span class="aura-kpi-icon aura-kpi-icon--green">
@@ -114,7 +114,7 @@
                     </div>
 
                     <!-- Invoice Due -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/sells?payment_status=due') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ __('home.invoice_due') }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--amber">
@@ -145,7 +145,7 @@
                     </div>
 
                     <!-- Total Sell Return -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/sell-return') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">
                                 {{ __('lang_v1.total_sell_return') }}
@@ -184,7 +184,7 @@
                 <!-- Row 2: Purchases & Expenses KPI Sparkline Cards -->
                 <div class="aura-kpi-grid aura-kpi-grid--4 tw-mt-3 sm:tw-mt-5">
                     <!-- Total Purchase -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/purchases') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ __('home.total_purchase') }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--blue">
@@ -208,7 +208,7 @@
                     </div>
 
                     <!-- Purchase Due -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/purchases?payment_status=due') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ __('home.purchase_due') }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--amber">
@@ -233,7 +233,7 @@
                     </div>
 
                     <!-- Total Purchase Return -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/purchase-return') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">
                                 {{ __('lang_v1.total_purchase_return') }}
@@ -263,7 +263,7 @@
                     </div>
 
                     <!-- Expense -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/expenses') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ __('lang_v1.expense') }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--rose">
@@ -290,7 +290,7 @@
                 <!-- Row 3: Inventory Valuation KPI Sparkline Cards -->
                 <div class="aura-kpi-grid aura-kpi-grid--2 tw-mt-3 sm:tw-mt-5">
                     <!-- Stock Value by Purchase -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/reports/stock-report') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ app()->getLocale() === 'bn' ? 'স্টক মূল্য (ক্রয়মূল্য)' : 'Stock Value by Purchase' }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--blue">
@@ -316,7 +316,7 @@
                     </div>
 
                     <!-- Stock Value by Sale -->
-                    <div class="aura-kpi-card">
+                    <div class="aura-kpi-card" data-href="{{ url('/reports/stock-report') }}" tabindex="0">
                         <div class="aura-kpi-header">
                             <p class="aura-kpi-label">{{ app()->getLocale() === 'bn' ? 'স্টক মূল্য (বিক্রয়মূল্য)' : 'Stock Value by Sale' }}</p>
                             <span class="aura-kpi-icon aura-kpi-icon--green">
@@ -1006,7 +1006,7 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/home.js?v=' . $asset_v . '_2') }}"></script>
+    <script src="{{ asset('js/home.js?v=' . $asset_v . '_3') }}"></script>
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     @includeIf('sales_order.common_js')
     @includeIf('purchase_order.common_js')

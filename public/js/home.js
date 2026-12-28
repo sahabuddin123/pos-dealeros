@@ -167,7 +167,50 @@ $(document).ready(function() {
             ]            
         });
     }
+    $(document).on('click', '.aura-kpi-card[data-href]', function(e) {
+        if ($(e.target).closest('.hover-q, a, button').length) return;
+        var href = $(this).data('href');
+        if (href) {
+            window.location.href = href;
+        }
+    });
+    $(document).on('keydown', '.aura-kpi-card[data-href]', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var href = $(this).data('href');
+            if (href) {
+                window.location.href = href;
+            }
+        }
+    });
 });
+
+function setKpiZeroState(selector, numericVal) {
+    var $el = $(selector);
+    if (!$el.length) return;
+    var $card = $el.closest('.aura-kpi-card');
+    var $sub = $card.find('.aura-kpi-sub');
+    var $spark = $card.find('.aura-sparkline');
+    if ($sub.length && !$sub.data('orig-sub')) {
+        $sub.data('orig-sub', $sub.text());
+        $sub.data('orig-class', $sub.attr('class'));
+    }
+    var val = parseFloat(numericVal || 0);
+    var isZero = isNaN(val) || Math.abs(val) < 0.001;
+    var isBn = (document.documentElement.getAttribute('lang') || 'en').toLowerCase() === 'bn';
+    if (isZero) {
+        $spark.addClass('tw-hidden').hide();
+        if ($sub.length) {
+            $sub.attr('class', 'aura-kpi-sub aura-kpi-sub--empty')
+                .text(isBn ? 'এই সময়ে কোনো ডেটা নেই' : 'No data for this period');
+        }
+    } else {
+        $spark.removeClass('tw-hidden').show();
+        if ($sub.length && $sub.data('orig-sub')) {
+            $sub.attr('class', $sub.data('orig-class')).text($sub.data('orig-sub'));
+        }
+    }
+}
 
 function update_statistics(start, end) {
     var location_id = '';
@@ -213,6 +256,17 @@ function update_statistics(start, end) {
             $('.net').html(__currency_trans_from_en(data.net, true));
             $('.stock_value_by_pp').html(__currency_trans_from_en(data.stock_value_by_pp || 0, true));
             $('.stock_value_by_sp').html(__currency_trans_from_en(data.stock_value_by_sp || 0, true));
+
+            setKpiZeroState('.total_purchase', data.total_purchase);
+            setKpiZeroState('.purchase_due', data.purchase_due);
+            setKpiZeroState('.total_sell', data.total_sell);
+            setKpiZeroState('.invoice_due', data.invoice_due);
+            setKpiZeroState('.total_expense', data.total_expense);
+            setKpiZeroState('.total_purchase_return', total_purchase_return);
+            setKpiZeroState('.total_sell_return', total_sell_return_due);
+            setKpiZeroState('.net', data.net);
+            setKpiZeroState('.stock_value_by_pp', data.stock_value_by_pp || 0);
+            setKpiZeroState('.stock_value_by_sp', data.stock_value_by_sp || 0);
 
             // assign tooltip total_sell_return 
             var lang = $('#total_srp').data('value');

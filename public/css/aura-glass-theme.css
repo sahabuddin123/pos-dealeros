@@ -190,6 +190,9 @@ aside.side-bar {
   border-inline-end: 1px solid var(--aura-glass-border) !important;
   box-shadow: 4px 0 24px rgba(30, 41, 82, 0.04);
   transition: background-color 0.25s ease, width 0.2s ease;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden !important;
 }
 
 .aura-sidebar-brand {
@@ -279,8 +282,12 @@ aside.side-bar {
 
 /* Sidebar Menu List */
 #side-bar {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
   border: none !important;
-  padding: 4px 12px 12px 12px !important;
+  padding: 4px 12px 24px 12px !important;
 }
 
 #side-bar > a,
@@ -1972,6 +1979,27 @@ html.aura-dark .pos-product-sku {
 html.aura-dark body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty {
   background: rgba(30, 41, 68, 0.45) !important;
 }
+/* Money formatting never wraps (৳ + amount inline, tabular alignment) */
+.display_currency,
+.aura-kpi-value,
+.pos_line_total_text,
+.price_total,
+#total_payable,
+table.dataTable td .display_currency,
+table.table td .display_currency {
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.aura-kpi-card[data-href] {
+  cursor: pointer;
+}
+
+.aura-kpi-sub--empty {
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: var(--aura-text-muted) !important;
+}
+
 html.aura-dark .close {
   color: var(--aura-text) !important;
   text-shadow: none;

@@ -101,10 +101,10 @@
     <script src="{{ asset('js/lang/en.js?v=' . $asset_v . '_3') }}"></script>
 @endif
 
-<script src="{{ asset('js/functions.js?v=' . $asset_v) }}"></script>
-<script src="{{ asset('js/common.js?v=' . $asset_v . '_4') }}"></script>
-<script src="{{ asset('js/pwa-offline-pos.js?v=' . $asset_v . '_9') }}"></script>
-<script src="{{ asset('js/app.js?v=' . $asset_v . '_2') }}"></script>
+<script src="{{ asset('js/functions.js?v=' . $asset_v . '_2') }}"></script>
+<script src="{{ asset('js/common.js?v=' . $asset_v . '_5') }}"></script>
+<script src="{{ asset('js/pwa-offline-pos.js?v=' . $asset_v . '_10') }}"></script>
+<script src="{{ asset('js/app.js?v=' . $asset_v . '_3') }}"></script>
 <script src="{{ asset('js/help-tour.js?v=' . $asset_v . '_2') }}"></script>
 <script src="{{ asset('js/documents_and_note.js?v=' . $asset_v) }}"></script>
 
