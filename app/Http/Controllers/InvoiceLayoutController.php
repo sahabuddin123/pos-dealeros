@@ -253,14 +253,17 @@ class InvoiceLayoutController extends Controller
 
     private function getDesigns()
     {
-        return ['classic' => __('lang_v1.classic').' ('.__('lang_v1.for_normal_printer').')',
+        return [
+            'nurjahan-cash-memo' => 'নুরজাহান ক্যাশ মেমো (Ref Classic Pad · A4/A5)',
+            'nurjahan-distributor-a4' => 'নুরজাহান ডিস্ট্রিবিউটর চালান (Modern A4 Pro)',
+            'nurjahan-thermal-80mm' => 'নুরজাহান দ্রুত থার্মাল (80mm POS বাংলা)',
+            'classic' => __('lang_v1.classic').' ('.__('lang_v1.for_normal_printer').')',
             'elegant' => __('lang_v1.elegant').' ('.__('lang_v1.for_normal_printer').')',
             'detailed' => __('lang_v1.detailed').' ('.__('lang_v1.for_normal_printer').')',
             'columnize-taxes' => __('lang_v1.columnize_taxes').' ('.__('lang_v1.for_normal_printer').')',
             'slim' => __('lang_v1.slim').' ('.__('lang_v1.recomended_for_80mm').')',
             'slim2' => __('lang_v1.slim').' 2 ('.__('lang_v1.recomended_for_58mm').')',
             'english-arabic' => 'English-Arabic ('.__('lang_v1.for_normal_printer').')',
-            
         ];
     }
 }
