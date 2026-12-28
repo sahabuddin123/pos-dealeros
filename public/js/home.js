@@ -139,6 +139,20 @@ $(document).ready(function() {
         },
     });
 
+    $(document).on('click', '.js-expiry-days-btn', function () {
+        var $btn = $(this);
+        var expDate = $btn.data('exp-date');
+        if (!expDate) return;
+        $('#stock_expiry_alert_days').val(expDate);
+        $btn.closest('.js-expiry-range-group').find('.js-expiry-days-btn')
+            .removeClass('btn-primary active')
+            .addClass('btn-default');
+        $btn.removeClass('btn-default').addClass('btn-primary active');
+        if (typeof stock_expiry_alert_table !== 'undefined' && stock_expiry_alert_table) {
+            stock_expiry_alert_table.ajax.reload();
+        }
+    });
+
     if ($('#quotation_table').length) {
         quotation_datatable = $('#quotation_table').DataTable({
             processing: true,

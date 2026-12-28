@@ -640,8 +640,8 @@
                                             <path d="M12 16h.01"></path>
                                         </svg>
                                     </div>
-                                    <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                        <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
+                                    <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-flex-1 tw-min-w-0 tw-gap-2">
+                                        <div>
                                             <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
                                                 {{ __('home.stock_expiry_alert') }}
                                                 @show_tooltip(
@@ -649,6 +649,12 @@
                                                 'days'
                                                 =>session('business.stock_expiry_alert_days', 30) ]) )
                                             </h3>
+                                        </div>
+                                        <div class="btn-group btn-group-xs js-expiry-range-group" role="group" aria-label="Expiry filter days">
+                                            <button type="button" class="btn btn-default js-expiry-days-btn" data-exp-date="{{ \Carbon::now()->format('Y-m-d') }}">মেয়াদোত্তীর্ণ</button>
+                                            <button type="button" class="btn btn-default js-expiry-days-btn" data-exp-date="{{ \Carbon::now()->addDays(7)->format('Y-m-d') }}">৭ দিন</button>
+                                            <button type="button" class="btn btn-default js-expiry-days-btn" data-exp-date="{{ \Carbon::now()->addDays(15)->format('Y-m-d') }}">১৫ দিন</button>
+                                            <button type="button" class="btn btn-primary active js-expiry-days-btn" data-exp-date="{{ \Carbon::now()->addDays(30)->format('Y-m-d') }}">৩০ দিন</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1036,7 +1042,7 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/home.js?v=' . $asset_v . '_4') }}"></script>
+    <script src="{{ asset('js/home.js?v=' . $asset_v . '_5') }}"></script>
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     @includeIf('sales_order.common_js')
     @includeIf('purchase_order.common_js')

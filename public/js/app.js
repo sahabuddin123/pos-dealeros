@@ -2705,17 +2705,9 @@ function getTotalUnreadNotifications(){
 }
 
 $(document).on('shown.bs.modal', '.view_modal', function (e) {
-    if ($(this).find('#email_body').length) {
-        tinymce.init({
-            selector: 'textarea#email_body',
-        });
-    }
+    // Plain textarea used for email_body (P3 #27)
 });
 $(document).on('hidden.bs.modal', '.view_modal', function (e) {
-    if ($(this).find('#email_body').length) {
-        tinymce.remove("textarea#email_body");
-    }
-
     //check if modal opened then make it scrollable
     if($('.modal.in').length > 0)
     {
@@ -2723,12 +2715,10 @@ $(document).on('hidden.bs.modal', '.view_modal', function (e) {
     }
 });
 $(document).on('shown.bs.modal', '.quick_add_product_modal', function (e) {
-    tinymce.init({
-        selector: 'textarea#product_description',
-    });
+    // Plain textarea used for product_description (P3 #27)
 });
 $(document).on('hidden.bs.modal', '.quick_add_product_modal', function (e) {
-    tinymce.remove("textarea#product_description");
+    // No TinyMCE instance to remove
 });
 
 //The layout is viewport locked, so the content scrolls inside #scrollable-container

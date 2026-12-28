@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Business;
 use App\BusinessLocation;
+use App\Brands;
 use App\Contact;
 use App\CustomerGroup;
 use App\Notifications\CustomerNotification;
 use App\PurchaseLine;
+use App\SupplierBrand;
 use App\Transaction;
 use App\TransactionPayment;
 use App\User;
@@ -566,9 +568,10 @@ class ContactController extends Controller
 
         //Added check because $users is of no use if enable_contact_assign if false
         $users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
+        $brands = Brands::forDropdown($business_id);
 
         return view('contact.create')
-            ->with(compact('types', 'customer_groups', 'selected_type', 'module_form_parts', 'users'));
+            ->with(compact('types', 'customer_groups', 'selected_type', 'module_form_parts', 'users', 'brands'));
     }
 
     /**
@@ -641,6 +644,17 @@ class ContactController extends Controller
             DB::beginTransaction();
             $output = $this->contactUtil->createNewContact($input);
 
+            if (! empty($output['data']->id) && in_array($output['data']->type, ['supplier', 'both'])) {
+                $brand_ids = array_filter((array) $request->input('supplier_brand_ids', []));
+                foreach ($brand_ids as $bid) {
+                    SupplierBrand::firstOrCreate([
+                        'business_id' => $business_id,
+                        'contact_id' => $output['data']->id,
+                        'brand_id' => (int) $bid,
+                    ]);
+                }
+            }
+
             event(new ContactCreatedOrModified($input, 'added'));
 
             $this->moduleUtil->getModuleData('after_contact_saved', ['contact' => $output['data'], 'input' => $request->input()]);
@@ -705,8 +719,43 @@ class ContactController extends Controller
            ->latest()
            ->get();
 
+        $supplier_brands = collect();
+        $supplier_purchase_history = collect();
+        if (in_array($contact->type, ['supplier', 'both'])) {
+            $supplier_brands = Brands::join('supplier_brands as sb', 'brands.id', '=', 'sb.brand_id')
+                ->where('sb.business_id', $business_id)
+                ->where('sb.contact_id', $id)
+                ->select('brands.id', 'brands.name')
+                ->get();
+
+            $supplier_purchase_history = DB::table('purchase_lines as pl')
+                ->join('transactions as t', 'pl.transaction_id', '=', 't.id')
+                ->join('products as p', 'pl.product_id', '=', 'p.id')
+                ->leftJoin('variations as v', 'pl.variation_id', '=', 'v.id')
+                ->leftJoin('brands as b', 'p.brand_id', '=', 'b.id')
+                ->where('t.business_id', $business_id)
+                ->where('t.contact_id', $id)
+                ->where('t.type', 'purchase')
+                ->orderBy('t.transaction_date', 'desc')
+                ->select(
+                    't.id as transaction_id',
+                    't.transaction_date',
+                    't.ref_no',
+                    'p.name as product_name',
+                    'p.sku',
+                    'v.name as variation_name',
+                    'b.name as brand_name',
+                    'pl.quantity',
+                    'pl.purchase_price_inc_tax',
+                    'pl.lot_number',
+                    'pl.exp_date'
+                )
+                ->limit(100)
+                ->get();
+        }
+
         return view('contact.show')
-             ->with(compact('contact', 'reward_enabled', 'contact_dropdown', 'business_locations', 'view_type', 'contact_view_tabs', 'activities'));
+             ->with(compact('contact', 'reward_enabled', 'contact_dropdown', 'business_locations', 'view_type', 'contact_view_tabs', 'activities', 'supplier_brands', 'supplier_purchase_history'));
     }
 
     /**
@@ -857,9 +906,14 @@ class ContactController extends Controller
 
             //Added check because $users is of no use if enable_contact_assign if false
             $users = config('constants.enable_contact_assign') ? User::forDropdown($business_id, false, false, false, true) : [];
+            $brands = Brands::forDropdown($business_id);
+            $selected_supplier_brands = SupplierBrand::where('business_id', $business_id)
+                ->where('contact_id', $id)
+                ->pluck('brand_id')
+                ->toArray();
 
             return view('contact.edit')
-                ->with(compact('contact', 'types', 'customer_groups', 'opening_balance', 'users'));
+                ->with(compact('contact', 'types', 'customer_groups', 'opening_balance', 'users', 'brands', 'selected_supplier_brands'));
         }
     }
 
@@ -944,6 +998,20 @@ class ContactController extends Controller
                 }
 
                 $output = $this->contactUtil->updateContact($input, $id, $business_id);
+
+                if (! empty($output['data']->id) && in_array($output['data']->type, ['supplier', 'both'])) {
+                    $brand_ids = array_filter((array) $request->input('supplier_brand_ids', []));
+                    SupplierBrand::where('business_id', $business_id)
+                        ->where('contact_id', $output['data']->id)
+                        ->delete();
+                    foreach ($brand_ids as $bid) {
+                        SupplierBrand::firstOrCreate([
+                            'business_id' => $business_id,
+                            'contact_id' => $output['data']->id,
+                            'brand_id' => (int) $bid,
+                        ]);
+                    }
+                }
 
                 event(new ContactCreatedOrModified($output['data'], 'updated'));
 

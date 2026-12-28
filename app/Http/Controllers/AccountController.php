@@ -1352,4 +1352,93 @@ class AccountController extends Controller
 
         return $output;
     }
+
+    /**
+     * One-click setup for Cash, Bank, bKash, and Nagad distributor accounts (P2 #17).
+     */
+    public function createDefaultAccounts(Request $request)
+    {
+        if (! auth()->user()->can('account.access')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        try {
+            $business_id = $request->session()->get('user.business_id');
+            $user_id = $request->session()->get('user.id');
+
+            DB::beginTransaction();
+
+            $cash_type = AccountType::firstOrCreate(
+                ['business_id' => $business_id, 'name' => 'নগদ ও ব্যাংক (Cash & Bank)'],
+                ['parent_account_type_id' => null]
+            );
+            $mfs_type = AccountType::firstOrCreate(
+                ['business_id' => $business_id, 'name' => 'মোবাইল ব্যাংকিং (bKash / Nagad)'],
+                ['parent_account_type_id' => null]
+            );
+
+            $presets = [
+                [
+                    'name' => 'দোকানের ক্যাশ / হাতে নগদ',
+                    'account_number' => 'CASH-COUNTER-01',
+                    'account_type_id' => $cash_type->id,
+                    'note' => 'প্রধান ক্যাশ কাউন্টার (সত্যিকারের ব্যালেন্স লেনদেনের পর আপডেট হবে)',
+                ],
+                [
+                    'name' => 'ব্যাংক হিসাব (Bank Account)',
+                    'account_number' => 'BANK-MAIN-01',
+                    'account_type_id' => $cash_type->id,
+                    'note' => 'ডিস্ট্রিবিউটর ব্যাংক অ্যাকাউন্ট',
+                ],
+                [
+                    'name' => 'বিকাশ (bKash)',
+                    'account_number' => 'BKASH-01',
+                    'account_type_id' => $mfs_type->id,
+                    'note' => 'বিকাশ মার্চেন্ট / এজেন্ট / পার্সোনাল',
+                ],
+                [
+                    'name' => 'নগদ (Nagad)',
+                    'account_number' => 'NAGAD-01',
+                    'account_type_id' => $mfs_type->id,
+                    'note' => 'নগদ মার্চেন্ট / এজেন্ট / পার্সোনাল',
+                ],
+            ];
+
+            $created = 0;
+            foreach ($presets as $preset) {
+                $exists = Account::where('business_id', $business_id)
+                    ->where('account_number', $preset['account_number'])
+                    ->exists();
+                if (! $exists) {
+                    Account::create([
+                        'business_id' => $business_id,
+                        'name' => $preset['name'],
+                        'account_number' => $preset['account_number'],
+                        'account_type_id' => $preset['account_type_id'],
+                        'note' => $preset['note'],
+                        'created_by' => $user_id,
+                        'is_closed' => 0,
+                    ]);
+                    $created++;
+                }
+            }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'msg' => $created > 0
+                    ? "{$created} টি স্ট্যান্ডার্ড অ্যাকাউন্ট (ক্যাশ, ব্যাংক, বিকাশ, নগদ) তৈরি হয়েছে।"
+                    : 'সবগুলো স্ট্যান্ডার্ড অ্যাকাউন্ট আগেই তৈরি করা আছে।',
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+
+            return [
+                'success' => false,
+                'msg' => __('messages.something_went_wrong'),
+            ];
+        }
+    }
 }

@@ -73,7 +73,10 @@
                                                     ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'account_filter_created_by'],
                                                 ) !!}
                                             </div>
-                                            <div class="col-md-6" style="text-align:right;">
+                                            <div class="col-md-6 tw-flex tw-flex-wrap tw-justify-end tw-gap-2" style="text-align:right;">
+                                                    <button type="button" id="btn_setup_default_accounts" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm tw-rounded-full">
+                                                        <i class="fas fa-magic"></i> দ্রুত ক্যাশ / ব্যাংক / বিকাশ / নগদ সেটআপ
+                                                    </button>
                                                     <button type="button" class="tw-dw-btn tw-bg-gradient-to-r tw-from-indigo-600 tw-to-blue-500 tw-font-bold tw-text-white tw-border-none tw-rounded-full btn-modal pull-right"
                                                         data-container=".account_model"
                                                         data-href="{{ action([\App\Http\Controllers\AccountController::class, 'create']) }}">
@@ -449,6 +452,31 @@
                 }
             });
         })
+
+        $(document).on('click', '#btn_setup_default_accounts', function() {
+            var $btn = $(this);
+            $btn.prop('disabled', true);
+            $.ajax({
+                method: 'POST',
+                url: "{{ action([\App\Http\Controllers\AccountController::class, 'createDefaultAccounts']) }}",
+                dataType: 'json',
+                data: { _token: $('meta[name="csrf-token"]').attr('content') },
+                success: function(result) {
+                    if (result.success) {
+                        toastr.success(result.msg);
+                        other_account_table.ajax.reload();
+                    } else {
+                        toastr.error(result.msg);
+                    }
+                },
+                error: function() {
+                    toastr.error(LANG.something_went_wrong || 'Something went wrong');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false);
+                }
+            });
+        });
 
         $(document).on('click', 'button.activate_account', function() {
             swal({

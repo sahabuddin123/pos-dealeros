@@ -180,15 +180,16 @@
 		            @php
 						$is_pay_term_required = !empty($pos_settings['is_pay_term_required']);
 					@endphp
-		              {!! Form::label('pay_term_number', __('contact.pay_term') . ':') !!} @show_tooltip(__('tooltip.pay_term'))
+		              {!! Form::label('pay_term_number', 'বকেয়া মেয়াদ / ' . __('contact.pay_term') . ':') !!} @show_tooltip(__('tooltip.pay_term'))
 		              <br/>
-		              {!! Form::number('pay_term_number', $walk_in_customer['pay_term_number'], ['class' => 'form-control width-40 pull-left', 'placeholder' => __('contact.pay_term'), 'required' => $is_pay_term_required]); !!}
+		              {!! Form::number('pay_term_number', $walk_in_customer['pay_term_number'], ['class' => 'form-control width-40 pull-left', 'id' => 'pay_term_number', 'placeholder' => __('contact.pay_term'), 'required' => $is_pay_term_required]); !!}
 
 		              {!! Form::select('pay_term_type', 
 		              	['months' => __('lang_v1.months'), 
 		              		'days' => __('lang_v1.days')], 
 		              		$walk_in_customer['pay_term_type'], 
-		              	['class' => 'form-control width-60 pull-left','placeholder' => __('messages.please_select'), 'required' => $is_pay_term_required]); !!}
+		              	['class' => 'form-control width-60 pull-left', 'id' => 'pay_term_type', 'placeholder' => __('messages.please_select'), 'required' => $is_pay_term_required]); !!}
+		              <small class="text-muted tw-block tw-mt-1" id="sell_due_date_hint"></small>
 		            </div>
 		          </div>
 		        </div>
@@ -998,6 +999,23 @@
 			if($('.payment_types_dropdown').length){
 				$('.payment_types_dropdown').change();
 			}
+
+			function updateSellDueDateHint() {
+				var num = parseInt($('#pay_term_number').val(), 10);
+				var typ = $('#pay_term_type').val();
+				var $hint = $('#sell_due_date_hint');
+				if (!num || num <= 0 || !typ || !$hint.length) {
+					$hint.text('');
+					return;
+				}
+				var baseMoment = typeof moment !== 'undefined' ? moment() : null;
+				if (baseMoment) {
+					var due = typ === 'months' ? baseMoment.add(num, 'months') : baseMoment.add(num, 'days');
+					$hint.html('<i class="fa fa-calendar-check"></i> নির্ধারিত তারিখ: <strong>' + due.format('DD/MM/YYYY') + '</strong>');
+				}
+			}
+			$(document).on('input change', '#pay_term_number, #pay_term_type', updateSellDueDateHint);
+			updateSellDueDateHint();
 
     	});
     </script>

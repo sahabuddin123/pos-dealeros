@@ -81,7 +81,7 @@ class AutoSendPaymentReminder extends Command
                     'whatsapp_text' => $data['whatsapp_text'],
                 ];
 
-                if (! empty($data['auto_send']) || ! empty($data['auto_send_sms'])) {
+                if (! empty($data['auto_send']) || ! empty($data['auto_send_sms']) || ! empty($data['auto_send_wa_notif'])) {
                     $overdue_sells = Transaction::where('transactions.business_id', $business->id)
                                     ->where('transactions.type', 'sell')
                                     ->where('transactions.status', 'final')
@@ -123,6 +123,7 @@ class AutoSendPaymentReminder extends Command
                         //send sms notification
                         if (! empty($data['auto_send_sms']) && ! empty($sell->contact->mobile)) {
                             try {
+                                $data['mobile_number'] = $sell->contact->mobile;
                                 $this->notificationUtil->sendSms($data);
 
                                 $this->notificationUtil->activityLog($sell, 'payment_reminder', null, ['mobile' => $sell->contact->mobile, 'is_automatic' => true], false);
@@ -131,7 +132,18 @@ class AutoSendPaymentReminder extends Command
                             }
                         }
 
-                        //TODO:: whatsapp notification to be implemented
+                        // Auto-send WhatsApp notification link/log if enabled
+                        if (! empty($data['auto_send_wa_notif']) && ! empty($sell->contact->mobile) && ! empty($data['whatsapp_text'])) {
+                            try {
+                                $this->notificationUtil->getWhatsappNotificationLink([
+                                    'mobile_number' => $sell->contact->mobile,
+                                    'whatsapp_text' => $data['whatsapp_text'],
+                                ]);
+                                $this->notificationUtil->activityLog($sell, 'payment_reminder', null, ['whatsapp' => $sell->contact->mobile, 'is_automatic' => true], false);
+                            } catch (\Exception $e) {
+                                \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+                            }
+                        }
                     }
                 }
             }

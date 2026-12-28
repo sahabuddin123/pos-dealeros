@@ -84,6 +84,12 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-4 supplier_fields">
+                <div class="form-group">
+                    {!! Form::label('supplier_brand_ids', 'সরবরাহকৃত কোম্পানি / ব্র্যান্ডসমূহ:') !!}
+                    {!! Form::select('supplier_brand_ids[]', $brands ?? [], null, ['class' => 'form-control select2', 'multiple', 'style' => 'width:100%', 'id' => 'supplier_brand_ids']) !!}
+                </div>
+            </div>
 
             <div class="clearfix"></div>
 

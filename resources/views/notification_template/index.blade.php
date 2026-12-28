@@ -51,11 +51,39 @@
 @stop
 @section('javascript')
 <script type="text/javascript">
-    $('textarea.ckeditor').each( function(){
-        var editor_id = $(this).attr('id');
-        tinymce.init({
-            selector: 'textarea#'+editor_id,
+    (function() {
+        var lastFocusedTextarea = null;
+        $(document).on('focus click', '.tab-pane textarea, form textarea', function() {
+            lastFocusedTextarea = this;
         });
-    });
+
+        $(document).on('click', '.js-insert-template-tag', function(e) {
+            e.preventDefault();
+            var tag = $(this).data('tag');
+            if (!tag) return;
+
+            var $container = $(this).closest('.tab-pane, .box-body, form');
+            var target = (lastFocusedTextarea && $.contains($container[0], lastFocusedTextarea))
+                ? lastFocusedTextarea
+                : $container.find('textarea:visible').first()[0];
+
+            if (!target) {
+                target = $container.find('textarea').first()[0];
+            }
+            if (!target) return;
+
+            var start = typeof target.selectionStart === 'number' ? target.selectionStart : target.value.length;
+            var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+            var val = target.value || '';
+            target.value = val.slice(0, start) + tag + val.slice(end);
+            target.focus();
+            var pos = start + tag.length;
+            if (typeof target.setSelectionRange === 'function') {
+                target.setSelectionRange(pos, pos);
+            }
+            $(target).trigger('input').trigger('change');
+            lastFocusedTextarea = target;
+        });
+    })();
 </script>
 @endsection

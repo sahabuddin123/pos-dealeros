@@ -163,6 +163,39 @@
                 <small><p class="help-block">@lang('purchase.max_file_size', ['size' => (config('constants.document_size_limit') / 1000000)]). @lang('lang_v1.aspect_ratio_should_be_1_1') @if(!empty($product->image)) <br> @lang('lang_v1.previous_image_will_be_replaced') @endif</p></small>
               </div>
             </div>
+
+            <div class="clearfix"></div>
+            <div class="col-sm-12 tw-mt-2 tw-pt-3 tw-border-t tw-border-gray-200">
+              <p class="tw-text-xs tw-font-semibold tw-text-blue-700 tw-mb-2"><i class="fa fa-flask"></i> কৃষি / ওষুধ তথ্য ও প্যাক কনভার্সন (Agro / Medicine & Pack Size)</p>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                {!! Form::label('generic_name', 'জেনেরিক নাম (Generic):') !!}
+                {!! Form::text('generic_name', $product->generic_name, ['class' => 'form-control', 'placeholder' => 'যেমন: Imidacloprid / Oxytetracycline']) !!}
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                {!! Form::label('composition', 'কম্পোজিশন / উপাদান:') !!}
+                {!! Form::text('composition', $product->composition, ['class' => 'form-control', 'placeholder' => 'যেমন: 200 SL / Vitamin Premix']) !!}
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                {!! Form::label('dose', 'মাত্রা / ডোজ (Dose):') !!}
+                {!! Form::text('dose', $product->dose, ['class' => 'form-control', 'placeholder' => 'যেমন: ১ লিটার পানিতে ১ মিলি']) !!}
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                {!! Form::label('pack_size_qty', 'প্যাক কনভার্সন (১ প্যাক = ?):') !!}
+                <div class="tw-flex tw-gap-1.5">
+                  {!! Form::text('pack_size_label', $product->pack_size_label, ['class' => 'form-control', 'placeholder' => 'যেমন: কার্টন', 'style' => 'width: 48%;']) !!}
+                  {!! Form::text('pack_size_qty', !empty($product->pack_size_qty) ? @format_quantity($product->pack_size_qty) : null, ['class' => 'form-control input_number', 'placeholder' => '24', 'style' => 'width: 52%;']) !!}
+                </div>
+                <small class="help-block tw-mb-0">উদাহরণ: কার্টন + 24 (১ কার্টন = ২৪ পিস)</small>
+              </div>
+            </div>
             </div>
             <div class="col-sm-4">
               <div class="form-group">
@@ -386,7 +419,7 @@
 @endsection
 
 @section('javascript')
-  <script src="{{ asset('js/product.js?v=' . $asset_v) }}"></script>
+  <script src="{{ asset('js/product.js?v=' . $asset_v . '_2') }}"></script>
   <script type="text/javascript">
     $(document).ready( function(){
       __page_leave_confirmation('#product_add_form');

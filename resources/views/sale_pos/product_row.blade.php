@@ -157,9 +157,19 @@
 			if(!empty($product->lot_no_line_id)){
 				$lot_no_line_id = $product->lot_no_line_id;
 			}
+			// FEFO: suggest earliest non-expired available lot on new sale lines (P2 #16)
+			if(empty($lot_no_line_id) && empty($purchase_line_id) && empty($product->transaction_sell_lines_id) && !empty($product->lot_numbers)){
+				foreach($product->lot_numbers as $fefo_lot){
+					$is_fefo_expired = !empty($fefo_lot->exp_date) && \Carbon::now()->gt(\Carbon::createFromFormat('Y-m-d', $fefo_lot->exp_date));
+					if(!$is_fefo_expired && (float)$fefo_lot->qty_available > 0){
+						$lot_no_line_id = $fefo_lot->purchase_line_id;
+						break;
+					}
+				}
+			}
 		@endphp
 		@if(!empty($product->lot_numbers) && empty($is_sales_order))
-			<select class="form-control lot_number input-sm" name="products[{{$row_count}}][lot_no_line_id]" @if(!empty($product->transaction_sell_lines_id)) disabled @endif>
+			<select class="form-control lot_number input-sm" name="products[{{$row_count}}][lot_no_line_id]" title="FEFO: নিকটতম মেয়াদের ব্যাচ আগে নির্বাচিত" @if(!empty($product->transaction_sell_lines_id)) disabled @endif>
 				<option value="">@lang('lang_v1.lot_n_expiry')</option>
 				@foreach($product->lot_numbers as $lot_number)
 					@php

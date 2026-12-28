@@ -80,6 +80,14 @@
                             @endif">
                             <a href="#stock_report_tab" data-toggle="tab" aria-expanded="true"><i class="fas fa-hourglass-half" aria-hidden="true"></i> @lang( 'report.stock_report')</a>
                         </li>
+                        <li class="
+                            @if(!empty($view_type) &&  $view_type == 'brands_history')
+                                active
+                            @else
+                                ''
+                            @endif">
+                            <a href="#supplier_brands_history_tab" data-toggle="tab" aria-expanded="true"><i class="fas fa-industry" aria-hidden="true"></i> কোম্পানি ও ক্রয় ইতিহাস</a>
+                        </li>
                     @endif
                     @if(in_array($contact->type, ['both', 'customer']))
                         <li class="
@@ -191,6 +199,66 @@
                                 ''
                             @endif" id="stock_report_tab">
                             @include('contact.partials.stock_report_tab')
+                        </div>
+                        <div class="tab-pane
+                            @if(!empty($view_type) &&  $view_type == 'brands_history')
+                                active
+                            @else
+                                ''
+                            @endif" id="supplier_brands_history_tab">
+                            <div class="row">
+                                <div class="col-md-12 tw-mb-4">
+                                    <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2 tw-mb-2">
+                                        <h4 class="tw-font-bold tw-text-base tw-m-0"><i class="fas fa-tags text-primary"></i> সরবরাহকৃত কোম্পানি / ব্র্যান্ডসমূহ</h4>
+                                    </div>
+                                    @if(!empty($supplier_brands) && $supplier_brands->count() > 0)
+                                        <div class="tw-flex tw-flex-wrap tw-gap-2">
+                                            @foreach($supplier_brands as $sb)
+                                                <span class="label label-primary tw-text-sm tw-px-3 tw-py-1 tw-rounded-full">{{ $sb->name }}</span>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <p class="text-muted tw-mb-0">এই সরবরাহকারীর সাথে এখনও কোনো কোম্পানি/ব্র্যান্ড যুক্ত করা হয়নি। "সম্পাদনা" বাটনে ক্লিক করে ব্র্যান্ড যুক্ত করুন।</p>
+                                    @endif
+                                </div>
+                                <div class="col-md-12">
+                                    <h4 class="tw-font-bold tw-text-base tw-mb-2"><i class="fas fa-history text-primary"></i> পণ্যভিত্তিক ক্রয়মূল্য ইতিহাস (সাম্প্রতিক ১০০টি)</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>তারিখ</th>
+                                                    <th>রেফারেন্স নং</th>
+                                                    <th>পণ্য</th>
+                                                    <th>ব্র্যান্ড</th>
+                                                    <th>পরিমাণ</th>
+                                                    <th>একক ক্রয়মূল্য</th>
+                                                    <th>ব্যাচ / লট</th>
+                                                    <th>মেয়াদ</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @forelse($supplier_purchase_history ?? [] as $sph)
+                                                    <tr>
+                                                        <td>{{ @format_datetime($sph->transaction_date) }}</td>
+                                                        <td>{{ $sph->ref_no }}</td>
+                                                        <td>{{ $sph->product_name }} @if(!empty($sph->variation_name) && $sph->variation_name != 'DUMMY') ({{ $sph->variation_name }}) @endif</td>
+                                                        <td>{{ $sph->brand_name ?? '-' }}</td>
+                                                        <td>{{ @format_quantity($sph->quantity) }}</td>
+                                                        <td class="display_currency" data-currency_symbol="true">{{ $sph->purchase_price_inc_tax }}</td>
+                                                        <td>{{ $sph->lot_number ?? '-' }}</td>
+                                                        <td>{{ !empty($sph->exp_date) ? @format_date($sph->exp_date) : '-' }}</td>
+                                                    </tr>
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="8" class="text-center text-muted">এই সরবরাহকারীর কোনো ক্রয় ইতিহাস এখনও নেই।</td>
+                                                    </tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     @endif
                     @if(in_array($contact->type, ['both', 'customer']))

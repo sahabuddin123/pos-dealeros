@@ -589,12 +589,7 @@ $(document).ready(function() {
     };
     $('#upload_image').fileinput(img_fileinput_setting);
 
-    if ($('textarea#product_description').length > 0) {
-        tinymce.init({
-            selector: 'textarea#product_description',
-            height:250
-        });
-    }
+    // Rich-text TinyMCE replaced with clean plain textarea (P3 #27)
 });
 
 function toggle_dsp_input() {

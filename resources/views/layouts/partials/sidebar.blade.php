@@ -13,7 +13,7 @@
                     <path d="M6 5l14 1l-1 7h-13" />
                 </svg>
             </span>
-            <span class="aura-brand-name side-bar-heading tw-truncate">
+            <span class="aura-brand-name side-bar-heading" title="{{ Session::get('business.name', config('app.name', 'Dealer OS')) }}">
                 {{ Session::get('business.name', config('app.name', 'Dealer OS')) }}
             </span>
         </span>

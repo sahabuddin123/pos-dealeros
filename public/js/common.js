@@ -119,11 +119,59 @@ $(document).ready(function () {
         });
 
         var $tbl = $(api.table().node());
+        var isBn = (document.documentElement.getAttribute('lang') || 'en').toLowerCase() === 'bn';
+
+        // Mobile Card Labels & Sticky Action Column detection (P1 #11, #15)
+        var headers = [];
+        var actionColIdx = -1;
+        $tbl.find('thead tr:first th').each(function (idx) {
+            var $th = $(this);
+            var txt = $th.text().replace(/\s+/g, ' ').trim();
+            headers[idx] = txt;
+            var lower = txt.toLowerCase();
+            if (lower === 'action' || lower === 'actions' || txt === 'অ্যাকশন' || txt === 'কার্যক্রম') {
+                actionColIdx = idx;
+                $th.addClass('aura-sticky-action');
+            }
+            if (idx === 0 && !$th.find('input[type="checkbox"]').length) {
+                $th.addClass('aura-sticky-first');
+            }
+        });
+        $tbl.find('tbody tr').each(function () {
+            var $tr = $(this);
+            $tr.children('td').each(function (idx) {
+                var $td = $(this);
+                if ($td.attr('colspan') || $td.hasClass('dataTables_empty')) return;
+                if (headers[idx] && !$td.find('input[type="checkbox"]').length) {
+                    $td.attr('data-label', headers[idx]);
+                } else if ($td.find('input[type="checkbox"]').length) {
+                    $td.addClass('aura-td-checkbox');
+                }
+                if (idx === actionColIdx) {
+                    $td.addClass('aura-sticky-action');
+                }
+                if (idx === 0 && !$td.find('input[type="checkbox"]').length) {
+                    $td.addClass('aura-sticky-first');
+                }
+            });
+        });
+
+        // Mobile Overflow "⋯" menu for DataTable Export buttons (P1 #15)
+        var $dtButtons = $wrapper.find('.dt-buttons');
+        if ($dtButtons.length && !$dtButtons.siblings('.aura-dt-export-toggle').length) {
+            var toggleLabel = isBn ? '⋯ রপ্তানি / প্রিন্ট' : '⋯ Export / Print';
+            var $toggleBtn = $('<button type="button" class="btn btn-default btn-xs aura-dt-export-toggle"><i class="fa fa-ellipsis-h"></i> ' + toggleLabel + '</button>');
+            $toggleBtn.on('click', function (ev) {
+                ev.preventDefault();
+                $dtButtons.toggleClass('is-mobile-open');
+            });
+            $dtButtons.before($toggleBtn);
+        }
+
         if (isEmpty && $tbl.attr('id') === 'contact_table' && api.page.info().recordsTotal === 0) {
             var addUrl = $tbl.data('add-url');
             var importUrl = $tbl.data('import-url');
             var cType = $tbl.data('contact-type') || 'supplier';
-            var isBn = (document.documentElement.getAttribute('lang') || 'en').toLowerCase() === 'bn';
             var addLabel = cType === 'supplier'
                 ? (isBn ? 'প্রথম সরবরাহকারী যোগ করুন' : 'Add First Supplier')
                 : (isBn ? 'প্রথম ক্রেতা যোগ করুন' : 'Add First Customer');
