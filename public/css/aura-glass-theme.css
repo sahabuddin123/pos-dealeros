@@ -2488,3 +2488,265 @@ html.aura-dark .close {
     transform-origin: center;
   }
 }
+
+/* ==========================================================================
+   15. Cash Register Opening Card (/cash-register/create)
+   ========================================================================== */
+.aura-register-shell {
+  max-width: 680px;
+  margin: 18px auto 32px auto;
+}
+
+.aura-register-card {
+  background: var(--aura-glass-bg-strong, #ffffff);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--aura-glass-border, rgba(148, 163, 184, 0.25));
+  border-radius: 22px;
+  box-shadow: var(--aura-shadow-card, 0 12px 32px rgba(15, 23, 42, 0.08));
+  padding: 26px 28px;
+}
+
+.aura-register-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.aura-register-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2B7FFF 0%, #5B9CFF 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--aura-primary-shadow);
+  flex-shrink: 0;
+}
+
+.aura-register-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--aura-text);
+  line-height: 1.25;
+}
+
+.aura-register-subtitle {
+  margin: 3px 0 0 0;
+  font-size: 0.85rem;
+  color: var(--aura-text-muted);
+}
+
+.aura-register-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  background: rgba(241, 245, 249, 0.82);
+  border: 1px solid var(--aura-divider, rgba(148, 163, 184, 0.24));
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.aura-register-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.aura-register-meta-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--aura-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.aura-register-meta-value {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--aura-text);
+  word-break: break-word;
+}
+
+.aura-register-amount-box {
+  background: rgba(248, 250, 252, 0.9);
+  border: 1px solid var(--aura-divider, rgba(148, 163, 184, 0.24));
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+
+.aura-register-field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--aura-text);
+  margin-bottom: 8px;
+}
+
+.aura-register-input-wrap {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 13px !important;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.aura-register-input-wrap:focus-within {
+  border-color: var(--aura-primary, #2B7FFF);
+  box-shadow: 0 0 0 3px rgba(43, 127, 255, 0.16);
+}
+
+.aura-register-currency {
+  padding: 0 14px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--aura-primary, #2B7FFF);
+  border-right: 1px solid #e2e8f0;
+  background: rgba(43, 127, 255, 0.06);
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aura-register-amount-input,
+.aura-register-input-wrap input.form-control.aura-register-amount-input {
+  border: 0 !important;
+  box-shadow: none !important;
+  height: 50px !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 14px !important;
+  background: transparent !important;
+  color: var(--aura-text) !important;
+}
+
+.aura-register-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.aura-register-chip {
+  appearance: none;
+  border: 1px solid var(--aura-divider, #cbd5e1);
+  background: #ffffff;
+  color: var(--aura-text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.aura-register-chip:hover {
+  border-color: var(--aura-primary, #2B7FFF);
+  color: var(--aura-primary, #2B7FFF);
+  background: rgba(43, 127, 255, 0.08);
+}
+
+.aura-register-hint {
+  margin: 10px 0 0 0;
+  font-size: 12px;
+  color: var(--aura-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aura-register-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aura-register-btn-secondary {
+  border: 1px solid var(--aura-divider, #cbd5e1) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: var(--aura-text) !important;
+  border-radius: 12px !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+}
+
+.aura-register-btn-secondary:hover {
+  border-color: var(--aura-primary, #2B7FFF) !important;
+  color: var(--aura-primary, #2B7FFF) !important;
+}
+
+.aura-register-btn-primary {
+  background: linear-gradient(135deg, #2B7FFF 0%, #3E8DFF 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  padding: 11px 24px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  box-shadow: var(--aura-primary-shadow);
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.aura-register-empty {
+  text-align: center;
+  padding: 24px 12px;
+}
+
+html.aura-dark .aura-register-meta,
+html.aura-dark .aura-register-amount-box {
+  background: rgba(30, 41, 68, 0.58);
+  border-color: var(--aura-divider);
+}
+
+html.aura-dark .aura-register-input-wrap {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: var(--aura-divider);
+}
+
+html.aura-dark .aura-register-chip,
+html.aura-dark .aura-register-btn-secondary {
+  background: rgba(30, 41, 68, 0.85) !important;
+  border-color: var(--aura-divider) !important;
+  color: var(--aura-text) !important;
+}
+
+@media (max-width: 640px) {
+  .aura-register-card {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .aura-register-meta {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .aura-register-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .aura-register-btn-primary,
+  .aura-register-btn-secondary {
+    justify-content: center !important;
+    width: 100%;
+  }
+}
