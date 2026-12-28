@@ -37,8 +37,8 @@
     <meta name="theme-color" content="#2B7FFF">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="manifest" href="{{ asset('manifest.json?v=1') }}">
-    <link rel="apple-touch-icon" href="{{ asset('img/pwa-icon-192.png?v=1') }}">
+    <link rel="manifest" href="{{ asset('manifest.json?v=2') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/pwa-icon-192.png?v=2') }}">
     
     <title>@yield('title') - {{ Session::get('business.name') }}</title>
 

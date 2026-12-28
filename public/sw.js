@@ -1,14 +1,14 @@
 /* Dealer OS PWA Service Worker — App Shell, POS Page Cache & Runtime Static Cache */
-const SW_VERSION = 'dealeros-pwa-v1';
+const SW_VERSION = 'dealeros-pwa-v2';
 const SHELL_CACHE = SW_VERSION + '-shell';
 const PAGES_CACHE = SW_VERSION + '-pages';
 const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
 const PRECACHE_URLS = [
   '/offline.html',
-  '/manifest.json?v=1',
-  '/img/pwa-icon-192.png?v=1',
-  '/img/pwa-icon-512.png?v=1',
+  '/manifest.json?v=2',
+  '/img/pwa-icon-192.png?v=2',
+  '/img/pwa-icon-512.png?v=2',
   '/img/default.png',
   '/audio/success.ogg',
   '/audio/error.ogg',
