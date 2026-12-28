@@ -1,3 +1,21 @@
+@php
+	$__pos_biz_type = \App\Utils\BusinessTypeUtil::resolveType(\App\Business::find(session('user.business_id')));
+	$__is_bn_pos = app()->getLocale() === 'bn';
+@endphp
+@if(in_array($__pos_biz_type, ['computer_shop', 'electric_shop', 'pharmacy', 'agro_distributor', 'super_shop', 'restaurant']))
+	<div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-mb-2">
+		@if($__pos_biz_type === 'computer_shop' || $__pos_biz_type === 'electric_shop')
+			<span class="hm-status-badge hm-status-badge--blue"><i class="fa fa-microchip"></i> {{ $__is_bn_pos ? 'সিরিয়াল / IMEI ও ওয়ারেন্টি প্রস্তুত' : 'Serial / IMEI & Warranty Ready' }}</span>
+			<a href="{{ route('mobile.service-jobs') }}" class="hm-status-badge hm-status-badge--amber" style="text-decoration:none;"><i class="fa fa-wrench"></i> {{ $__is_bn_pos ? 'সার্ভিস জব' : 'Service Jobs' }}</a>
+		@elseif($__pos_biz_type === 'pharmacy' || $__pos_biz_type === 'agro_distributor')
+			<span class="hm-status-badge hm-status-badge--green"><i class="fa fa-calendar-check"></i> {{ $__is_bn_pos ? 'FEFO মেয়াদ-প্রথম ব্যাচ সক্রিয়' : 'FEFO Expiry-First Mode' }}</span>
+		@elseif($__pos_biz_type === 'super_shop')
+			<span class="hm-status-badge hm-status-badge--blue"><i class="fa fa-barcode"></i> {{ $__is_bn_pos ? 'বারকোড ও ওজন স্কেল দ্রুত মোড' : 'Barcode & Scale Quick POS' }}</span>
+		@elseif($__pos_biz_type === 'restaurant')
+			<span class="hm-status-badge hm-status-badge--amber"><i class="fa fa-utensils"></i> {{ $__is_bn_pos ? 'রেস্টুরেন্ট ও টেবিল মোড' : 'Restaurant Table Mode' }}</span>
+		@endif
+	</div>
+@endif
 <div class="row">
 	<div class="col-md-5">
 		<div class="form-group">
@@ -55,6 +73,24 @@
 		</div>
 	</div>
 </div>
+@php
+	$__pos_biz_type = \App\Utils\BusinessTypeUtil::resolveType(\App\Business::find(session('user.business_id')));
+	$__is_bn_pos = app()->getLocale() === 'bn';
+@endphp
+@if(in_array($__pos_biz_type, ['computer_shop', 'electric_shop', 'pharmacy', 'agro_distributor', 'super_shop', 'restaurant']))
+	<div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-mb-2">
+		@if($__pos_biz_type === 'computer_shop' || $__pos_biz_type === 'electric_shop')
+			<span class="hm-status-badge hm-status-badge--blue"><i class="fa fa-microchip"></i> {{ $__is_bn_pos ? 'সিরিয়াল / IMEI ও ওয়ারেন্টি প্রস্তুত' : 'Serial / IMEI & Warranty Ready' }}</span>
+			<a href="{{ route('mobile.service-jobs') }}" class="hm-status-badge hm-status-badge--amber" style="text-decoration:none;"><i class="fa fa-wrench"></i> {{ $__is_bn_pos ? 'সার্ভিস জব' : 'Service Jobs' }}</a>
+		@elseif($__pos_biz_type === 'pharmacy' || $__pos_biz_type === 'agro_distributor')
+			<span class="hm-status-badge hm-status-badge--green"><i class="fa fa-calendar-check"></i> {{ $__is_bn_pos ? 'FEFO মেয়াদ-প্রথম ব্যাচ সক্রিয়' : 'FEFO Expiry-First Mode' }}</span>
+		@elseif($__pos_biz_type === 'super_shop')
+			<span class="hm-status-badge hm-status-badge--blue"><i class="fa fa-barcode"></i> {{ $__is_bn_pos ? 'বারকোড ও ওজন স্কেল দ্রুত মোড' : 'Barcode & Scale Quick POS' }}</span>
+		@elseif($__pos_biz_type === 'restaurant')
+			<span class="hm-status-badge hm-status-badge--amber"><i class="fa fa-utensils"></i> {{ $__is_bn_pos ? 'রেস্টুরেন্ট ও টেবিল মোড' : 'Restaurant Table Mode' }}</span>
+		@endif
+	</div>
+@endif
 <div class="row">
 	@if(!empty($pos_settings['show_invoice_layout']))
 	<div class="col-md-4">

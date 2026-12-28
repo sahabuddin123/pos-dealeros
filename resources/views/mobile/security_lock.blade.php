@@ -2,27 +2,46 @@
 @section('title', $is_bn ? 'অ্যাপ PIN লক ও সিকিউরিটি' : 'App PIN Lock & Security')
 
 @section('content')
+@php
+    $bnDigits = ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯'];
+@endphp
 <div class="hm-hub-page">
     <div class="tw-flex tw-items-center tw-justify-between tw-mb-3">
         <div>
-            <h1 class="tw-text-xl tw-font-bold tw-m-0" style="color:var(--hm-text,#0B1526);">{{ $is_bn ? 'অ্যাপ PIN ও বায়োমেট্রিক লক' : 'App PIN & Biometric Security' }}</h1>
-            <p class="tw-text-xs tw-m-0 tw-mt-0.5" style="color:var(--hm-muted,#5B6B8C);">{{ $is_bn ? 'দোকানের ডিভাইস দ্রুত আনলক ও সুরক্ষিত রাখুন' : 'Secure counter device with 4-digit PIN & device biometric' }}</p>
+            <h1 class="tw-text-xl tw-font-bold tw-m-0" style="color:var(--hm-text,#0B1526);">
+                {{ !empty($unlock_mode) ? ($is_bn ? 'স্বাগতম ফিরে — PIN দিন' : 'Welcome Back — Enter PIN') : ($is_bn ? 'অ্যাপ PIN ও বায়োমেট্রিক লক' : 'App PIN & Biometric Security') }}
+            </h1>
+            <p class="tw-text-xs tw-m-0 tw-mt-0.5" style="color:var(--hm-muted,#5B6B8C);">
+                {{ $business->name ?? config('app.name') }} · {{ auth()->user()->first_name }}
+            </p>
         </div>
-        <a href="{{ route('mobile.profile') }}" class="hm-sec-action">{{ $is_bn ? 'প্রোফাইল' : 'Profile' }}</a>
+        @if(empty($unlock_mode))
+            <a href="{{ route('mobile.profile') }}" class="hm-sec-action">{{ $is_bn ? 'প্রোফাইল' : 'Profile' }}</a>
+        @endif
     </div>
 
     <div class="hm-card tw-text-center">
-        <div class="tw-mb-2">
+        <div class="tw-mb-2 tw-flex tw-justify-center tw-gap-2 tw-items-center">
             <span class="hm-status-badge {{ $has_pin ? 'hm-status-badge--green' : 'hm-status-badge--amber' }}">
                 <i class="fa {{ $has_pin ? 'fa-shield-alt' : 'fa-unlock' }}"></i>
                 {{ $has_pin ? ($is_bn ? '৪-ডিজিট PIN চালু আছে' : '4-Digit PIN Active') : ($is_bn ? 'কোনো PIN সেট করা নেই' : 'PIN Not Configured') }}
             </span>
+            @if($has_pin && empty($unlock_mode))
+                <form method="POST" action="{{ route('mobile.security-lock.lock') }}" class="tw-m-0">
+                    @csrf
+                    <button type="submit" class="btn btn-xs btn-warning" style="border-radius:999px;font-weight:700;">
+                        <i class="fa fa-lock"></i> {{ $is_bn ? 'এখনই লক করুন' : 'Lock Now' }}
+                    </button>
+                </form>
+            @endif
         </div>
 
         @if($has_pin)
-            <p class="tw-text-xs" style="color:var(--hm-muted,#5B6B8C);">{{ $is_bn ? '৪-ডিজিটের পিন দিয়ে যাচাই করুন' : 'Enter your 4-digit PIN to test or unlock' }}</p>
-            <div class="hm-pin-dots" id="hm_pin_dots">
-                <span class="hm-pin-dot"></span><span class="hm-pin-dot"></span><span class="hm-pin-dot"></span><span class="hm-pin-dot"></span>
+            <p class="tw-text-xs" style="color:var(--hm-muted,#5B6B8C);">{{ $is_bn ? '৪ সংখ্যার PIN দিয়ে আনলক করুন' : 'Enter your 4-digit PIN to unlock' }}</p>
+            <div class="hm-pin-dots" id="hm_pin_dots" style="gap:10px;">
+                @for($i = 0; $i < 4; $i++)
+                    <span class="hm-pin-dot hm-pin-box" style="width:44px;height:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;"></span>
+                @endfor
             </div>
             <div class="hm-pin-pad">
                 @foreach([1,2,3,4,5,6,7,8,9,'bio',0,'back'] as $k)
@@ -32,15 +51,20 @@
                         @elseif($k === 'back')
                             <i class="fa fa-backspace" style="font-size:16px;"></i>
                         @else
-                            {{ $k }}
+                            {{ $is_bn ? ($bnDigits[(string)$k] ?? $k) : $k }}
                         @endif
                     </button>
                 @endforeach
             </div>
             <div id="hm_pin_msg" class="tw-text-xs tw-font-bold tw-mt-3"></div>
+            <div class="tw-mt-3">
+                <a href="{{ action([\App\Http\Controllers\Auth\LoginController::class, 'logout']) }}" class="tw-text-xs tw-font-semibold" style="color:var(--hm-muted,#5B6B8C);">
+                    {{ $is_bn ? 'অথবা লগআউট করে পাসওয়ার্ড দিয়ে ঢুকুন' : 'Or sign out & sign in with password' }}
+                </a>
+            </div>
         @endif
 
-        @if($can_manage)
+        @if($can_manage && empty($unlock_mode))
             <hr style="border-color:var(--hm-border,#EAECF0);margin:18px 0;">
             <form method="POST" action="{{ route('mobile.security-lock.save') }}" class="tw-text-left">
                 @csrf
@@ -69,10 +93,12 @@
 $(function() {
     var entered = '';
     var isBn = {{ $is_bn ? 'true' : 'false' }};
+    var unlockMode = {{ !empty($unlock_mode) ? 'true' : 'false' }};
 
     function paintDots() {
-        $('#hm_pin_dots .hm-pin-dot').each(function(idx) {
-            $(this).toggleClass('is-filled', idx < entered.length);
+        $('#hm_pin_dots .hm-pin-box').each(function(idx) {
+            var filled = idx < entered.length;
+            $(this).toggleClass('is-filled', filled).html(filled ? '<span style="color:#fff;">•</span>' : '');
         });
     }
 
@@ -81,10 +107,13 @@ $(function() {
             method: 'POST',
             url: '{{ route('mobile.security-lock.verify') }}',
             data: { _token: $('meta[name="csrf-token"]').attr('content'), pin: entered },
-            success: function() {
+            success: function(res) {
                 $('#hm_pin_msg').css('color', '#16A34A').text(isBn ? 'PIN যাচাই সফল হয়েছে!' : 'PIN verified!');
                 entered = '';
                 paintDots();
+                if (unlockMode && res && res.redirect) {
+                    window.location.href = res.redirect;
+                }
             },
             error: function(xhr) {
                 var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : (isBn ? 'ভুল PIN!' : 'Wrong PIN');

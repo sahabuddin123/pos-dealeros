@@ -101,6 +101,59 @@
             <i class="fa fa-chevron-right tw-text-xs" style="color:#B42318;"></i>
         </a>
     </div>
+
+    {{-- PDF #214: Data Export Hub --}}
+    <div class="hm-hub-group">
+        <div class="hm-hub-group-title">{{ $is_bn ? 'ডেটা রপ্তানি (Excel / CSV / PDF)' : 'Data Export (Excel / CSV / PDF)' }}</div>
+        <a href="{{ url('/products') }}" class="hm-hub-link">
+            <span class="hm-hub-link-left">
+                <span class="hm-hub-link-icon hm-tint-blue">@include('layouts.partials.mobile_icon', ['name' => 'box', 'class' => 'tw-size-4'])</span>
+                <span class="tw-text-sm tw-font-bold">{{ $is_bn ? 'পণ্য তালিকা ও দাম রপ্তানি' : 'Export Products & Stock' }}</span>
+            </span>
+            <span class="hm-status-badge hm-status-badge--blue">Excel</span>
+        </a>
+        <a href="{{ url('/contacts?type=customer') }}" class="hm-hub-link">
+            <span class="hm-hub-link-left">
+                <span class="hm-hub-link-icon hm-tint-green">@include('layouts.partials.mobile_icon', ['name' => 'users', 'class' => 'tw-size-4'])</span>
+                <span class="tw-text-sm tw-font-bold">{{ $is_bn ? 'ক্রেতা ও বাকি তালিকা রপ্তানি' : 'Export Customers & Dues' }}</span>
+            </span>
+            <span class="hm-status-badge hm-status-badge--blue">Excel</span>
+        </a>
+        <a href="{{ url('/sells') }}" class="hm-hub-link">
+            <span class="hm-hub-link-left">
+                <span class="hm-hub-link-icon hm-tint-indigo">@include('layouts.partials.mobile_icon', ['name' => 'receipt', 'class' => 'tw-size-4'])</span>
+                <span class="tw-text-sm tw-font-bold">{{ $is_bn ? 'বিক্রয় ইতিহাস রপ্তানি' : 'Export Sales History' }}</span>
+            </span>
+            <span class="hm-status-badge hm-status-badge--blue">Excel / PDF</span>
+        </a>
+    </div>
+
+    {{-- PDF #216: Desktop Keyboard Shortcuts --}}
+    <div class="hm-hub-group">
+        <div class="hm-hub-group-title">{{ $is_bn ? 'কীবোর্ড শর্টকাট (ডেস্কটপ POS)' : 'Keyboard Shortcuts (Desktop POS)' }}</div>
+        <div class="tw-p-3 tw-grid tw-gap-2">
+            @foreach([['Ctrl + K', ($is_bn ? 'সব মেনু খুঁজুন' : 'Search All Menus')], ['F2', ($is_bn ? 'দ্রুত নতুন বিক্রয় (POS)' : 'Quick POS Sale')], ['F4', ($is_bn ? 'পেমেন্ট ও বিল সম্পন্ন' : 'Complete Payment')], ['Esc', ($is_bn ? 'ড্রপডাউন / পপআপ বন্ধ করুন' : 'Close Popups')]] as $kb)
+                <div class="tw-flex tw-items-center tw-justify-between tw-text-xs tw-py-1">
+                    <span class="tw-font-semibold" style="color:var(--hm-text,#0B1526);">{{ $kb[1] }}</span>
+                    <span class="hm-status-badge hm-status-badge--blue" style="font-family:monospace;">{{ $kb[0] }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- PDF #217: About Dealer OS --}}
+    <div class="hm-card">
+        <div class="tw-flex tw-items-center tw-justify-between tw-mb-2">
+            <div>
+                <div class="tw-text-sm tw-font-extrabold" style="color:var(--hm-text,#0B1526);">Dealer OS · Hybrid Modern</div>
+                <div class="tw-text-xs" style="color:var(--hm-muted,#5B6B8C);">V7.3 · {{ $business->name ?? config('app.name') }}</div>
+            </div>
+            <span class="hm-status-badge hm-status-badge--green">{{ $is_bn ? 'সক্রিয়' : 'Active' }}</span>
+        </div>
+        <div class="tw-text-xs" style="color:var(--hm-muted,#5B6B8C);">
+            {{ $is_bn ? 'অফলাইন PWA, বাংলা-প্রথম ইন্টারফেস ও মাল্টি-ট্রেড সাপোর্ট সক্রিয় রয়েছে।' : 'Offline PWA, Bangla-first UI, and multi-trade templates enabled.' }}
+        </div>
+    </div>
 </div>
 @endsection
 

@@ -13,7 +13,13 @@
             <h1 class="tw-text-xl tw-font-bold tw-m-0" style="color:var(--hm-text,#0B1526);">{{ $is_bn ? 'ড্যাশবোর্ড অ্যানালিটিক্স' : 'Analytics & Targets' }}</h1>
             <p class="tw-text-xs tw-m-0 tw-mt-0.5" style="color:var(--hm-muted,#5B6B8C);">{{ $is_bn ? 'সাপ্তাহিক, মাসিক, পেমেন্ট ও রিঅর্ডার হিসাব' : 'Weekly, monthly, payment mix & target progress' }}</p>
         </div>
-        <a href="{{ route('mobile.reports') }}" class="hm-sec-action">{{ $is_bn ? 'সব রিপোর্ট' : 'All Reports' }}</a>
+        <div class="tw-flex tw-gap-2">
+            <button type="button" id="hm_share_analytics_btn" class="hm-sec-action" style="border:0;background:#EEF4FD;padding:7px 12px;border-radius:999px;">
+                <i class="fa fa-share-alt"></i>
+                <span>{{ $is_bn ? 'শেয়ার' : 'Share' }}</span>
+            </button>
+            <a href="{{ route('mobile.reports') }}" class="hm-sec-action">{{ $is_bn ? 'সব রিপোর্ট' : 'All Reports' }}</a>
+        </div>
     </div>
 
     <div class="hm-pill-tab-strip">
@@ -158,4 +164,21 @@
         </div>
     @endif
 </div>
+@endsection
+
+@section('javascript')
+<script>
+$(function() {
+    $('#hm_share_analytics_btn').on('click', function() {
+        var text = {{ json_encode(($is_bn ? 'মাসিক বিক্রয়: ' : 'Month Sales: ') . $sym . ' ' . number_format($month_sales, 2) . ' | ' . ($is_bn ? 'আজকের আদায়: ' : 'Today Collections: ') . $sym . ' ' . number_format($today_collections, 2)) }};
+        if (navigator.share) {
+            navigator.share({ title: document.title, text: text, url: window.location.href }).catch(function(){});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text + ' — ' + window.location.href).then(function() {
+                if (window.toastr) toastr.success({{ $is_bn ? "'রিপোর্ট সারাংশ কপি হয়েছে'" : "'Summary copied to clipboard'" }});
+            });
+        }
+    });
+});
+</script>
 @endsection

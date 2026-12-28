@@ -225,9 +225,26 @@ class MobilePhase4Controller extends Controller
         $business = Business::findOrFail($business_id);
         $is_bn = app()->getLocale() === 'bn';
         $has_pin = ! empty($business->app_pin_hash);
+        $unlock_mode = $has_pin && ($request->boolean('unlock') || ! $request->session()->get('hm_pin_unlocked'));
         $can_manage = $this->businessUtil->is_admin(auth()->user(), $business_id) || auth()->user()->can('business_settings.access');
 
-        return view('mobile.security_lock', compact('business', 'is_bn', 'has_pin', 'can_manage'));
+        return view('mobile.security_lock', compact('business', 'is_bn', 'has_pin', 'unlock_mode', 'can_manage'));
+    }
+
+    public function lockTerminal(Request $request)
+    {
+        $business_id = (int) $request->session()->get('user.business_id');
+        $has_pin = ! empty(Business::where('id', $business_id)->value('app_pin_hash'));
+        if (! $has_pin) {
+            return redirect()->route('mobile.security-lock')->with('status', [
+                'success' => false,
+                'msg' => app()->getLocale() === 'bn' ? 'টার্মিনাল লক করতে আগে ৪-ডিজিট PIN সেট করুন।' : 'Set a 4-digit PIN first before locking.',
+            ]);
+        }
+
+        $request->session()->forget('hm_pin_unlocked');
+
+        return redirect()->route('mobile.security-lock', ['unlock' => 1]);
     }
 
     public function saveSecurityPin(Request $request)
@@ -242,6 +259,7 @@ class MobilePhase4Controller extends Controller
         if ($request->boolean('disable_pin')) {
             $business->app_pin_hash = null;
             $business->save();
+            $request->session()->forget('hm_pin_unlocked');
 
             return redirect()->route('mobile.security-lock')->with('status', [
                 'success' => true,
@@ -269,7 +287,10 @@ class MobilePhase4Controller extends Controller
         if (! empty($business->app_pin_hash) && Hash::check($pin, $business->app_pin_hash)) {
             $request->session()->put('hm_pin_unlocked', true);
 
-            return response()->json(['success' => true]);
+            return response()->json([
+                'success' => true,
+                'redirect' => $request->session()->pull('url.intended', route('home')),
+            ]);
         }
 
         return response()->json([

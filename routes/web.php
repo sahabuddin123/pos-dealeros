@@ -129,7 +129,7 @@ Route::middleware(['setData'])->group(function () {
 });
 
 //Routes for authenticated users only
-Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin'])->group(function () {
+Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 'AdminSidebarMenu', 'CheckUserLogin', 'CheckAppPinLock'])->group(function () {
     Route::get('pos/payment/{id}', [SellPosController::class, 'edit'])->name('edit-pos-payment');
     Route::get('service-staff-availability', [SellPosController::class, 'showServiceStaffAvailibility']);
     Route::get('pause-resume-service-staff-timer/{user_id}', [SellPosController::class, 'pauseResumeServiceStaffTimer']);
@@ -165,6 +165,7 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/mobile/security-lock', [MobilePhase4Controller::class, 'securityLock'])->name('mobile.security-lock');
     Route::post('/mobile/security-lock', [MobilePhase4Controller::class, 'saveSecurityPin'])->name('mobile.security-lock.save');
     Route::post('/mobile/security-lock/verify', [MobilePhase4Controller::class, 'verifySecurityPin'])->name('mobile.security-lock.verify');
+    Route::post('/mobile/security-lock/lock', [MobilePhase4Controller::class, 'lockTerminal'])->name('mobile.security-lock.lock');
     Route::get('/home/get-totals', [HomeController::class, 'getTotals']);
     Route::get('/home/product-stock-alert', [HomeController::class, 'getProductStockAlert']);
     Route::get('/home/purchase-payment-dues', [HomeController::class, 'getPurchasePaymentDues']);

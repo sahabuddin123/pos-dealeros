@@ -46,6 +46,18 @@
                 </span>
             </a>
         </div>
+        @if(in_array($mh['business_type'] ?? '', ['computer_shop', 'electric_shop']))
+            <div class="hm-mini-strip" style="margin-top:-4px;">
+                <a href="{{ route('mobile.service-jobs') }}" class="hm-mini-pill">
+                    <span class="hm-mini-pill-label">{{ $is_bn_mh ? 'সার্ভিস জব' : 'Service Jobs' }}</span>
+                    <span class="hm-mini-pill-val hm-kpi-blue-value">{{ $is_bn_mh ? 'দেখুন' : 'Open' }}</span>
+                </a>
+                <a href="{{ route('mobile.warranty-claims') }}" class="hm-mini-pill">
+                    <span class="hm-mini-pill-label">{{ $is_bn_mh ? 'ওয়ারেন্টি ক্লেইম' : 'Warranty Claims' }}</span>
+                    <span class="hm-mini-pill-val hm-kpi-blue-value">{{ $is_bn_mh ? 'দেখুন' : 'Open' }}</span>
+                </a>
+            </div>
+        @endif
 
         {{-- Configurable 4-Col Service Grid --}}
         <div class="hm-sec-head">
