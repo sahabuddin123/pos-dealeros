@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'pageCheckout'         => 'MyFatoorah - চেকআউট',
+    'pageError'            => 'MyFatoorah ত্রুটি',
+    'noPaymentGateways'    => 'আপনার অ্যাকাউন্টে কোনো পেমেন্ট পদ্ধতি সক্রিয় নেই, অনুগ্রহ করে অ্যাকাউন্ট ম্যানেজারের সাথে যোগাযোগ করুন।',
+    'howWouldYouLikeToPay' => 'আপনি কীভাবে পেমেন্ট করতে চান?',
+    'or'                   => 'অথবা',
+    'payWith'              => 'পেমেন্ট মাধ্যম',
+    'insertCardDetails'    => 'কার্ডের তথ্য দিন',
+    'payNow'               => 'এখনই পরিশোধ করুন',
+    'holderName'           => 'কার্ডধারীর নাম',
+    'cardNumber'           => 'নম্বর',
+    'expiryDate'           => 'MM/YY',
+    'securityCode'         => 'CVV',
+    'cardHolderNameLabel'  => 'কার্ডধারীর নাম',
+    'cardNumberLabel'      => 'কার্ড নম্বর',
+    'expiryDateLabel'      => 'মেয়াদ উত্তীর্ণের তারিখ',
+    'securityCodeLabel'    => 'সিকিউরিটি কোড',
+    'saveCard'             => 'ভবিষ্যতের পেমেন্টের জন্য কার্ড নম্বর সংরক্ষণ করুন',
+    'addCard'              => 'অন্য কার্ড ব্যবহার করুন',
+    'deleteAlert.title'    => 'কার্ড মুছুন',
+    'deleteAlert.message'  => 'আপনি কি নিশ্চিতভাবে এই কার্ডটি সরাতে চান?',
+    'deleteAlert.confirm'  => 'হ্যাঁ',
+    'deleteAlert.cancel'   => 'না',
+    'Kindly review your MyFatoorah admin configuration due to a wrong entry.' => 'ভুল তথ্যের কারণে অনুগ্রহ করে আপনার MyFatoorah অ্যাডমিন কনফিগারেশন পর্যালোচনা করুন।',
+];

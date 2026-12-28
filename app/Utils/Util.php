@@ -1989,7 +1989,7 @@ class Util
         $subWord = $formatter->format($subUnit);
     
        // Determine if we should add 's' for plurals based on locale
-        $disablePluralS = in_array($locale, ['hi', 'hi_IN', 'ar', 'ar_SA', 'ar_EG']);
+        $disablePluralS = in_array($locale, ['hi', 'hi_IN', 'ar', 'ar_SA', 'ar_EG', 'bn', 'bn_BD']);
 
         if ($disablePluralS) {
             $mainLabel = $currencyMain;

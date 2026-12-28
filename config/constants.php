@@ -27,9 +27,10 @@ return [
         'ro' => ['full_name' => 'Romanian', 'short_name' => 'Romanian'],
         'lo' => ['full_name' => 'Lao', 'short_name' => 'Lao'],
         'he' => ['full_name' => 'Hebrew', 'short_name' => 'Hebrew'],
+        'bn' => ['full_name' => 'Bengali - বাংলা', 'short_name' => 'Bengali'],
     ],
     'langs_rtl' => ['ar', 'he'],
-    'non_utf8_languages' => ['ar', 'hi', 'ps'],
+    'non_utf8_languages' => ['ar', 'hi', 'ps', 'bn'],
 
     'document_size_limit' => '5000000', //in Bytes,
     'image_size_limit' => '5000000', //in Bytes
