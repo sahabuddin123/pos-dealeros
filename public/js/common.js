@@ -902,12 +902,18 @@ $(function () {
 
     // --- Sidebar mobile open / overlay close ---
     $(document).on('click', '.small-view-button', function () {
-        $('.side-bar').addClass('small-view-side-active');
-        $('.overlay').fadeIn('slow');
+        var $sb = $('.side-bar');
+        if ($sb.hasClass('small-view-side-active')) {
+            $('.overlay').fadeOut('fast', function () { $(this).addClass('tw-hidden'); });
+            $sb.removeClass('small-view-side-active');
+        } else {
+            $sb.addClass('small-view-side-active');
+            $('.overlay').removeClass('tw-hidden').fadeIn('fast');
+        }
     });
 
     $(document).on('click', '.overlay', function () {
-        $('.overlay').fadeOut('slow');
+        $('.overlay').fadeOut('fast', function () { $(this).addClass('tw-hidden'); });
         $('.side-bar').removeClass('small-view-side-active');
     });
 

@@ -38,11 +38,16 @@
                 <h2 class="tw-truncate">Hi, {{ Auth::user()->first_name }}</h2>
                 <p class="tw-truncate">Welcome back to {{ Session::get('business.name', config('app.name', 'Dealer OS')) }}</p>
             </div>
+            <div class="sm:tw-hidden tw-min-w-0 tw-max-w-[140px]">
+                <span class="tw-block tw-text-sm tw-font-bold tw-truncate" style="color: var(--aura-text);">{{ Session::get('business.name', config('app.name', 'Dealer OS')) }}</span>
+            </div>
         </div>
 
         {{-- Showing active package for SaaS Superadmin --}}
         @if(Module::has('Superadmin'))
-            @includeIf('superadmin::layouts.partials.active_subscription')
+            <div class="tw-hidden lg:tw-flex">
+                @includeIf('superadmin::layouts.partials.active_subscription')
+            </div>
         @endif
 
         {{-- When using superadmin, this button is used to switch users --}}
@@ -53,13 +58,13 @@
         @endif
 
         <!-- Right: Frosted Action Pills + Primary POS CTA -->
-        <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2.5">
+        <div class="tw-flex tw-flex-nowrap lg:tw-flex-wrap tw-items-center tw-justify-end tw-gap-1.5 lg:tw-gap-2.5">
             @if (Module::has('Essentials'))
                 @includeIf('essentials::layouts.partials.header_part')
             @endif
 
             <!-- Quick Shortcuts Dropdown -->
-            <details class="tw-dw-dropdown tw-relative tw-inline-block tw-text-left">
+            <details class="tw-dw-dropdown tw-relative tw-hidden lg:tw-inline-block tw-text-left">
                 <summary class="aura-glass-btn aura-glass-btn--icon" title="Quick Actions" aria-label="Quick Actions">
                     <svg aria-hidden="true" class="tw-size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                         stroke-width="1.75" stroke="currentColor" fill="none" stroke-linecap="round"
@@ -180,11 +185,11 @@
                 {{ @format_date('now') }}
             </span>
 
-            <!-- Signature Primary Blue CTA (Matching Reference "+ Add New") -->
+            <!-- Signature Primary Blue CTA (Desktop; Mobile uses Bottom Nav POS FAB) -->
             @if (in_array('pos_sale', $enabled_modules))
                 @can('sell.create')
                     <a href="{{ action([\App\Http\Controllers\SellPosController::class, 'create']) }}"
-                        class="aura-primary-cta">
+                        class="aura-primary-cta tw-hidden lg:tw-inline-flex">
                         <svg aria-hidden="true" class="tw-size-4" xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"
                             stroke-linecap="round" stroke-linejoin="round">

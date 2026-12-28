@@ -147,6 +147,9 @@
         @include('layouts.module-assets')
         <div class="modal fade view_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
         @include('layouts.partials.offline_pos_modal')
+        @if (!$pos_layout && $request->segment(1) != 'customer-display')
+            @include('layouts.partials.mobile_bottom_nav')
+        @endif
 
         @if (!empty($__additional_views) && is_array($__additional_views))
             @foreach ($__additional_views as $additional_view)
