@@ -1226,6 +1226,15 @@ label {
   height: 36px !important;
 }
 
+#transaction_date {
+  cursor: pointer;
+}
+
+.bootstrap-datetimepicker-widget.dropdown-menu {
+  z-index: 1055 !important;
+  padding: 8px !important;
+}
+
 body.lockscreen #pos_table > tbody > tr.pos-empty-state-row,
 body.lockscreen #pos_table > tbody > tr.pos-empty-state-row:hover {
   background: transparent !important;

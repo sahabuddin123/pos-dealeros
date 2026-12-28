@@ -70,18 +70,6 @@
 			</div>
 		</div>
 		@endif
-	@if(!empty($pos_settings['enable_transaction_date']))
-		<div class="col-md-4 col-sm-6">
-			<div class="form-group">
-				<div class="input-group">
-					<span class="input-group-addon">
-						<i class="fa fa-calendar"></i>
-					</span>
-					{!! Form::text('transaction_date', @format_datetime($transaction->transaction_date), ['class' => 'form-control', 'readonly', 'required', 'id' => 'transaction_date']); !!}
-				</div>
-			</div>
-		</div>
-	@endif
 	@if(config('constants.enable_sell_in_diff_currency') == true)
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">
@@ -106,6 +94,18 @@
 					<span class="input-group-addon">
 					@show_tooltip(__('lang_v1.price_group_help_text'))
 				</span> 
+				</div>
+			</div>
+		</div>
+	@endif
+	@if(!empty($pos_settings['enable_transaction_date']))
+		<div class="col-md-4 col-sm-6">
+			<div class="form-group">
+				<div class="input-group">
+					<span class="input-group-addon">
+						<i class="fa fa-calendar"></i>
+					</span>
+					{!! Form::text('transaction_date', @format_datetime($transaction->transaction_date), ['class' => 'form-control', 'readonly', 'required', 'id' => 'transaction_date']); !!}
 				</div>
 			</div>
 		</div>
