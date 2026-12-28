@@ -122,7 +122,7 @@
 
             <!-- Calculator -->
             <button id="btnCalculator" title="@lang('lang_v1.calculator')" data-content='@include('layouts.partials.calculator')'
-                type="button" data-trigger="click" data-html="true" data-placement="bottom"
+                type="button" data-container="body" data-trigger="click" data-html="true" data-placement="bottom"
                 class="tw-hidden md:tw-inline-flex aura-glass-btn aura-glass-btn--icon" aria-label="Calculator">
                 <svg aria-hidden="true" class="tw-size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                     stroke-width="1.75" stroke="currentColor" fill="none" stroke-linecap="round"
