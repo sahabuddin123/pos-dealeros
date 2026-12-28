@@ -676,12 +676,38 @@ html.aura-dark {
     color: #FFFFFF;
   }
 
+  body.lockscreen,
+  body.lockscreen #scrollable-container {
+    overflow-y: auto !important;
+    overflow-x: clip !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    padding-bottom: 84px !important;
+  }
+
+  body.lockscreen #add_pos_sell_form .box-body.pb-0,
+  body.lockscreen #edit_pos_sell_form .box-body.pb-0 {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: 12px !important;
+  }
+
+  body.lockscreen[data-hm-pos-tab="catalog"] #pos_sidebar_wrap,
+  body.lockscreen[data-hm-pos-tab="catalog"] .hm-pos-catalog-section {
+    display: block !important;
+    width: 100% !important;
+  }
+
   body.lockscreen[data-hm-pos-tab="catalog"] .hm-pos-cart-section,
   body.lockscreen[data-hm-pos-tab="catalog"] .pos_form_totals,
   body.lockscreen[data-hm-pos-tab="catalog"] .pos-form-actions {
     display: none !important;
   }
 
+  body.lockscreen[data-hm-pos-tab="cart"] #pos_sidebar_wrap,
   body.lockscreen[data-hm-pos-tab="cart"] .hm-pos-catalog-section {
     display: none !important;
   }
