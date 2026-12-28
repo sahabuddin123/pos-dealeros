@@ -6,7 +6,7 @@
 @php
     $themeColor = session('business.theme_color', 'primary');
     $themeColorMap = [
-        'primary' => ['700' => '#004EEB', '800' => '#0040C1', '900' => '#00359E'],
+        'primary' => ['700' => '#185FAD', '800' => '#0D3F73', '900' => '#0A3059'],
         'indigo'  => ['700' => '#4338CA', '800' => '#3730A3', '900' => '#312E81'],
         'violet'  => ['700' => '#6D28D9', '800' => '#5B21B6', '900' => '#4C1D95'],
         'purple'  => ['700' => '#5925DC', '800' => '#4A1FB8', '900' => '#3E1C96'],
@@ -93,9 +93,9 @@
 <!-- app css -->
 <link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
 <!-- Aura Glassmorphism Design System -->
-<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_22') }}">
+<link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_23') }}">
 <!-- Hybrid Modern Mobile Design System (V4) -->
-<link rel="stylesheet" href="{{ asset('css/hybrid-mobile-theme.css?v='.$asset_v.'_2') }}">
+<link rel="stylesheet" href="{{ asset('css/hybrid-mobile-theme.css?v='.$asset_v.'_3') }}">
 
 @if(isset($pos_layout) && $pos_layout)
 	<style type="text/css">

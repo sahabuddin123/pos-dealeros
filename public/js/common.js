@@ -110,11 +110,36 @@ $(document).ready(function () {
         }
     });
 
+    // Skeleton shimmer loader on DataTables AJAX loading (replaces opaque processing spinner)
+    $(document).on('preXhr.dt processing.dt', function (e, settings, processing) {
+        if (!settings || !settings.oInstance) return;
+        var api = new $.fn.dataTable.Api(settings);
+        var $wrapper = $(api.table().container());
+        if (!$wrapper.length) return;
+
+        var isLoading = e.type === 'preXhr' ? true : !!processing;
+        if (isLoading) {
+            if (!$wrapper.children('.hm-dt-skeleton').length) {
+                $wrapper.css('position', 'relative');
+                $wrapper.append(
+                    '<div class="hm-dt-skeleton" aria-hidden="true">' +
+                        '<div class="hm-skeleton-card"><span class="hm-skeleton hm-sk-line-lg"></span><span class="hm-skeleton hm-sk-line-sm"></span></div>' +
+                        '<div class="hm-skeleton-card"><span class="hm-skeleton hm-sk-line-lg"></span><span class="hm-skeleton hm-sk-line-sm"></span></div>' +
+                        '<div class="hm-skeleton-card"><span class="hm-skeleton hm-sk-line-lg"></span><span class="hm-skeleton hm-sk-line-sm"></span></div>' +
+                    '</div>'
+                );
+            }
+        } else {
+            $wrapper.children('.hm-dt-skeleton').remove();
+        }
+    });
+
     // Disable Export/Print/Pagination when DataTable has 0 rows + show Onboarding CTAs for empty Contacts
     $(document).on('draw.dt', function (e, settings) {
         if (!settings || !settings.oInstance) return;
         var api = new $.fn.dataTable.Api(settings);
         var $wrapper = $(api.table().container());
+        $wrapper.children('.hm-dt-skeleton').remove();
         var rowCount = api.rows({ filter: 'applied' }).count();
         var isEmpty = rowCount === 0;
 

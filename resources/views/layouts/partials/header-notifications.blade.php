@@ -39,6 +39,11 @@
                 <a href="#" class="load_more_notifications tw-text-xs tw-font-semibold">@lang('lang_v1.load_more')</a>
             </li>
         @endif
+        <li class="tw-text-center tw-py-2" style="border-top: 1px solid var(--aura-divider);">
+            <a href="{{ route('mobile.notifications') }}" class="tw-text-xs tw-font-bold" style="color: var(--aura-primary);">
+                {{ $is_bn_notif ? 'সব নোটিফিকেশন ও সতর্কতা দেখুন' : 'View All Alerts & Expiry' }}
+            </a>
+        </li>
     </ul>
 </li>
 

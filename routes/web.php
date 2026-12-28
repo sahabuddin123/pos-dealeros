@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\MobileHubController;
+use App\Http\Controllers\MobilePhase4Controller;
 use App\Http\Controllers\AccountReportsController;
 use App\Http\Controllers\AccountTypeController;
 // use App\Http\Controllers\Auth;
@@ -147,6 +148,23 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/mobile/price-check', [MobileHubController::class, 'priceCheck'])->name('mobile.price-check');
     Route::get('/mobile/price-check/search', [MobileHubController::class, 'priceCheckSearch'])->name('mobile.price-check.search');
     Route::post('/mobile/save-home-tiles', [MobileHubController::class, 'saveHomeTiles'])->name('mobile.save-home-tiles');
+    Route::get('/mobile/sync', [MobileHubController::class, 'sync'])->name('mobile.sync');
+    Route::get('/mobile/notifications', [MobileHubController::class, 'notifications'])->name('mobile.notifications');
+    Route::post('/mobile/notifications/read', [MobileHubController::class, 'markNotificationsRead'])->name('mobile.notifications.read');
+    Route::get('/mobile/profile', [MobileHubController::class, 'profile'])->name('mobile.profile');
+    Route::get('/mobile/analytics', [MobileHubController::class, 'analytics'])->name('mobile.analytics');
+    Route::post('/mobile/save-target', [MobileHubController::class, 'saveMonthlyTarget'])->name('mobile.save-target');
+    Route::get('/mobile/service-jobs', [MobilePhase4Controller::class, 'serviceJobs'])->name('mobile.service-jobs');
+    Route::post('/mobile/service-jobs', [MobilePhase4Controller::class, 'storeServiceJob'])->name('mobile.service-jobs.store');
+    Route::post('/mobile/service-jobs/{id}/status', [MobilePhase4Controller::class, 'updateServiceJobStatus'])->name('mobile.service-jobs.status');
+    Route::get('/mobile/warranty-claims', [MobilePhase4Controller::class, 'warrantyClaims'])->name('mobile.warranty-claims');
+    Route::post('/mobile/warranty-claims', [MobilePhase4Controller::class, 'storeWarrantyClaim'])->name('mobile.warranty-claims.store');
+    Route::post('/mobile/warranty-claims/{id}/status', [MobilePhase4Controller::class, 'updateWarrantyStatus'])->name('mobile.warranty-claims.status');
+    Route::get('/mobile/setup-wizard', [MobilePhase4Controller::class, 'setupWizard'])->name('mobile.setup-wizard');
+    Route::post('/mobile/setup-wizard', [MobilePhase4Controller::class, 'saveSetupWizard'])->name('mobile.setup-wizard.save');
+    Route::get('/mobile/security-lock', [MobilePhase4Controller::class, 'securityLock'])->name('mobile.security-lock');
+    Route::post('/mobile/security-lock', [MobilePhase4Controller::class, 'saveSecurityPin'])->name('mobile.security-lock.save');
+    Route::post('/mobile/security-lock/verify', [MobilePhase4Controller::class, 'verifySecurityPin'])->name('mobile.security-lock.verify');
     Route::get('/home/get-totals', [HomeController::class, 'getTotals']);
     Route::get('/home/product-stock-alert', [HomeController::class, 'getProductStockAlert']);
     Route::get('/home/purchase-payment-dues', [HomeController::class, 'getPurchasePaymentDues']);

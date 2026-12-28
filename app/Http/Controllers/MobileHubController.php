@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Business;
 use App\SellingPriceGroup;
+use App\Transaction;
 use App\Utils\BusinessTypeUtil;
 use App\Utils\BusinessUtil;
 use App\Utils\ModuleUtil;
+use App\Utils\TransactionUtil;
 use App\VariationGroupPrice;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,10 +20,13 @@ class MobileHubController extends Controller
 
     protected $businessUtil;
 
-    public function __construct(ModuleUtil $moduleUtil, BusinessUtil $businessUtil)
+    protected $transactionUtil;
+
+    public function __construct(ModuleUtil $moduleUtil, BusinessUtil $businessUtil, TransactionUtil $transactionUtil)
     {
         $this->moduleUtil = $moduleUtil;
         $this->businessUtil = $businessUtil;
+        $this->transactionUtil = $transactionUtil;
     }
 
     /**
@@ -146,8 +152,19 @@ class MobileHubController extends Controller
             $fin_items[] = ['label' => $is_bn ? 'খরচসমূহ' : 'Expenses', 'sub' => $is_bn ? 'দৈনিক খরচ ও তালিকা' : 'All business expenses', 'icon' => 'receipt', 'tint' => 'red', 'url' => url('/expenses')];
             $fin_items[] = ['label' => $is_bn ? 'নতুন খরচ যোগ' : 'Add Expense', 'sub' => $is_bn ? 'ভাড়া, বেতন, পরিবহন' : 'Record new expense', 'icon' => 'receipt', 'tint' => 'amber', 'url' => url('/expenses/create')];
         }
+        $fin_items[] = ['label' => $is_bn ? 'অ্যানালিটিক্স ও মাসিক টার্গেট' : 'Analytics & Targets', 'sub' => $is_bn ? 'সাপ্তাহিক, মাসিক, পেমেন্ট ও রিঅর্ডার' : 'Charts, target & payment breakdown', 'icon' => 'chart', 'tint' => 'indigo', 'url' => route('mobile.analytics')];
         $fin_items[] = ['label' => $is_bn ? 'সব ২০টি রিপোর্ট' : 'All 20 Reports', 'sub' => $is_bn ? 'লাভ-ক্ষতি, স্টক, বাকি ও মেয়াদ রিপোর্ট' : 'Complete business reports', 'icon' => 'chart', 'tint' => 'blue', 'url' => route('mobile.reports')];
         $groups[] = ['title' => $is_bn ? 'হিসাব, খরচ ও রিপোর্ট' : 'Accounts, Expenses & Reports', 'items' => $fin_items];
+
+        // 5.5 Service, Warranty & Offline Tools Group
+        $ops_items = [
+            ['label' => $is_bn ? 'দাম যাচাই (রেজিস্টার ছাড়া)' : 'Price Check Mode', 'sub' => $is_bn ? 'রিসেলার, পাইকারি ও খুচরা দাম দেখুন' : 'Instant Dealer/Wholesale/Retail price', 'icon' => 'search', 'tint' => 'blue', 'url' => route('mobile.price-check')],
+            ['label' => $is_bn ? 'অফলাইন সিঙ্ক কিউ' : 'Offline Sync Queue', 'sub' => $is_bn ? 'পেন্ডিং বিল ও লোকাল ডেটা সিঙ্ক' : 'Pending queue & catalog sync', 'icon' => 'refresh', 'tint' => 'green', 'url' => route('mobile.sync')],
+            ['label' => $is_bn ? 'নোটিফিকেশন ও সতর্কতা' : 'Notifications & Alerts', 'sub' => $is_bn ? 'কম স্টক, মেয়াদ শেষ ও নোটিশ' : 'Stock, expiry & system alerts', 'icon' => 'bell', 'tint' => 'amber', 'url' => route('mobile.notifications')],
+            ['label' => $is_bn ? 'সার্ভিস জব কার্ড' : 'Service Job Cards', 'sub' => $is_bn ? 'মেরামত, সিরিয়াল/IMEI ও ডেলিভারি' : 'Repair & service tickets', 'icon' => 'wrench', 'tint' => 'indigo', 'url' => route('mobile.service-jobs')],
+            ['label' => $is_bn ? 'ওয়ারেন্টি ক্লেইম' : 'Warranty Claims', 'sub' => $is_bn ? 'সিরিয়াল ও ওয়ারেন্টি নিষ্পত্তি' : 'Track & resolve claims', 'icon' => 'shield', 'tint' => 'cyan', 'url' => route('mobile.warranty-claims')],
+        ];
+        $groups[] = ['title' => $is_bn ? 'সার্ভিস, ওয়ারেন্টি ও অফলাইন' : 'Service, Warranty & Offline', 'items' => $ops_items];
 
         // 6. Settings, Templates & Users Group
         $set_items = [];
@@ -164,6 +181,11 @@ class MobileHubController extends Controller
             $set_items[] = ['label' => $is_bn ? 'ব্যবহারকারী ও রোল' : 'Users & Roles', 'sub' => $is_bn ? 'স্টাফ, ক্যাশিয়ার ও পারমিশন' : 'Staff access & roles', 'icon' => 'users', 'tint' => 'green', 'url' => url('/users')];
         }
         $set_items[] = ['label' => $is_bn ? 'ক্যাশ রেজিস্টার' : 'Cash Register', 'sub' => $is_bn ? 'রেজিস্টার খুলুন বা সারাংশ দেখুন' : 'Open / inspect register', 'icon' => 'wallet', 'tint' => 'green', 'url' => url('/cash-register/create')];
+        $set_items[] = ['label' => $is_bn ? 'প্রোফাইল, থিম ও ভাষা' : 'Profile, Theme & Language', 'sub' => $is_bn ? 'ডার্ক মোড, বাংলা/English ও PIN লক' : 'Appearance, language & PIN lock', 'icon' => 'user', 'tint' => 'blue', 'url' => route('mobile.profile')];
+        $set_items[] = ['label' => $is_bn ? 'অ্যাপ PIN লক ও সিকিউরিটি' : 'App PIN Lock & Security', 'sub' => $is_bn ? '৪-ডিজিট পিন ও বায়োমেট্রিক লক' : '4-digit lock & device biometric', 'icon' => 'lock', 'tint' => 'red', 'url' => route('mobile.security-lock')];
+        if ($user->can('business_settings.access')) {
+            $set_items[] = ['label' => $is_bn ? 'শপ সেটআপ উইজার্ড' : 'Store Setup Wizard', 'sub' => $is_bn ? '৪ ধাপে দ্রুত দোকান সেটআপ' : '4-step guided setup', 'icon' => 'settings', 'tint' => 'green', 'url' => route('mobile.setup-wizard')];
+        }
         if ($is_admin && $user->can('backup')) {
             $set_items[] = ['label' => $is_bn ? 'ব্যাকআপ' : 'Backup', 'sub' => $is_bn ? 'ডেটাবেস ব্যাকআপ ও ডাউনলোড' : 'System backups', 'icon' => 'download', 'tint' => 'slate', 'url' => url('/backup')];
         }
@@ -364,5 +386,243 @@ class MobileHubController extends Controller
         }
 
         return $out;
+    }
+
+    /**
+     * Offline Sync Queue page (PDF Screen #47).
+     */
+    public function sync()
+    {
+        $is_bn = app()->getLocale() === 'bn';
+
+        return view('mobile.sync', compact('is_bn'));
+    }
+
+    /**
+     * Unified Notifications & Expiry/Stock Alerts inbox (PDF Screen #43, #180).
+     */
+    public function notifications()
+    {
+        $user = auth()->user();
+        $business_id = (int) request()->session()->get('user.business_id');
+        $is_bn = app()->getLocale() === 'bn';
+
+        $db_notifications = $user->notifications()->latest()->limit(30)->get();
+        $unread_count = $user->unreadNotifications()->count();
+
+        $low_stock_items = DB::table('variation_location_details as vld')
+            ->join('products as p', 'vld.product_id', '=', 'p.id')
+            ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
+            ->where('p.business_id', $business_id)
+            ->where('p.enable_stock', 1)
+            ->where('p.is_inactive', 0)
+            ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)')
+            ->select('p.id', 'p.name', 'p.sku', 'vld.qty_available', 'u.short_name as unit_name')
+            ->orderBy('vld.qty_available', 'asc')
+            ->limit(25)
+            ->get();
+
+        $cutoff = Carbon::today()->addDays(30)->format('Y-m-d');
+        $expiring_items = DB::table('purchase_lines as pl')
+            ->join('transactions as t', 'pl.transaction_id', '=', 't.id')
+            ->join('products as p', 'pl.product_id', '=', 'p.id')
+            ->where('t.business_id', $business_id)
+            ->whereNotNull('pl.exp_date')
+            ->whereDate('pl.exp_date', '<=', $cutoff)
+            ->whereRaw('(pl.quantity - pl.quantity_sold - pl.quantity_adjusted - pl.quantity_returned) > 0')
+            ->select(
+                'p.name as product_name',
+                'pl.lot_number',
+                'pl.exp_date',
+                DB::raw('(pl.quantity - pl.quantity_sold - pl.quantity_adjusted - pl.quantity_returned) as qty_rem')
+            )
+            ->orderBy('pl.exp_date', 'asc')
+            ->limit(25)
+            ->get()
+            ->map(function ($row) {
+                $row->days_left = Carbon::today()->diffInDays(Carbon::parse($row->exp_date), false);
+
+                return $row;
+            });
+
+        return view('mobile.notifications', compact('is_bn', 'db_notifications', 'unread_count', 'low_stock_items', 'expiring_items'));
+    }
+
+    public function markNotificationsRead(Request $request)
+    {
+        auth()->user()->unreadNotifications->markAsRead();
+
+        return redirect()->route('mobile.notifications')->with('status', [
+            'success' => true,
+            'msg' => app()->getLocale() === 'bn' ? 'সব নোটিফিকেশন পঠিত হিসেবে চিহ্নিত হয়েছে।' : 'All notifications marked as read.',
+        ]);
+    }
+
+    /**
+     * Profile, Theme, Language & Security Hub (PDF Screen #48, #161).
+     */
+    public function profile()
+    {
+        $business_id = (int) request()->session()->get('user.business_id');
+        $business = Business::find($business_id);
+        $is_bn = app()->getLocale() === 'bn';
+
+        return view('mobile.profile', compact('business', 'is_bn'));
+    }
+
+    /**
+     * Mobile Analytics Variants & Monthly Target page (PDF #196-201).
+     */
+    public function analytics(Request $request)
+    {
+        $business_id = (int) $request->session()->get('user.business_id');
+        $business = Business::find($business_id);
+        $is_bn = app()->getLocale() === 'bn';
+        $tab = in_array($request->get('tab'), ['weekly', 'monthly', 'collections', 'payments', 'reorder'])
+            ? $request->get('tab')
+            : 'weekly';
+
+        $today = Carbon::today();
+        $week_start = Carbon::today()->subDays(6);
+
+        // Weekly 7 days sales
+        $daily_map = Transaction::where('business_id', $business_id)
+            ->where('type', 'sell')
+            ->where('status', 'final')
+            ->whereDate('transaction_date', '>=', $week_start->format('Y-m-d'))
+            ->select(DB::raw('DATE(transaction_date) as dt'), DB::raw('SUM(final_total) as total'))
+            ->groupBy('dt')
+            ->pluck('total', 'dt')
+            ->toArray();
+
+        $weekly_days = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $d = Carbon::today()->subDays($i);
+            $k = $d->format('Y-m-d');
+            $weekly_days[] = [
+                'date' => $k,
+                'short' => $d->format('D'),
+                'label' => $d->format('d M'),
+                'sales' => (float) ($daily_map[$k] ?? 0),
+            ];
+        }
+        $week_sales_total = array_sum(array_column($weekly_days, 'sales'));
+
+        $week_purchase_total = (float) Transaction::where('business_id', $business_id)
+            ->where('type', 'purchase')
+            ->whereDate('transaction_date', '>=', $week_start->format('Y-m-d'))
+            ->sum('final_total');
+
+        $month_start = Carbon::now()->startOfMonth()->format('Y-m-d');
+        $month_sales = (float) Transaction::where('business_id', $business_id)
+            ->where('type', 'sell')
+            ->where('status', 'final')
+            ->whereDate('transaction_date', '>=', $month_start)
+            ->sum('final_total');
+        $month_purchase = (float) Transaction::where('business_id', $business_id)
+            ->where('type', 'purchase')
+            ->whereDate('transaction_date', '>=', $month_start)
+            ->sum('final_total');
+        $month_expense = (float) Transaction::where('business_id', $business_id)
+            ->where('type', 'expense')
+            ->whereDate('transaction_date', '>=', $month_start)
+            ->sum('final_total');
+        $monthly_target = (float) ($business->monthly_sales_target ?? 0);
+
+        $today_collections = (float) DB::table('transaction_payments as tp')
+            ->join('transactions as t', 'tp.transaction_id', '=', 't.id')
+            ->where('t.business_id', $business_id)
+            ->where('t.type', 'sell')
+            ->where('tp.is_return', 0)
+            ->whereDate('tp.paid_on', $today->format('Y-m-d'))
+            ->sum('tp.amount');
+
+        $top_due_customers = DB::table('transactions as t')
+            ->join('contacts as c', 't.contact_id', '=', 'c.id')
+            ->leftJoin('transaction_payments as tp', 'tp.transaction_id', '=', 't.id')
+            ->where('t.business_id', $business_id)
+            ->where('t.type', 'sell')
+            ->where('t.status', 'final')
+            ->where('t.payment_status', '!=', 'paid')
+            ->select(
+                'c.id',
+                'c.name',
+                'c.mobile',
+                DB::raw('SUM(t.final_total) - COALESCE(SUM(tp.amount), 0) as total_due')
+            )
+            ->groupBy('c.id', 'c.name', 'c.mobile')
+            ->having('total_due', '>', 0)
+            ->orderByDesc('total_due')
+            ->limit(15)
+            ->get();
+
+        $payment_labels = $this->transactionUtil->payment_types(null, true, $business_id);
+        $payment_mix = DB::table('transaction_payments as tp')
+            ->join('transactions as t', 'tp.transaction_id', '=', 't.id')
+            ->where('t.business_id', $business_id)
+            ->where('t.type', 'sell')
+            ->where('tp.is_return', 0)
+            ->whereDate('tp.paid_on', '>=', Carbon::today()->subDays(30)->format('Y-m-d'))
+            ->select('tp.method', DB::raw('SUM(tp.amount) as total'))
+            ->groupBy('tp.method')
+            ->orderByDesc('total')
+            ->get()
+            ->map(function ($row) use ($payment_labels) {
+                return [
+                    'method' => $row->method,
+                    'label' => $payment_labels[$row->method] ?? ucfirst((string) $row->method),
+                    'total' => (float) $row->total,
+                ];
+            })
+            ->values()
+            ->all();
+
+        $reorder_items = DB::table('variation_location_details as vld')
+            ->join('products as p', 'vld.product_id', '=', 'p.id')
+            ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
+            ->where('p.business_id', $business_id)
+            ->where('p.enable_stock', 1)
+            ->where('p.is_inactive', 0)
+            ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)')
+            ->select('p.id', 'p.name', 'p.sku', 'p.alert_quantity', 'vld.qty_available', 'u.short_name as unit_name')
+            ->orderBy('vld.qty_available', 'asc')
+            ->limit(30)
+            ->get();
+
+        return view('mobile.analytics', compact(
+            'is_bn',
+            'tab',
+            'weekly_days',
+            'week_sales_total',
+            'week_purchase_total',
+            'month_sales',
+            'month_purchase',
+            'month_expense',
+            'monthly_target',
+            'today_collections',
+            'top_due_customers',
+            'payment_mix',
+            'reorder_items'
+        ));
+    }
+
+    public function saveMonthlyTarget(Request $request)
+    {
+        $business_id = (int) $request->session()->get('user.business_id');
+        $user = auth()->user();
+        if (! $this->businessUtil->is_admin($user, $business_id) && ! $user->can('business_settings.access')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $target = max(0, (float) $request->input('monthly_sales_target', 0));
+        $business = Business::findOrFail($business_id);
+        $business->monthly_sales_target = $target;
+        $business->save();
+        $request->session()->put('business', $business);
+
+        return redirect()->route('mobile.analytics', ['tab' => 'monthly'])->with('status', [
+            'success' => true,
+            'msg' => app()->getLocale() === 'bn' ? 'মাসিক টার্গেট সংরক্ষণ করা হয়েছে।' : 'Monthly sales target saved.',
+        ]);
     }
 }

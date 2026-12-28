@@ -130,7 +130,7 @@
             <h2 class="hm-sec-title">{{ $is_bn_mh ? 'দ্রুত কাজ' : 'Quick Actions' }}</h2>
         </div>
         <div class="hm-service-grid">
-            <a href="{{ action([\App\Http\Controllers\SellPosController::class, 'create']) }}" class="hm-service-tile">
+            <a href="{{ route('mobile.price-check') }}" class="hm-service-tile">
                 <span class="hm-tile-icon hm-tint-blue">@include('layouts.partials.mobile_icon', ['name' => 'search', 'class' => 'tw-size-5'])</span>
                 <span class="hm-tile-label">{{ $is_bn_mh ? 'দাম দেখুন' : 'Price Check' }}</span>
             </a>

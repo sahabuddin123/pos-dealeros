@@ -957,7 +957,16 @@ html.aura-dark {
   #register_report_table > tbody > tr > td[data-label]::before,
   #purchase_payment_report_table > tbody > tr > td[data-label]::before,
   #sell_payment_report_table > tbody > tr > td[data-label]::before,
-  #ledger_table > tbody > tr > td[data-label]::before {
+  #ledger_table > tbody > tr > td[data-label]::before,
+  #sell_table > tbody > tr > td[data-label]::before,
+  #purchase_table > tbody > tr > td[data-label]::before,
+  #expense_table > tbody > tr > td[data-label]::before,
+  #stock_transfer_table > tbody > tr > td[data-label]::before,
+  #stock_adjustment_table > tbody > tr > td[data-label]::before,
+  #users_table > tbody > tr > td[data-label]::before,
+  #roles_table > tbody > tr > td[data-label]::before,
+  #other_account_table > tbody > tr > td[data-label]::before,
+  #account_types_table > tbody > tr > td[data-label]::before {
     content: attr(data-label);
     font-size: 11px;
     font-weight: 600;
@@ -965,6 +974,357 @@ html.aura-dark {
     text-align: left;
     flex-shrink: 0;
   }
+
+  #sell_table > thead,
+  #purchase_table > thead,
+  #expense_table > thead,
+  #stock_transfer_table > thead,
+  #stock_adjustment_table > thead,
+  #users_table > thead,
+  #roles_table > thead,
+  #other_account_table > thead,
+  #account_types_table > thead {
+    display: none !important;
+  }
+
+  #sell_table > tbody,
+  #purchase_table > tbody,
+  #expense_table > tbody,
+  #stock_transfer_table > tbody,
+  #stock_adjustment_table > tbody,
+  #users_table > tbody,
+  #roles_table > tbody,
+  #other_account_table > tbody,
+  #account_types_table > tbody {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #sell_table > tbody > tr,
+  #purchase_table > tbody > tr,
+  #expense_table > tbody > tr,
+  #stock_transfer_table > tbody > tr,
+  #stock_adjustment_table > tbody > tr,
+  #users_table > tbody > tr,
+  #roles_table > tbody > tr,
+  #other_account_table > tbody > tr,
+  #account_types_table > tbody > tr {
+    display: block !important;
+    background: var(--hm-surface) !important;
+    border: 1px solid var(--hm-border) !important;
+    border-radius: 16px !important;
+    padding: 10px 12px !important;
+    box-shadow: var(--hm-shadow-card) !important;
+  }
+
+  #sell_table > tbody > tr > td:not(.dataTables_empty),
+  #purchase_table > tbody > tr > td:not(.dataTables_empty),
+  #expense_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_transfer_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_adjustment_table > tbody > tr > td:not(.dataTables_empty),
+  #users_table > tbody > tr > td:not(.dataTables_empty),
+  #roles_table > tbody > tr > td:not(.dataTables_empty),
+  #other_account_table > tbody > tr > td:not(.dataTables_empty),
+  #account_types_table > tbody > tr > td:not(.dataTables_empty) {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 0 !important;
+    border-bottom: 1px dashed var(--hm-border) !important;
+    padding: 6px 2px !important;
+    text-align: right !important;
+    white-space: normal !important;
+  }
+
+  #sell_table > tbody > tr > td:last-child,
+  #purchase_table > tbody > tr > td:last-child,
+  #expense_table > tbody > tr > td:last-child,
+  #stock_transfer_table > tbody > tr > td:last-child,
+  #stock_adjustment_table > tbody > tr > td:last-child,
+  #users_table > tbody > tr > td:last-child,
+  #roles_table > tbody > tr > td:last-child,
+  #other_account_table > tbody > tr > td:last-child,
+  #account_types_table > tbody > tr > td:last-child {
+    border-bottom: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Phase 3 & 4 Shared Hybrid Components (Mobile + Desktop)
+   ========================================================================== */
+@keyframes hmShimmer {
+  0% { background-position: -220px 0; }
+  100% { background-position: 220px 0; }
+}
+
+.hm-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+  background-size: 440px 100%;
+  animation: hmShimmer 1.25s infinite linear;
+}
+
+html.aura-dark .hm-skeleton {
+  background: linear-gradient(90deg, #1E293B 25%, #2B3B54 50%, #1E293B 75%);
+  background-size: 440px 100%;
+}
+
+.hm-dt-skeleton {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.hm-skeleton-card {
+  background: var(--hm-surface, #FFFFFF);
+  border: 1px solid var(--hm-border, #EAECF0);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hm-sk-line-lg { width: 62%; height: 14px; }
+.hm-sk-line-sm { width: 38%; height: 11px; }
+
+div.dataTables_processing {
+  display: none !important;
+}
+
+.hm-template-preview {
+  margin-top: 8px;
+  background: #ECFDF3;
+  border: 1px solid #ABEFC6;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+html.aura-dark .hm-template-preview {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(110, 231, 183, 0.32);
+}
+
+.hm-template-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #15803D;
+  margin-bottom: 6px;
+}
+
+.hm-template-preview-body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--hm-text, #0B1526);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hm-card {
+  background: var(--hm-surface, #FFFFFF);
+  border: 1px solid var(--hm-border, #EAECF0);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: var(--hm-shadow-card, 0 4px 14px rgba(11, 21, 38, 0.045));
+  margin-bottom: 12px;
+}
+
+.hm-stat-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.hm-stat-box {
+  background: var(--hm-surface, #FFFFFF);
+  border: 1px solid var(--hm-border, #EAECF0);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.hm-stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--hm-muted, #5B6B8C);
+  display: block;
+}
+
+.hm-stat-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--hm-text, #0B1526);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+  display: block;
+}
+
+.hm-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  height: 132px;
+  padding-top: 12px;
+}
+
+.hm-bar-col {
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+
+.hm-bar-fill {
+  width: 100%;
+  max-width: 28px;
+  min-height: 6px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, #185FAD 0%, #3B82F6 100%);
+}
+
+.hm-bar-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hm-muted, #5B6B8C);
+  white-space: nowrap;
+}
+
+.hm-prog-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  overflow: hidden;
+}
+
+html.aura-dark .hm-prog-track { background: #1E293B; }
+
+.hm-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #185FAD;
+  transition: width 0.25s ease;
+}
+
+.hm-prog-fill--green { background: #16A34A; }
+.hm-prog-fill--amber { background: #D97706; }
+
+.hm-pill-tab-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.hm-pill-tab-strip::-webkit-scrollbar { display: none; }
+
+.hm-pill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--hm-surface, #FFFFFF);
+  border: 1px solid var(--hm-border, #EAECF0);
+  color: var(--hm-muted, #5B6B8C);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.hm-pill-tab.is-active {
+  background: #185FAD;
+  border-color: #185FAD;
+  color: #FFFFFF !important;
+}
+
+.hm-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.hm-status-badge--blue { background: #EEF4FD; color: #185FAD; }
+.hm-status-badge--green { background: #ECFDF3; color: #15803D; }
+.hm-status-badge--amber { background: #FFFAEB; color: #B54708; }
+.hm-status-badge--red { background: #FEF3F2; color: #B42318; }
+
+.hm-pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0 22px;
+}
+
+.hm-pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid #CBD5E1;
+  background: transparent;
+}
+
+.hm-pin-dot.is-filled {
+  background: #185FAD;
+  border-color: #185FAD;
+}
+
+.hm-pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.hm-pin-key {
+  height: 54px;
+  border-radius: 16px;
+  background: var(--hm-surface, #FFFFFF);
+  border: 1px solid var(--hm-border, #EAECF0);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--hm-text, #0B1526);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.hm-pin-key:active { background: #EEF4FD; }
+
+.hm-wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.hm-wizard-step {
+  height: 6px;
+  border-radius: 999px;
+  background: #E2E8F0;
+}
+.hm-wizard-step.is-active,
+.hm-wizard-step.is-done {
+  background: #185FAD;
 }
 
 @media (min-width: 992px) {

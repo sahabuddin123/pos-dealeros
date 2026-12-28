@@ -72,8 +72,15 @@
                         {!! Form::label($key . '_whatsapp_text',
                         __('lang_v1.whatsapp_text').':') !!}
                         {!! Form::textarea('template_data[' . $key . '][whatsapp_text]', 
-                        $value['whatsapp_text'], ['class' => 'form-control'
-                        , 'placeholder' => __('lang_v1.whatsapp_text'), 'id' => $key . '_whatsapp_text', 'rows' => 6]); !!}
+                        $value['whatsapp_text'], ['class' => 'form-control js-tpl-preview-src'
+                        , 'placeholder' => __('lang_v1.whatsapp_text'), 'id' => $key . '_whatsapp_text', 'rows' => 5]); !!}
+                    </div>
+                    <div class="hm-template-preview js-tpl-preview-box">
+                        <div class="hm-template-preview-head">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>{{ app()->getLocale() === 'bn' ? 'লাইভ মেসেজ প্রিভিউ' : 'Live Message Preview' }}</span>
+                        </div>
+                        <div class="hm-template-preview-body js-tpl-preview-text">{{ $value['whatsapp_text'] ?: $value['sms_body'] }}</div>
                     </div>
                 </div>
                 @if($key == 'new_sale' || $key == 'payment_reminder')

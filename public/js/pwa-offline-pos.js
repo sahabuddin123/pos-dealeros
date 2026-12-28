@@ -1588,6 +1588,11 @@
     queueDirectSellForm: queueDirectSellForm,
     queuePurchaseForm: queuePurchaseForm,
     syncCatalog: syncCatalog,
+    loadCachedCatalog: loadCachedCatalog,
+    getActiveCatalog: function () { return _activeCatalog; },
+    getPendingInvoices: getPendingInvoices,
+    deletePendingInvoice: function (id) { return idbDelete(STORE_INVOICES, id); },
+    syncSingleId: function (id) { return syncPendingInvoices(id); },
     syncPendingInvoices: syncPendingInvoices,
     openQueueModal: openQueueModal,
     updateStatusUI: updateStatusUI

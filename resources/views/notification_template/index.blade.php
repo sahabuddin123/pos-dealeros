@@ -57,6 +57,19 @@
             lastFocusedTextarea = this;
         });
 
+        function updateTemplatePreview($src) {
+            var $pane = $src.closest('.tab-pane');
+            var $preview = $pane.find('.js-tpl-preview-text');
+            if ($preview.length) {
+                var txt = ($src.val() || '').trim();
+                $preview.text(txt || '—');
+            }
+        }
+
+        $(document).on('input change', '.js-tpl-preview-src', function() {
+            updateTemplatePreview($(this));
+        });
+
         $(document).on('click', '.js-insert-template-tag', function(e) {
             e.preventDefault();
             var tag = $(this).data('tag');
