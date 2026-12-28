@@ -21,6 +21,7 @@
 
 <form method="POST" action="{{ route('user.switchLanguage') }}" class="tw-m-0 tw-p-0 tw-inline-block">
     @csrf
+    <input type="hidden" name="language" value="{{ $active_lang }}">
     <details class="tw-dw-dropdown tw-relative tw-inline-block tw-text-left">
         <summary
             class="{{ $pos_mode ? 'tw-shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] tw-bg-white hover:tw-bg-white/60 tw-cursor-pointer tw-border-2 tw-flex tw-items-center tw-justify-center tw-gap-1.5 tw-rounded-md tw-px-2.5 tw-h-10 tw-text-gray-600 active:tw-scale-95 tw-transition-transform' : 'aura-glass-btn' }}"
@@ -56,7 +57,8 @@
             @foreach ($ordered_langs as $key => $val)
                 @php $is_current = ($active_lang === $key); @endphp
                 <li class="tw-list-none tw-m-0 tw-p-0" role="none">
-                    <button type="submit" name="language" value="{{ $key }}" role="menuitem"
+                    <button type="button" role="menuitem"
+                        onclick="var f = this.closest('form'); f.querySelector('input[name=language]').value = '{{ $key }}'; f.submit();"
                         class="tw-w-full tw-flex tw-items-center tw-justify-between tw-gap-2 tw-px-3 tw-py-2 tw-text-sm tw-rounded-lg tw-border-0 tw-cursor-pointer tw-text-left {{ $is_current ? 'tw-font-semibold' : 'tw-font-medium hover:tw-bg-slate-100' }}"
                         style="color: {{ $is_current ? '#1d4ed8' : '#334155' }}; background-color: {{ $is_current ? '#eff6ff' : 'transparent' }};">
                         <span class="tw-truncate">{{ $val['full_name'] }}</span>
