@@ -56,9 +56,20 @@
             @foreach([1,2,3,4,5,6,7,8,9,'bio',0,'back'] as $k)
                 <button type="button" class="hm-pin-key js-pin-key" data-key="{{ $k }}">
                     @if($k === 'bio')
-                        <i class="fa fa-fingerprint" style="font-size:18px;color:#185FAD;" title="{{ $is_bn ? 'বায়োমেট্রিক যাচাই' : 'Biometric Check' }}"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" stroke-width="1.9" stroke="#185FAD" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <path d="M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3" />
+                            <path d="M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6" />
+                            <path d="M12 11v2a14 14 0 0 0 2.5 8" />
+                            <path d="M8 15a18 18 0 0 0 1.8 6" />
+                            <path d="M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95" />
+                        </svg>
                     @elseif($k === 'back')
-                        <i class="fa fa-backspace" style="font-size:16px;"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <path d="M20 6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-11l-5 -5a1.5 1.5 0 0 1 0 -2l5 -5z" />
+                            <path d="M12 10l4 4m0 -4l-4 4" />
+                        </svg>
                     @else
                         {{ $is_bn ? ($bnDigits[(string)$k] ?? $k) : $k }}
                     @endif
