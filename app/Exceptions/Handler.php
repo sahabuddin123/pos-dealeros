@@ -47,4 +47,16 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    /**
+     * Return 401 JSON for AJAX requests so HTML modals never inject the /login page on session expiry.
+     */
+    protected function unauthenticated($request, \Illuminate\Auth\AuthenticationException $exception)
+    {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['message' => $exception->getMessage(), 'unauthenticated' => true], 401);
+        }
+
+        return redirect()->guest($exception->redirectTo($request) ?? route('login'));
+    }
 }

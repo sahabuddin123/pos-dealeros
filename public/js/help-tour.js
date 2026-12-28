@@ -2,6 +2,8 @@ $(document).ready(function() {
     var tour = new Tour({
         name: 'tour',
         steps: [],
+        container: 'body',
+        backdropContainer: 'body',
         template:
             "<div class='popover tour'><div class='arrow'></div><h3 class='popover-title text-bold'></h3><div class='popover-content'></div><div class='popover-navigation'><button class='btn btn-success btn-sm' data-role='prev'>« " +
             LANG.prev +
@@ -15,7 +17,7 @@ $(document).ready(function() {
         onEnd: function(tour) {
             $("#side-bar").addClass("tw-overflow-y-auto");
             $(".thetop").removeClass("tour-unlock-scroll");
-            window.location.href = window.location.href;
+            $(".tour-backdrop, .tour-step-background").remove();
         }
     });
     tour.addSteps([

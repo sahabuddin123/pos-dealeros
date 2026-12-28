@@ -1,6 +1,21 @@
 //This file contains all common functionality for the application
+var DEALER_OFFLINE_FORM_IDS = {
+    add_pos_sell_form: true,
+    add_sell_form: true,
+    add_purchase_form: true,
+    add_expense_form: true,
+    add_expense_modal_form: true,
+    deposit_form: true,
+    pay_contact_due_form: true,
+    pwa_quick_income_form: true,
+    pwa_quick_expense_form: true
+};
+
 $(document).on('submit', 'form', function (e) {
     if (!__is_online()) {
+        if (this.id && DEALER_OFFLINE_FORM_IDS[this.id] && window.DealerOfflinePOS) {
+            return true;
+        }
         e.preventDefault();
         toastr.error(LANG.not_connected_to_a_network);
         return false;
@@ -11,6 +26,25 @@ $(document).on('submit', 'form', function (e) {
 $(document).ready(function () {
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
+
+    $(document).ajaxError(function (event, jqXHR) {
+        if (jqXHR && jqXHR.status === 401 && navigator.onLine && !window.__pwaRedirectingLogin) {
+            window.__pwaRedirectingLogin = true;
+            window.location.href = (typeof base_path !== 'undefined' ? base_path : '') + '/login';
+        }
+    });
+
+    $(document).on('show.bs.modal', '.modal', function (e) {
+        var $modal = $(this);
+        if ($modal.find('#login-form, .aura-auth-page').length > 0) {
+            e.preventDefault();
+            $modal.empty();
+            if (navigator.onLine && !window.__pwaRedirectingLogin) {
+                window.__pwaRedirectingLogin = true;
+                window.location.href = (typeof base_path !== 'undefined' ? base_path : '') + '/login';
+            }
+        }
+    });
 
     $.ajaxSetup({
         beforeSend: function (jqXHR, settings) {

@@ -42,6 +42,12 @@ $(document).ready(function() {
             url: $(this).data('href'),
             dataType: 'html',
             success: function(result) {
+                if (typeof result === 'string' && (result.indexOf('id="login-form"') !== -1 || result.indexOf('aura-auth-page') !== -1)) {
+                    if (navigator.onLine) {
+                        window.location.href = (typeof base_path !== 'undefined' ? base_path : '') + '/login';
+                    }
+                    return;
+                }
                 $(container)
                     .html(result)
                     .modal('show');
