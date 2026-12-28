@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use App\Rules\ReCaptcha;
+use App\Rules\Turnstile;
 
 
 class LoginController extends Controller
@@ -70,80 +71,7 @@ class LoginController extends Controller
 
     public function showLoginForm()
     {
-        $captcha_svg = base64_encode($this->generateCaptchaSvg());
-
-        return view('auth.login', compact('captcha_svg'));
-    }
-
-    /**
-     * Serve a fresh manual CAPTCHA SVG challenge for the login form.
-     */
-    public function captcha()
-    {
-        return response($this->generateCaptchaSvg(), 200, [
-            'Content-Type' => 'image/svg+xml',
-            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
-            'Pragma' => 'no-cache',
-        ]);
-    }
-
-    /**
-     * Generate a crisp, human-readable SVG CAPTCHA and store its HMAC digest in session.
-     */
-    protected function generateCaptchaSvg(): string
-    {
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        $code = '';
-        for ($i = 0; $i < 5; $i++) {
-            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-        }
-
-        session([
-            'login_captcha' => [
-                'hash' => hash_hmac('sha256', $code, (string) config('app.key')),
-                'expires_at' => now()->addMinutes(10)->timestamp,
-            ],
-        ]);
-
-        $width = 168;
-        $height = 50;
-        $colors = ['#1e293b', '#312e81', '#0f172a', '#1d4ed8', '#334155'];
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'.$width.'" height="'.$height.'" viewBox="0 0 '.$width.' '.$height.'">';
-        $svg .= '<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">';
-        $svg .= '<stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e0e7ff"/>';
-        $svg .= '</linearGradient></defs>';
-        $svg .= '<rect width="100%" height="100%" rx="8" fill="url(#bg)"/>';
-
-        for ($i = 0; $i < 4; $i++) {
-            $x1 = random_int(0, 30);
-            $y1 = random_int(8, $height - 8);
-            $cx = random_int(45, 120);
-            $cy = random_int(5, $height - 5);
-            $x2 = random_int(135, $width);
-            $y2 = random_int(8, $height - 8);
-            $stroke = $colors[array_rand($colors)];
-            $svg .= '<path d="M '.$x1.' '.$y1.' Q '.$cx.' '.$cy.' '.$x2.' '.$y2.'" stroke="'.$stroke.'" stroke-opacity="0.28" stroke-width="1.4" fill="none"/>';
-        }
-
-        for ($i = 0; $i < 8; $i++) {
-            $cx = random_int(8, $width - 8);
-            $cy = random_int(6, $height - 6);
-            $r = random_int(1, 2);
-            $svg .= '<circle cx="'.$cx.'" cy="'.$cy.'" r="'.$r.'" fill="#6366f1" fill-opacity="0.25"/>';
-        }
-
-        for ($i = 0; $i < 5; $i++) {
-            $x = 18 + ($i * 29) + random_int(-2, 2);
-            $y = random_int(32, 38);
-            $rot = random_int(-14, 14);
-            $color = $colors[array_rand($colors)];
-            $char = htmlspecialchars($code[$i], ENT_QUOTES, 'UTF-8');
-            $svg .= '<text x="'.$x.'" y="'.$y.'" fill="'.$color.'" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" transform="rotate('.$rot.' '.$x.' '.$y.')">'.$char.'</text>';
-        }
-
-        $svg .= '</svg>';
-
-        return $svg;
+        return view('auth.login');
     }
 
     /**
@@ -241,29 +169,29 @@ class LoginController extends Controller
         $rules = [
             $this->username() => 'required|string',
             'password' => 'required|string',
-            'captcha' => 'required|string',
         ];
+
+        $turnstileActive = config('constants.enable_turnstile')
+            && ! empty(config('constants.cloudflare_turnstile_site_key'))
+            && ! empty(config('constants.cloudflare_turnstile_secret_key'));
+
+        if ($turnstileActive) {
+            $rules['cf-turnstile-response'] = ['required', new Turnstile];
+        }
+
         if (config('constants.enable_recaptcha')) {
             $rules['g-recaptcha-response'] = ['required', new ReCaptcha];
         }
 
-        $this->validate($request, $rules);
-
-        $stored = session('login_captcha');
-        // One-time challenge: clear immediately to prevent replay across attempts.
-        session()->forget('login_captcha');
-
-        $entered = strtoupper(trim((string) $request->input('captcha')));
-        $expectedHash = is_array($stored) ? ($stored['hash'] ?? '') : '';
-        $expiresAt = is_array($stored) ? ($stored['expires_at'] ?? 0) : 0;
-        $enteredHash = hash_hmac('sha256', $entered, (string) config('app.key'));
-
-        if (empty($expectedHash) || $expiresAt < now()->timestamp || ! hash_equals($expectedHash, $enteredHash)) {
-            $this->incrementLoginAttempts($request);
-
-            throw ValidationException::withMessages([
-                'captcha' => ['Invalid or expired security code. Please try again.'],
+        try {
+            $this->validate($request, $rules, [
+                'cf-turnstile-response.required' => __('lang_v1.turnstile_failed'),
             ]);
+        } catch (ValidationException $e) {
+            if ($turnstileActive && $e->validator->errors()->has('cf-turnstile-response')) {
+                $this->incrementLoginAttempts($request);
+            }
+            throw $e;
         }
     }
 

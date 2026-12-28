@@ -270,6 +270,12 @@ return [
     'google_recaptcha_key' => 'Google reCAPTCHA Site Key',
     'google_recaptcha_secret' => 'Google reCAPTCHA Secret Key',
     'google_recaptcha_version_2' => 'Google reCAPTCHA Version 2',
+    'cloudflare_turnstile' => 'Cloudflare Turnstile',
+    'enable_cloudflare_turnstile' => 'Enable Cloudflare Turnstile',
+    'cloudflare_turnstile_site_key' => 'Cloudflare Turnstile Site Key',
+    'cloudflare_turnstile_secret_key' => 'Cloudflare Turnstile Secret Key',
+    'cloudflare_turnstile_help' => 'Shown on the login screen when both Site Key and Secret Key are configured.',
+    'cloudflare_turnstile_keys_required' => 'Please enter both Cloudflare Turnstile Site Key and Secret Key before enabling.',
     'do_not_allow_disposable_email' => 'Do not allow disposable email',
     'do_not_allow_disposable_email_help' => 'When enabled, emails from disposable domains (e.g. mailinator.com, tempmail.com) will not be accepted during registration.',
 

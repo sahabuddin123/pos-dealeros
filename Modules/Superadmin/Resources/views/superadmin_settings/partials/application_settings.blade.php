@@ -90,6 +90,33 @@
                 {!! Form::text('GOOGLE_RECAPTCHA_SECRET', $default_values['GOOGLE_RECAPTCHA_SECRET'], ['class' => 'form-control','placeholder' => __('superadmin::lang.google_recaptcha_secret')]) !!}
             </div>
         </div>
+        <div class="clearfix"></div>
+        <div class="col-xs-4">
+            <div class="form-group">
+                {!! Form::label('ENABLE_TURNSTILE', __('superadmin::lang.cloudflare_turnstile') . ':') !!}
+                <br>
+                <label>
+                    {!! Form::checkbox('ENABLE_TURNSTILE', 1, !empty($default_values['ENABLE_TURNSTILE']), ['class' => 'input-icheck']) !!}
+                    @lang('superadmin::lang.enable_cloudflare_turnstile')
+                </label>
+                <br>
+                <small class="form-text text-muted">
+                    @lang('superadmin::lang.cloudflare_turnstile_help')
+                </small>
+            </div>
+        </div>
+        <div class="col-xs-4">
+            <div class="form-group">
+                {!! Form::label('CLOUDFLARE_TURNSTILE_SITE_KEY', __('superadmin::lang.cloudflare_turnstile_site_key') . ':') !!}
+                {!! Form::text('CLOUDFLARE_TURNSTILE_SITE_KEY', $default_values['CLOUDFLARE_TURNSTILE_SITE_KEY'], ['class' => 'form-control','placeholder' => __('superadmin::lang.cloudflare_turnstile_site_key')]) !!}
+            </div>
+        </div>
+        <div class="col-xs-4">
+            <div class="form-group">
+                {!! Form::label('CLOUDFLARE_TURNSTILE_SECRET_KEY', __('superadmin::lang.cloudflare_turnstile_secret_key') . ':') !!}
+                {!! Form::text('CLOUDFLARE_TURNSTILE_SECRET_KEY', $default_values['CLOUDFLARE_TURNSTILE_SECRET_KEY'], ['class' => 'form-control','placeholder' => __('superadmin::lang.cloudflare_turnstile_secret_key')]) !!}
+            </div>
+        </div>
     </div>
     <div class="row">
         <div class="col-xs-12">

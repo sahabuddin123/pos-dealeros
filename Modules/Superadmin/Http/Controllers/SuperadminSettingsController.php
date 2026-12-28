@@ -96,6 +96,9 @@ class SuperadminSettingsController extends Controller
             'ENABLE_RECAPTCHA' => $is_demo ? null : env('ENABLE_RECAPTCHA'),
             'GOOGLE_RECAPTCHA_KEY' => $is_demo ? null : env('GOOGLE_RECAPTCHA_KEY'),
             'GOOGLE_RECAPTCHA_SECRET' => $is_demo ? null : env('GOOGLE_RECAPTCHA_SECRET'),
+            'ENABLE_TURNSTILE' => $is_demo ? null : filter_var(env('ENABLE_TURNSTILE', false), FILTER_VALIDATE_BOOLEAN),
+            'CLOUDFLARE_TURNSTILE_SITE_KEY' => $is_demo ? null : env('CLOUDFLARE_TURNSTILE_SITE_KEY'),
+            'CLOUDFLARE_TURNSTILE_SECRET_KEY' => $is_demo ? null : env('CLOUDFLARE_TURNSTILE_SECRET_KEY'),
             'DO_NOT_ALLOW_DISPOSABLE_EMAIL' => $is_demo ? null : env('DO_NOT_ALLOW_DISPOSABLE_EMAIL'),
 
         ];
@@ -179,11 +182,22 @@ class SuperadminSettingsController extends Controller
                 'PUSHER_APP_CLUSTER', 'GOOGLE_MAP_API_KEY', 'PAYSTACK_SECRET_KEY',
                 'PAYSTACK_PUBLIC_KEY', 'FLUTTERWAVE_PUBLIC_KEY',
                 'FLUTTERWAVE_SECRET_KEY', 'FLUTTERWAVE_ENCRYPTION_KEY', 'MAPBOX_ACCESS_TOKEN', 'MY_FATOORAH_API_KEY', 'MY_FATOORAH_IS_TEST', 'MY_FATOORAH_COUNTRY_ISO',
-                'ENABLE_RECAPTCHA', 'GOOGLE_RECAPTCHA_KEY', 'GOOGLE_RECAPTCHA_SECRET', 'DO_NOT_ALLOW_DISPOSABLE_EMAIL'
+                'ENABLE_RECAPTCHA', 'GOOGLE_RECAPTCHA_KEY', 'GOOGLE_RECAPTCHA_SECRET',
+                'ENABLE_TURNSTILE', 'CLOUDFLARE_TURNSTILE_SITE_KEY', 'CLOUDFLARE_TURNSTILE_SECRET_KEY',
+                'DO_NOT_ALLOW_DISPOSABLE_EMAIL'
             ]);
+
+            $turnstileEnabled = ! empty($request->input('ENABLE_TURNSTILE'));
+            if ($turnstileEnabled && (empty(trim((string) ($env_settings['CLOUDFLARE_TURNSTILE_SITE_KEY'] ?? ''))) || empty(trim((string) ($env_settings['CLOUDFLARE_TURNSTILE_SECRET_KEY'] ?? ''))))) {
+                return back()->with('status', [
+                    'success' => 0,
+                    'msg' => __('superadmin::lang.cloudflare_turnstile_keys_required'),
+                ]);
+            }
 
             $env_settings['ALLOW_REGISTRATION'] = ! empty($request->input('ALLOW_REGISTRATION')) ? 'true' : 'false';
             $env_settings['ENABLE_RECAPTCHA'] = ! empty($request->input('ENABLE_RECAPTCHA')) ? 'true' : 'false';
+            $env_settings['ENABLE_TURNSTILE'] = $turnstileEnabled ? 'true' : 'false';
             $env_settings['DO_NOT_ALLOW_DISPOSABLE_EMAIL'] = ! empty($request->input('DO_NOT_ALLOW_DISPOSABLE_EMAIL')) ? 'true' : 'false';
             $env_settings['BROADCAST_DRIVER'] = 'pusher';
 
@@ -224,6 +238,9 @@ class SuperadminSettingsController extends Controller
             $env_content = implode('', $env_lines);
 
             if (is_writable($env_path) && file_put_contents($env_path, $env_content)) {
+                if (app()->configurationIsCached()) {
+                    \Artisan::call('config:clear');
+                }
                 $output = ['success' => 1,
                     'msg' => __('lang_v1.success'),
                 ];

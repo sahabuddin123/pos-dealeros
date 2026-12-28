@@ -266,6 +266,12 @@ return [
     'google_recaptcha_key' => 'Google reCAPTCHA Site Key',
     'google_recaptcha_secret' => 'Google reCAPTCHA Secret Key',
     'google_recaptcha_version_2' => 'Google reCAPTCHA Version 2',
+    'cloudflare_turnstile' => 'ক্লাউডফ্লেয়ার টার্নস্টাইল (Turnstile)',
+    'enable_cloudflare_turnstile' => 'ক্লাউডফ্লেয়ার টার্নস্টাইল সক্রিয় করুন',
+    'cloudflare_turnstile_site_key' => 'ক্লাউডফ্লেয়ার টার্নস্টাইল Site Key',
+    'cloudflare_turnstile_secret_key' => 'ক্লাউডফ্লেয়ার টার্নস্টাইল Secret Key',
+    'cloudflare_turnstile_help' => 'Site Key এবং Secret Key উভয়ই সেট করা থাকলে লগইন স্ক্রিনে দেখাবে।',
+    'cloudflare_turnstile_keys_required' => 'ক্লাউডফ্লেয়ার টার্নস্টাইল চালু করার আগে Site Key এবং Secret Key উভয়ই লিখুন।',
     'do_not_allow_disposable_email' => 'অস্থায়ী (Disposable) ইমেইল অনুমোদন করবেন না',
     'do_not_allow_disposable_email_help' => 'সক্রিয় থাকলে নিবন্ধনের সময় অস্থায়ী ডোমেইনের ইমেইল গ্রহণ করা হবে না।',
 
