@@ -6,9 +6,9 @@ const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
 const PRECACHE_URLS = [
   '/offline.html',
-  '/manifest.json',
-  '/img/pwa-icon-192.png',
-  '/img/pwa-icon-512.png',
+  '/manifest.json?v=1',
+  '/img/pwa-icon-192.png?v=1',
+  '/img/pwa-icon-512.png?v=1',
   '/img/default.png',
   '/audio/success.ogg',
   '/audio/error.ogg',

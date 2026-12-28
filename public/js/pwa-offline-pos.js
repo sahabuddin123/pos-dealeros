@@ -774,7 +774,7 @@
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+      navigator.serviceWorker.register('/sw.js?v=1', { scope: '/' }).then(function (reg) {
         var assetUrls = [];
         document.querySelectorAll('link[rel="stylesheet"][href^="' + window.location.origin + '"], script[src^="' + window.location.origin + '"]').forEach(function (el) {
           var u = el.href || el.src;
