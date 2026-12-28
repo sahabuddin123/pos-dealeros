@@ -1249,6 +1249,32 @@ body.lockscreen #pos_table > tbody > tr.pos-row-zero-qty:hover {
   opacity: 1;
 }
 
+.pos-clear-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #fee2e2;
+  color: #dc2626;
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.pos-clear-cart-btn:hover {
+  background: #fecaca;
+  color: #b91c1c;
+}
+
+.pos-clear-cart-btn:active {
+  transform: scale(0.92);
+}
+
 .pwa-pill {
   display: inline-flex;
   align-items: center;

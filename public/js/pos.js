@@ -14,6 +14,7 @@ function pos_sync_empty_state() {
     var hasRows = $('#pos_table tbody .product_row').length > 0;
     $('#pos_table').toggleClass('pos-has-rows', hasRows);
     $('#add_pos_sell_form, #edit_pos_sell_form').toggleClass('pos-has-rows', hasRows);
+    $('.js-pos-clear-cart').toggle(hasRows);
 }
 
 function pos_has_positive_qty_rows() {
@@ -831,6 +832,32 @@ $(document).ready(function() {
             .remove();
         pos_total_row();
         pos_sync_empty_state();
+    });
+
+    //Clear all items from cart (with confirmation)
+    $(document).on('click', '.js-pos-clear-cart', function() {
+        if ($('table#pos_table tbody tr.product_row').length <= 0) {
+            return false;
+        }
+        swal({
+            title: LANG.sure,
+            text: LANG.clear_cart_confirm || 'Clear all products from cart?',
+            icon: 'warning',
+            buttons: [LANG.cancel, LANG.ok],
+            dangerMode: true,
+        }).then(function(confirm) {
+            if (confirm) {
+                $('table#pos_table tbody tr.product_row').remove();
+                if ($('#pos_brand_cart_selector').length > 0) {
+                    $('#pos_brand_cart_selector').val('').trigger('change.select2');
+                }
+                pos_sync_empty_state();
+                pos_total_row();
+                if (LANG.cart_cleared) {
+                    toastr.success(LANG.cart_cleared);
+                }
+            }
+        });
     });
 
     //Cancel the invoice (delegated so both mobile + desktop Cancel buttons fire the same handler)

@@ -232,7 +232,11 @@
 					<th class="text-center tw-text-sm md:!tw-text-base tw-font-bold col-md-2">
 						@lang('sale.subtotal')
 					</th>
-					<th class="text-center"><i class="fas fa-times tw-text-base" aria-hidden="true"></i></th>
+					<th class="text-center">
+						<button type="button" id="pos_clear_cart_btn" class="pos-clear-cart-btn js-pos-clear-cart" title="@lang('lang_v1.clear_cart')" aria-label="@lang('lang_v1.clear_cart')" style="display: none;">
+							<i class="fa fa-trash-alt" aria-hidden="true"></i>
+						</button>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
