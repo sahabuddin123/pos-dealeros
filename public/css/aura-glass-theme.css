@@ -2464,3 +2464,27 @@ html.aura-dark .close {
     justify-content: flex-start;
   }
 }
+
+@media (max-width: 640px) {
+  .aura-auth-topbar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .aura-auth-page .right-col {
+    padding-top: 16px !important;
+    display: block !important;
+  }
+  .cf-turnstile {
+    transform: scale(0.92);
+    transform-origin: center;
+  }
+}

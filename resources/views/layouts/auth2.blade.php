@@ -48,13 +48,14 @@
     <div class="container-fluid">
         <div class="row eq-height-row">
             <div class="col-md-12 col-sm-12 col-xs-12 right-col tw-pt-20 tw-pb-10 tw-px-5">
-                <div class="row">
+                <div class="row aura-auth-topbar-row">
                     {{-- <div
                         class="lg:tw-w-16 md:tw-h-16 tw-w-12 tw-h-12 tw-flex tw-items-center tw-justify-center tw-mx-auto tw-overflow-hidden tw-bg-white tw-rounded-full tw-p-0.5 tw-mb-4">
                         <img src="{{ asset('img/logo-small.png')}}" alt="lock" class="tw-rounded-full tw-object-fill" />
                     </div> --}}
 
-                    <div class="tw-absolute tw-top-4 md:tw-top-6 tw-left-4 md:tw-left-8 tw-flex tw-items-center tw-gap-3"
+                    <div class="aura-auth-topbar">
+                    <div class="tw-flex tw-items-center tw-gap-3 md:tw-absolute md:tw-top-6 md:tw-left-8"
                         style="text-align: left">
                         <a href="{{ url('/') }}" class="tw-flex tw-items-center tw-gap-2.5" style="text-decoration:none;">
                             <span class="aura-brand-mark" style="width:40px;height:40px;border-radius:12px;">
@@ -82,7 +83,7 @@
                         @endif
                     </div>
 
-                    <div class="tw-absolute tw-top-4 md:tw-top-6 tw-right-4 md:tw-right-8 tw-flex tw-items-center tw-gap-3"
+                    <div class="tw-flex tw-items-center tw-flex-wrap tw-gap-2 md:tw-gap-3 md:tw-absolute md:tw-top-6 md:tw-right-8"
                         style="text-align: left">
                         @if (!($request->segment(1) == 'business' && $request->segment(2) == 'register'))
                             <!-- Register Url -->
@@ -103,6 +104,7 @@
                                 href="{{ action([\App\Http\Controllers\Auth\LoginController::class, 'login'])}}@if(!empty(request()->lang)){{'?lang='.request()->lang}}@endif">{{ __('business.sign_in') }}</a>
                         @endif
                         @include('layouts.partials.language_btn')
+                    </div>
                     </div>
                     <div class="col-md-10 col-xs-8" style="text-align: right;">
 
