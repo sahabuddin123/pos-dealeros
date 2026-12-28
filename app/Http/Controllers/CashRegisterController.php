@@ -237,13 +237,19 @@ class CashRegisterController extends Controller
             $output = ['success' => 1,
                 'msg' => __('cash_register.close_success'),
             ];
+
+            if (auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view') || auth()->user()->can('direct_sell.access') || auth()->user()->can('view_own_sell_only')) {
+                return redirect()->action([\App\Http\Controllers\SellController::class, 'index'])->with('status', $output);
+            }
+
+            return redirect()->action([\App\Http\Controllers\HomeController::class, 'index'])->with('status', $output);
         } catch (\Exception $e) {
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
             $output = ['success' => 0,
                 'msg' => __('messages.something_went_wrong'),
             ];
-        }
 
-        return redirect()->back()->with('status', $output);
+            return redirect()->back()->with('status', $output);
+        }
     }
 }
