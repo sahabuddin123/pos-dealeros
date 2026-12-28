@@ -248,11 +248,11 @@
 				<tr class="pos-empty-state-row" style="background: transparent !important;">
 					<td colspan="100" class="!tw-border-0 !tw-p-0" style="background: transparent !important;">
 						<div class="pos-empty-cart-box tw-flex tw-flex-col tw-items-center tw-justify-center tw-text-center tw-px-6 tw-gap-3" style="min-height: calc(100vh - 305px);">
-							<div class="tw-w-16 tw-h-16 tw-rounded-2xl tw-bg-blue-50/90 tw-border tw-border-blue-100 tw-flex tw-items-center tw-justify-center tw-text-blue-500 tw-shadow-sm">
+							<div class="pos-empty-cart-icon">
 								<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
 							</div>
-							<div class="tw-text-[15px] tw-font-bold tw-text-slate-700">@lang('lang_v1.cart_is_empty')</div>
-							<div class="tw-text-[13px] tw-text-slate-500 tw-leading-relaxed tw-max-w-sm">@lang('lang_v1.cart_is_empty_hint')</div>
+							<div class="pos-empty-cart-title">@lang('lang_v1.cart_is_empty')</div>
+							<div class="pos-empty-cart-hint">@lang('lang_v1.cart_is_empty_hint')</div>
 						</div>
 					</td>
 				</tr>

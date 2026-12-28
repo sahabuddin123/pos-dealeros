@@ -3,9 +3,11 @@
 @endphp
 <div class="row" style="margin:0;">
     <div
-        class="pos-form-actions tw-fixed tw-bottom-0 tw-left-0 tw-right-0 tw-w-full tw-z-[1000] !tw-mt-0 tw-bg-white/90 tw-border-t tw-border-slate-200/80 tw-shadow-[0_-6px_24px_rgba(15,23,42,0.08)] tw-rounded-tl-2xl tw-rounded-tr-2xl">
+        class="pos-form-actions tw-fixed tw-bottom-0 tw-left-0 tw-right-0 tw-w-full tw-z-[1000] !tw-mt-0 tw-bg-white tw-border-t tw-rounded-tl-xl tw-rounded-tr-xl"
+        style="border-top: 1px solid rgba(226, 232, 240, 0.85); box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);">
         <div
-            class="tw-flex tw-items-center tw-justify-between tw-flex-col sm:tw-flex-row md:tw-flex-row lg:tw-flex-row xl:tw-flex-row tw-gap-2 tw-overflow-x-auto tw-w-full tw-px-4 tw-py-2 tw-min-h-[58px]">
+            class="tw-flex tw-items-center tw-justify-between tw-flex-col sm:tw-flex-row md:tw-flex-row lg:tw-flex-row xl:tw-flex-row tw-gap-2 tw-overflow-x-auto tw-w-full tw-px-4 tw-py-2"
+            style="min-height: 58px;">
 
             <div class="!tw-w-full md:!tw-w-none !tw-flex md:!tw-hidden !tw-flex-row !tw-items-center !tw-gap-3">
                 @if (empty($edit))

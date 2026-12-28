@@ -74,25 +74,60 @@
         </div>
 
         <style>
-            #pos_header_more_options > a.tw-h-10,
-            #pos_header_more_options > button.tw-h-10 {
-                width: 40px !important;
-                height: 40px !important;
-                min-width: 40px;
-            }
-            #pos_header_more_options > a.tw-h-10 strong,
-            #pos_header_more_options > button.tw-h-10 strong {
-                margin: 0 !important;
-            }
-            #pos_header_more_options > a.tw-h-auto,
-            #pos_header_more_options > button.tw-h-auto {
-                padding: 6px 14px !important;
-                height: 40px !important;
-                white-space: nowrap;
-            }
             @media (min-width: 768px) {
                 #pos_header_more_options {
-                    gap: 4px !important;
+                    gap: 6px !important;
+                    flex-wrap: nowrap !important;
+                    align-items: center !important;
+                }
+                #pos_header_more_options > a.tw-h-10,
+                #pos_header_more_options > button.tw-h-10 {
+                    width: 40px !important;
+                    height: 40px !important;
+                    min-width: 40px !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    float: none !important;
+                    align-self: center !important;
+                    line-height: 1 !important;
+                    box-sizing: border-box !important;
+                }
+                #pos_header_more_options > a.tw-h-10 strong,
+                #pos_header_more_options > button.tw-h-10 strong {
+                    margin: 0 !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    line-height: 1 !important;
+                    width: 100%;
+                    height: 100%;
+                }
+                #pos_header_more_options svg {
+                    display: block !important;
+                    flex-shrink: 0;
+                }
+                #pos_header_more_options > a.tw-h-auto,
+                #pos_header_more_options > button.tw-h-auto {
+                    padding: 6px 14px !important;
+                    height: 40px !important;
+                    white-space: nowrap;
+                    margin: 0 !important;
+                    float: none !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    align-self: center !important;
+                    box-sizing: border-box !important;
+                }
+                #pos_header_more_options > form {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    flex-shrink: 0;
                 }
             }
         </style>
