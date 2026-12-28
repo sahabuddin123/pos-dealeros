@@ -2346,63 +2346,39 @@ class ProductUtil extends Util
      */
     public function getProductAlert($business_id, $permitted_locations = null)
     {
-        $query = VariationLocationDetails::join(
-            'product_variations as pv',
-            'variation_location_details.product_variation_id',
-            '=',
-            'pv.id'
-        )
-                ->join(
-                    'variations as v',
-                    'variation_location_details.variation_id',
-                    '=',
-                    'v.id'
-                )
-                ->join(
-                    'products as p',
-                    'variation_location_details.product_id',
-                    '=',
-                    'p.id'
-                )
-                ->leftjoin(
-                    'business_locations as l',
-                    'variation_location_details.location_id',
-                    '=',
-                    'l.id'
-                )
-                ->leftjoin('units as u', 'p.unit_id', '=', 'u.id')
-                ->where('p.business_id', $business_id)
-                ->where('p.enable_stock', 1)
-                ->where('p.is_inactive', 0)
-                ->whereNull('v.deleted_at')
-                ->whereNotNull('p.alert_quantity')
-                ->whereRaw('variation_location_details.qty_available <= p.alert_quantity');
-
-             //Check for permitted locations of a user
-             if(!empty($permitted_locations)){
-                if ($permitted_locations != 'all') {
-                    $query->whereIn('variation_location_details.location_id', $permitted_locations);
+        $loc_filter = request()->input('location_id');
+        $query = Variation::join('product_variations as pv', 'variations.product_variation_id', '=', 'pv.id')
+            ->join('products as p', 'variations.product_id', '=', 'p.id')
+            ->leftJoin('variation_location_details as vld', function ($join) use ($permitted_locations, $loc_filter) {
+                $join->on('vld.variation_id', '=', 'variations.id');
+                if (! empty($permitted_locations) && $permitted_locations != 'all') {
+                    $join->whereIn('vld.location_id', $permitted_locations);
                 }
-            }
-        
-
-        if (! empty(request()->input('location_id'))) {
-            $query->where('variation_location_details.location_id', request()->input('location_id'));
-        }
+                if (! empty($loc_filter)) {
+                    $join->where('vld.location_id', $loc_filter);
+                }
+            })
+            ->leftJoin('business_locations as l', 'vld.location_id', '=', 'l.id')
+            ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
+            ->where('p.business_id', $business_id)
+            ->where('p.enable_stock', 1)
+            ->where('p.is_inactive', 0)
+            ->whereNull('variations.deleted_at');
 
         $products = $query->select(
             'p.name as product',
             'p.type',
             'p.sku',
             'pv.name as product_variation',
-            'v.name as variation',
-            'v.sub_sku',
-            'l.name as location',
-            'variation_location_details.qty_available as stock',
+            'variations.name as variation',
+            'variations.sub_sku',
+            DB::raw('MAX(l.name) as location'),
+            DB::raw('COALESCE(SUM(vld.qty_available), 0) as stock'),
             'u.short_name as unit'
         )
-                ->groupBy('variation_location_details.id')
-                ->orderBy('stock', 'asc');
+            ->groupBy('variations.id', 'p.name', 'p.type', 'p.sku', 'pv.name', 'variations.name', 'variations.sub_sku', 'u.short_name', 'p.alert_quantity')
+            ->havingRaw('COALESCE(SUM(vld.qty_available), 0) <= COALESCE(p.alert_quantity, 0)')
+            ->orderBy('stock', 'asc');
 
         return $products;
     }

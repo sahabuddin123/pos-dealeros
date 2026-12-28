@@ -1833,13 +1833,24 @@ class SellPosController extends Controller
             ->get();
         $tax_rates = $taxes_list->pluck('amount', 'id')->toArray();
 
+        $active_location_count = BusinessLocation::where('business_id', $business_id)->active()->count();
+
         $variations = Variation::join('products as p', 'variations.product_id', '=', 'p.id')
-            ->join('product_variations as pv', 'variations.product_variation_id', '=', 'pv.id')
-            ->join('product_locations as pl', function ($join) use ($location_id) {
+            ->join('product_variations as pv', 'variations.product_variation_id', '=', 'pv.id');
+
+        if ($active_location_count <= 1) {
+            $variations->leftJoin('product_locations as pl', function ($join) use ($location_id) {
                 $join->on('pl.product_id', '=', 'p.id')
                     ->where('pl.location_id', '=', $location_id);
-            })
-            ->leftJoin('variation_location_details as vld', function ($join) use ($location_id) {
+            });
+        } else {
+            $variations->join('product_locations as pl', function ($join) use ($location_id) {
+                $join->on('pl.product_id', '=', 'p.id')
+                    ->where('pl.location_id', '=', $location_id);
+            });
+        }
+
+        $variations = $variations->leftJoin('variation_location_details as vld', function ($join) use ($location_id) {
                 $join->on('vld.variation_id', '=', 'variations.id')
                     ->where('vld.location_id', '=', $location_id);
             })

@@ -32,6 +32,29 @@
     return '0';
   }
 
+  function getTimezone() {
+    var m = document.querySelector('meta[name="pwa-timezone"]');
+    return m && m.content ? String(m.content) : 'Asia/Dhaka';
+  }
+
+  function formatSyncTimestamp(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('en-GB', {
+        timeZone: getTimezone(),
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+    } catch (e) {
+      return new Date(iso).toLocaleString();
+    }
+  }
+
   function getFormattedNow() {
     if (window.moment) {
       var df = window.moment_date_format || 'YYYY-MM-DD';
@@ -327,7 +350,7 @@
         var supCount = (_activeCatalog.suppliers || []).length;
         var accCount = (_activeCatalog.accounts || []).length;
         var bizName = (_activeCatalog.business && _activeCatalog.business.name) ? _activeCatalog.business.name : '';
-        var dt = new Date(_activeCatalog.synced_at).toLocaleString();
+        var dt = formatSyncTimestamp(_activeCatalog.synced_at);
         $info.html(
           '<div class="tw-text-xs tw-text-slate-600">' +
             (bizName ? '<span class="tw-font-semibold tw-text-slate-800">' + escapeHtml(bizName) + '</span> — ' : '') +

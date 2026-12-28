@@ -21,42 +21,54 @@
     </div>
 
     <div class="hm-card tw-text-center">
-        <div class="tw-mb-2 tw-flex tw-justify-center tw-gap-2 tw-items-center">
+        <div class="tw-mb-2 tw-flex tw-justify-center tw-flex-wrap tw-gap-2 tw-items-center">
             <span class="hm-status-badge {{ $has_pin ? 'hm-status-badge--green' : 'hm-status-badge--amber' }}">
                 <i class="fa {{ $has_pin ? 'fa-shield-alt' : 'fa-unlock' }}"></i>
-                {{ $has_pin ? ($is_bn ? '৪-ডিজিট PIN চালু আছে' : '4-Digit PIN Active') : ($is_bn ? 'কোনো PIN সেট করা নেই' : 'PIN Not Configured') }}
+                {{ $has_pin ? ($is_bn ? '৪-ডিজিট PIN চালু আছে' : '4-Digit PIN Active') : ($is_bn ? 'PIN এখনো সেট করা নেই' : 'PIN Not Configured') }}
             </span>
-            @if($has_pin && empty($unlock_mode))
+            @if(empty($unlock_mode))
                 <form method="POST" action="{{ route('mobile.security-lock.lock') }}" class="tw-m-0">
                     @csrf
-                    <button type="submit" class="btn btn-xs btn-warning" style="border-radius:999px;font-weight:700;">
+                    <button type="submit" id="hm_lock_now_btn" class="btn btn-xs {{ $has_pin ? 'btn-warning' : 'btn-default' }}"
+                        style="border-radius:999px;font-weight:700;"
+                        @if(!$has_pin) title="{{ $is_bn ? 'লক করতে আগে নিচে PIN সংরক্ষণ করুন' : 'Save a 4-digit PIN below first' }}" @endif>
                         <i class="fa fa-lock"></i> {{ $is_bn ? 'এখনই লক করুন' : 'Lock Now' }}
                     </button>
                 </form>
             @endif
         </div>
 
+        <p class="tw-text-xs" style="color:var(--hm-muted,#5B6B8C);">
+            @if($has_pin)
+                {{ $is_bn ? '৪ সংখ্যার PIN দিয়ে আনলক / যাচাই করুন' : 'Enter your 4-digit PIN to unlock or verify' }}
+            @else
+                {{ $is_bn ? 'নিচের বাংলা কীপ্যাড থেকে ৪ সংখ্যার PIN চাপুন ও সংরক্ষণ করুন' : 'Tap 4 digits on the keypad below and save to enable lock' }}
+            @endif
+        </p>
+
+        <div class="hm-pin-dots" id="hm_pin_dots" style="gap:10px;">
+            @for($i = 0; $i < 4; $i++)
+                <span class="hm-pin-dot hm-pin-box" style="width:44px;height:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;"></span>
+            @endfor
+        </div>
+
+        <div class="hm-pin-pad">
+            @foreach([1,2,3,4,5,6,7,8,9,'bio',0,'back'] as $k)
+                <button type="button" class="hm-pin-key js-pin-key" data-key="{{ $k }}">
+                    @if($k === 'bio')
+                        <i class="fa fa-fingerprint" style="font-size:18px;color:#185FAD;" title="{{ $is_bn ? 'বায়োমেট্রিক যাচাই' : 'Biometric Check' }}"></i>
+                    @elseif($k === 'back')
+                        <i class="fa fa-backspace" style="font-size:16px;"></i>
+                    @else
+                        {{ $is_bn ? ($bnDigits[(string)$k] ?? $k) : $k }}
+                    @endif
+                </button>
+            @endforeach
+        </div>
+
+        <div id="hm_pin_msg" class="tw-text-xs tw-font-bold tw-mt-3"></div>
+
         @if($has_pin)
-            <p class="tw-text-xs" style="color:var(--hm-muted,#5B6B8C);">{{ $is_bn ? '৪ সংখ্যার PIN দিয়ে আনলক করুন' : 'Enter your 4-digit PIN to unlock' }}</p>
-            <div class="hm-pin-dots" id="hm_pin_dots" style="gap:10px;">
-                @for($i = 0; $i < 4; $i++)
-                    <span class="hm-pin-dot hm-pin-box" style="width:44px;height:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;"></span>
-                @endfor
-            </div>
-            <div class="hm-pin-pad">
-                @foreach([1,2,3,4,5,6,7,8,9,'bio',0,'back'] as $k)
-                    <button type="button" class="hm-pin-key js-pin-key" data-key="{{ $k }}">
-                        @if($k === 'bio')
-                            <i class="fa fa-fingerprint" style="font-size:18px;color:#185FAD;" title="Biometric"></i>
-                        @elseif($k === 'back')
-                            <i class="fa fa-backspace" style="font-size:16px;"></i>
-                        @else
-                            {{ $is_bn ? ($bnDigits[(string)$k] ?? $k) : $k }}
-                        @endif
-                    </button>
-                @endforeach
-            </div>
-            <div id="hm_pin_msg" class="tw-text-xs tw-font-bold tw-mt-3"></div>
             <div class="tw-mt-3">
                 <a href="{{ action([\App\Http\Controllers\Auth\LoginController::class, 'logout']) }}" class="tw-text-xs tw-font-semibold" style="color:var(--hm-muted,#5B6B8C);">
                     {{ $is_bn ? 'অথবা লগআউট করে পাসওয়ার্ড দিয়ে ঢুকুন' : 'Or sign out & sign in with password' }}
@@ -66,11 +78,11 @@
 
         @if($can_manage && empty($unlock_mode))
             <hr style="border-color:var(--hm-border,#EAECF0);margin:18px 0;">
-            <form method="POST" action="{{ route('mobile.security-lock.save') }}" class="tw-text-left">
+            <form method="POST" action="{{ route('mobile.security-lock.save') }}" class="tw-text-left" id="hm_save_pin_form">
                 @csrf
                 <div class="form-group">
-                    <label>{{ $has_pin ? ($is_bn ? 'নতুন ৪-ডিজিট PIN সেট করুন' : 'Change 4-Digit PIN') : ($is_bn ? 'নতুন ৪-ডিজিট PIN চালু করুন' : 'Enable 4-Digit PIN') }}</label>
-                    <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" name="pin" required class="form-control" placeholder="••••">
+                    <label>{{ $has_pin ? ($is_bn ? 'নতুন ৪-ডিজিট PIN পরিবর্তন করুন' : 'Change 4-Digit PIN') : ($is_bn ? 'নতুন ৪-ডিজিট PIN চালু করুন' : 'Enable 4-Digit PIN') }}</label>
+                    <input type="password" id="hm_pin_setup_input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" name="pin" required class="form-control" placeholder="••••">
                 </div>
                 <div class="tw-flex tw-gap-2">
                     <button type="submit" class="btn btn-primary" style="border-radius:12px;background:#185FAD;border-color:#185FAD;font-weight:700;">
@@ -93,6 +105,7 @@
 $(function() {
     var entered = '';
     var isBn = {{ $is_bn ? 'true' : 'false' }};
+    var hasPin = {{ $has_pin ? 'true' : 'false' }};
     var unlockMode = {{ !empty($unlock_mode) ? 'true' : 'false' }};
 
     function paintDots() {
@@ -100,9 +113,16 @@ $(function() {
             var filled = idx < entered.length;
             $(this).toggleClass('is-filled', filled).html(filled ? '<span style="color:#fff;">•</span>' : '');
         });
+        if (!hasPin && $('#hm_pin_setup_input').length) {
+            $('#hm_pin_setup_input').val(entered);
+        }
     }
 
     function submitPin() {
+        if (!hasPin) {
+            $('#hm_pin_msg').css('color', '#185FAD').text(isBn ? '৪ সংখ্যা নির্বাচন সম্পন্ন — নিচে "PIN সংরক্ষণ করুন" চাপুন।' : '4 digits selected — tap "Save PIN" below.');
+            return;
+        }
         $.ajax({
             method: 'POST',
             url: '{{ route('mobile.security-lock.verify') }}',

@@ -35,6 +35,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="pwa-business-id" content="{{ session('user.business_id') ?? '' }}">
     <meta name="pwa-default-location-id" content="{{ session('business.default_location_id') ?? '' }}">
+    <meta name="pwa-timezone" content="{{ session('business.time_zone', config('app.timezone', 'Asia/Dhaka')) }}">
     <meta name="theme-color" content="#2B7FFF">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">

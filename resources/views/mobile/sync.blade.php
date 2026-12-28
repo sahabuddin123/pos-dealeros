@@ -85,12 +85,32 @@ $(function() {
             return;
         }
 
+        function formatDhakaTime(iso) {
+            if (!iso) return '—';
+            var tzMeta = document.querySelector('meta[name="pwa-timezone"]');
+            var tz = (tzMeta && tzMeta.content) ? tzMeta.content : 'Asia/Dhaka';
+            try {
+                return new Date(iso).toLocaleString('en-GB', {
+                    timeZone: tz,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            } catch (e) {
+                return new Date(iso).toLocaleString();
+            }
+        }
+
         window.DealerOfflinePOS.loadCachedCatalog().then(function(cat) {
             if (cat && Array.isArray(cat.products)) {
                 var uniq = {};
                 cat.products.forEach(function(p) { if (p && p.product_id) uniq[String(p.product_id)] = true; });
                 $('#hm_sync_catalog_prods').text(Object.keys(uniq).length);
-                $('#hm_sync_last_time').text(cat.synced_at ? new Date(cat.synced_at).toLocaleString() : '—');
+                $('#hm_sync_last_time').text(cat.synced_at ? formatDhakaTime(cat.synced_at) : '—');
             } else {
                 $('#hm_sync_catalog_prods').text('0');
                 $('#hm_sync_last_time').text(isBn ? 'এখনো সিঙ্ক হয়নি' : 'Not synced yet');

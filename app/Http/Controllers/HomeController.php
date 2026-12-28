@@ -324,19 +324,25 @@ class HomeController extends Controller
                 $permitted_locations
             ) ?? 0);
 
-            // Low-stock product count (including 0-stock items where manage stock is enabled)
-            $low_stock_query = \DB::table('variation_location_details as vld')
-                ->join('products as p', 'vld.product_id', '=', 'p.id')
+            // Low-stock product count (including 0-stock items even without vld rows)
+            $low_stock_query = \DB::table('products as p')
+                ->join('variations as v', 'v.product_id', '=', 'p.id')
+                ->leftJoin('variation_location_details as vld', function ($join) use ($location_id, $permitted_locations) {
+                    $join->on('vld.variation_id', '=', 'v.id');
+                    if (! empty($location_id)) {
+                        $join->where('vld.location_id', '=', $location_id);
+                    } elseif (! empty($permitted_locations) && $permitted_locations != 'all') {
+                        $join->whereIn('vld.location_id', $permitted_locations);
+                    }
+                })
                 ->where('p.business_id', $business_id)
                 ->where('p.enable_stock', 1)
                 ->where('p.is_inactive', 0)
-                ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)');
-            if (! empty($location_id)) {
-                $low_stock_query->where('vld.location_id', $location_id);
-            } elseif (! empty($permitted_locations) && $permitted_locations != 'all') {
-                $low_stock_query->whereIn('vld.location_id', $permitted_locations);
-            }
-            $output['low_stock_count'] = (int) $low_stock_query->count();
+                ->whereNull('v.deleted_at')
+                ->select('p.id')
+                ->groupBy('p.id', 'p.alert_quantity')
+                ->havingRaw('COALESCE(SUM(vld.qty_available), 0) <= COALESCE(p.alert_quantity, 0)');
+            $output['low_stock_count'] = (int) $low_stock_query->pluck('p.id')->count();
 
             return $output;
         }
@@ -760,18 +766,28 @@ class HomeController extends Controller
                 ->whereDate('tp.paid_on', $today)
                 ->sum('tp.amount');
 
-            $low_stock_base = DB::table('variation_location_details as vld')
-                ->join('products as p', 'vld.product_id', '=', 'p.id')
+            $low_stock_base = DB::table('products as p')
+                ->join('variations as v', 'v.product_id', '=', 'p.id')
+                ->leftJoin('variation_location_details as vld', 'vld.variation_id', '=', 'v.id')
                 ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
                 ->where('p.business_id', $business_id)
                 ->where('p.enable_stock', 1)
                 ->where('p.is_inactive', 0)
-                ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)');
+                ->whereNull('v.deleted_at')
+                ->select(
+                    'p.id',
+                    'p.name',
+                    'p.sku',
+                    'p.alert_quantity',
+                    'u.short_name as unit_name',
+                    DB::raw('COALESCE(SUM(vld.qty_available), 0) as qty_available')
+                )
+                ->groupBy('p.id', 'p.name', 'p.sku', 'p.alert_quantity', 'u.short_name')
+                ->havingRaw('COALESCE(SUM(vld.qty_available), 0) <= COALESCE(p.alert_quantity, 0)');
 
-            $low_stock_count = (int) (clone $low_stock_base)->count();
+            $low_stock_count = (int) (clone $low_stock_base)->pluck('p.id')->count();
             $low_stock_items = (clone $low_stock_base)
-                ->select('p.id', 'p.name', 'p.sku', 'vld.qty_available', 'u.short_name as unit_name')
-                ->orderBy('vld.qty_available', 'asc')
+                ->orderBy('qty_available', 'asc')
                 ->limit(5)
                 ->get();
         }

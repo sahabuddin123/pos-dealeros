@@ -353,17 +353,27 @@ class MobileHubController extends Controller
 
         $variation_ids = $rows->pluck('variation_id')->unique()->toArray();
         $group_prices_map = [];
+        $retail_override_map = [];
         if (! empty($variation_ids) && ! empty($price_groups)) {
             $vgp_rows = VariationGroupPrice::whereIn('variation_id', $variation_ids)
                 ->whereIn('price_group_id', array_keys($price_groups))
                 ->get();
             foreach ($vgp_rows as $vgp) {
+                $gName = (string) ($price_groups[$vgp->price_group_id] ?? '');
                 $calc = $vgp->price_type === 'percentage'
                     ? (float) ($rows->firstWhere('variation_id', $vgp->variation_id)->sell_price_inc_tax ?? 0) * ((float) $vgp->price_inc_tax / 100)
                     : (float) $vgp->price_inc_tax;
+                $rounded = round($calc, 2);
+                $gLower = mb_strtolower(trim($gName));
+                if ($gLower === 'retail' || $gLower === 'retail price' || trim($gName) === 'খুচরা') {
+                    if ($rounded > 0) {
+                        $retail_override_map[$vgp->variation_id] = $rounded;
+                    }
+                    continue;
+                }
                 $group_prices_map[$vgp->variation_id][] = [
-                    'name' => $price_groups[$vgp->price_group_id] ?? '',
-                    'price' => round($calc, 2),
+                    'name' => $gName,
+                    'price' => $rounded,
                 ];
             }
         }
@@ -380,7 +390,7 @@ class MobileHubController extends Controller
                 'unit' => $row->unit_name ?? '',
                 'alert_qty' => (float) ($row->alert_quantity ?? 0),
                 'stock' => (float) $row->total_stock,
-                'retail_price' => (float) $row->sell_price_inc_tax,
+                'retail_price' => (float) ($retail_override_map[$row->variation_id] ?? $row->sell_price_inc_tax),
                 'group_prices' => $group_prices_map[$row->variation_id] ?? [],
             ];
         }
@@ -410,15 +420,25 @@ class MobileHubController extends Controller
         $db_notifications = $user->notifications()->latest()->limit(30)->get();
         $unread_count = $user->unreadNotifications()->count();
 
-        $low_stock_items = DB::table('variation_location_details as vld')
-            ->join('products as p', 'vld.product_id', '=', 'p.id')
+        $low_stock_items = DB::table('products as p')
+            ->join('variations as v', 'v.product_id', '=', 'p.id')
+            ->leftJoin('variation_location_details as vld', 'vld.variation_id', '=', 'v.id')
             ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
             ->where('p.business_id', $business_id)
             ->where('p.enable_stock', 1)
             ->where('p.is_inactive', 0)
-            ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)')
-            ->select('p.id', 'p.name', 'p.sku', 'vld.qty_available', 'u.short_name as unit_name')
-            ->orderBy('vld.qty_available', 'asc')
+            ->whereNull('v.deleted_at')
+            ->select(
+                'p.id',
+                'p.name',
+                'p.sku',
+                'p.alert_quantity',
+                'u.short_name as unit_name',
+                DB::raw('COALESCE(SUM(vld.qty_available), 0) as qty_available')
+            )
+            ->groupBy('p.id', 'p.name', 'p.sku', 'p.alert_quantity', 'u.short_name')
+            ->havingRaw('COALESCE(SUM(vld.qty_available), 0) <= COALESCE(p.alert_quantity, 0)')
+            ->orderBy('qty_available', 'asc')
             ->limit(25)
             ->get();
 
@@ -577,15 +597,25 @@ class MobileHubController extends Controller
             ->values()
             ->all();
 
-        $reorder_items = DB::table('variation_location_details as vld')
-            ->join('products as p', 'vld.product_id', '=', 'p.id')
+        $reorder_items = DB::table('products as p')
+            ->join('variations as v', 'v.product_id', '=', 'p.id')
+            ->leftJoin('variation_location_details as vld', 'vld.variation_id', '=', 'v.id')
             ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
             ->where('p.business_id', $business_id)
             ->where('p.enable_stock', 1)
             ->where('p.is_inactive', 0)
-            ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)')
-            ->select('p.id', 'p.name', 'p.sku', 'p.alert_quantity', 'vld.qty_available', 'u.short_name as unit_name')
-            ->orderBy('vld.qty_available', 'asc')
+            ->whereNull('v.deleted_at')
+            ->select(
+                'p.id',
+                'p.name',
+                'p.sku',
+                'p.alert_quantity',
+                'u.short_name as unit_name',
+                DB::raw('COALESCE(SUM(vld.qty_available), 0) as qty_available')
+            )
+            ->groupBy('p.id', 'p.name', 'p.sku', 'p.alert_quantity', 'u.short_name')
+            ->havingRaw('COALESCE(SUM(vld.qty_available), 0) <= COALESCE(p.alert_quantity, 0)')
+            ->orderBy('qty_available', 'asc')
             ->limit(30)
             ->get();
 
