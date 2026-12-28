@@ -54,9 +54,18 @@ class CashRegisterController extends Controller
             return redirect()->action([\App\Http\Controllers\SellPosController::class, 'create'], ['sub_type' => $sub_type]);
         }
         $business_id = request()->session()->get('user.business_id');
+        $user_id = request()->session()->get('user.id');
         $business_locations = BusinessLocation::forDropdown($business_id);
 
-        return view('cash_register.create')->with(compact('business_locations', 'sub_type'));
+        $last_closing = CashRegister::where('business_id', $business_id)
+            ->where('status', 'close')
+            ->orderByDesc('closed_at')
+            ->value('closing_amount');
+        $last_closing_amount = $last_closing !== null ? (float) $last_closing : 0;
+        $cashier_name = trim((string) (auth()->user()->first_name . ' ' . auth()->user()->last_name)) ?: auth()->user()->username;
+        $current_datetime = $this->cashRegisterUtil->format_date('now', true);
+
+        return view('cash_register.create')->with(compact('business_locations', 'sub_type', 'last_closing_amount', 'cashier_name', 'current_datetime'));
     }
 
     /**

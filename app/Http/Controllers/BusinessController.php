@@ -353,7 +353,13 @@ class BusinessController extends Controller
 
         $payment_types = $this->moduleUtil->payment_types(null, false, $business_id);
 
-        return view('business.settings', compact('business', 'currencies', 'tax_rates', 'timezone_list', 'months', 'accounting_methods', 'commission_agent_dropdown', 'units_dropdown', 'date_formats', 'shortcuts', 'pos_settings', 'modules', 'theme_colors', 'email_settings', 'sms_settings', 'mail_drivers', 'allow_superadmin_email_settings', 'custom_labels', 'common_settings', 'weighing_scale_setting', 'payment_types'));
+        $turnstile_settings = [
+            'enable_turnstile' => \App\Rules\Turnstile::isEnabled() || (System::getProperty('enable_turnstile') === '1'),
+            'site_key' => System::getProperty('cloudflare_turnstile_site_key') ?? config('constants.cloudflare_turnstile_site_key'),
+            'has_secret' => ! empty(System::getProperty('cloudflare_turnstile_secret_key') ?: config('constants.cloudflare_turnstile_secret_key')),
+        ];
+
+        return view('business.settings', compact('business', 'currencies', 'tax_rates', 'timezone_list', 'months', 'accounting_methods', 'commission_agent_dropdown', 'units_dropdown', 'date_formats', 'shortcuts', 'pos_settings', 'modules', 'theme_colors', 'email_settings', 'sms_settings', 'mail_drivers', 'allow_superadmin_email_settings', 'custom_labels', 'common_settings', 'weighing_scale_setting', 'payment_types', 'turnstile_settings'));
     }
 
     /**
@@ -500,6 +506,15 @@ class BusinessController extends Controller
             $business_details['enabled_modules'] = ! empty($enabled_modules) ? $enabled_modules : null;
             $business->fill($business_details);
             $business->save();
+
+            if ($request->has('turnstile_settings_present')) {
+                System::updateOrCreate(['key' => 'enable_turnstile'], ['value' => $request->has('enable_turnstile') ? '1' : '0']);
+                System::updateOrCreate(['key' => 'cloudflare_turnstile_site_key'], ['value' => trim((string) $request->input('cloudflare_turnstile_site_key', ''))]);
+                $newSecret = trim((string) $request->input('cloudflare_turnstile_secret_key', ''));
+                if ($newSecret !== '') {
+                    System::updateOrCreate(['key' => 'cloudflare_turnstile_secret_key'], ['value' => $newSecret]);
+                }
+            }
 
             //update session data
             $request->session()->put('business', $business);

@@ -28,4 +28,32 @@
             </div>
         </div>
     </div>
+
+    <hr>
+    <h4><i class="fa fa-shield-alt text-primary"></i> {{ app()->getLocale() === 'bn' ? 'লগইন নিরাপত্তা — Cloudflare Turnstile ক্যাপচা' : 'Login Security — Cloudflare Turnstile Captcha' }}</h4>
+    <input type="hidden" name="turnstile_settings_present" value="1">
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="checkbox">
+                    <label>
+                        {!! Form::checkbox('enable_turnstile', 1, !empty($turnstile_settings['enable_turnstile']), ['class' => 'input-icheck']) !!}
+                        <strong>{{ app()->getLocale() === 'bn' ? 'লগইনে Cloudflare Turnstile চালু করুন' : 'Enable Cloudflare Turnstile on Login' }}</strong>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                {!! Form::label('cloudflare_turnstile_site_key', 'Turnstile Site Key:') !!}
+                {!! Form::text('cloudflare_turnstile_site_key', $turnstile_settings['site_key'] ?? '', ['class' => 'form-control', 'placeholder' => '0x4AAAAAA...']) !!}
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                {!! Form::label('cloudflare_turnstile_secret_key', 'Turnstile Secret Key:') !!}
+                {!! Form::password('cloudflare_turnstile_secret_key', ['class' => 'form-control', 'placeholder' => !empty($turnstile_settings['has_secret']) ? '•••••••• (saved — leave blank to keep)' : '0x4AAAAAA...']) !!}
+            </div>
+        </div>
+    </div>
 </div>

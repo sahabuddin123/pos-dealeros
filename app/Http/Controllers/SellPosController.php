@@ -175,12 +175,9 @@ class SellPosController extends Controller
         //like:repair
         $sub_type = request()->get('sub_type');
 
-        //Check if there is a open register, if no then redirect to Create Register screen.
-        if ($this->cashRegisterUtil->countOpenedRegister() == 0) {
-            return redirect()->action([\App\Http\Controllers\CashRegisterController::class, 'create'], ['sub_type' => $sub_type]);
-        }
-
-        $register_details = $this->cashRegisterUtil->getCurrentCashRegister(auth()->user()->id);
+        // Allow POS browse / price-check mode even when no cash register is open.
+        $register_is_open = $this->cashRegisterUtil->countOpenedRegister() > 0;
+        $register_details = $register_is_open ? $this->cashRegisterUtil->getCurrentCashRegister(auth()->user()->id) : null;
 
         $walk_in_customer = $this->contactUtil->getWalkInCustomer($business_id);
 
@@ -296,6 +293,7 @@ class SellPosController extends Controller
                 'default_invoice_schemes',
                 'invoice_layouts',
                 'users',
+                'register_is_open',
             ));
     }
 
@@ -328,8 +326,12 @@ class SellPosController extends Controller
             $is_direct_sale = true;
         }
 
-        //Check if there is a open register, if no then redirect to Create Register screen.
-        if (!$is_direct_sale && $this->cashRegisterUtil->countOpenedRegister() == 0) {
+        // Only require an open cash register when finalizing a non-direct POS invoice (Draft/Quotation allowed anytime).
+        $req_status = $request->input('status', 'final');
+        if (!$is_direct_sale && $req_status === 'final' && $this->cashRegisterUtil->countOpenedRegister() == 0) {
+            if ($request->ajax() || $request->expectsJson() || trim((string) $request->input('offline_client_id', '')) !== '') {
+                return ['success' => 0, 'msg' => __('cash_register.open_cash_register') . ' — <a href="' . action([\App\Http\Controllers\CashRegisterController::class, 'create']) . '" class="btn btn-xs btn-primary">' . __('cash_register.open_register') . '</a>'];
+            }
             return redirect()->action([\App\Http\Controllers\CashRegisterController::class, 'create']);
         }
 

@@ -282,7 +282,8 @@
                     },
                     {
                         data: 'product_locations',
-                        name: 'product_locations'
+                        name: 'product_locations',
+                        visible: {{ count($business_locations) > 2 ? 'true' : 'false' }}
                     },
                     @can('view_purchase_price')
                         {

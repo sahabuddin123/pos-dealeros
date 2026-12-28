@@ -171,9 +171,7 @@ class LoginController extends Controller
             'password' => 'required|string',
         ];
 
-        $turnstileActive = config('constants.enable_turnstile')
-            && ! empty(config('constants.cloudflare_turnstile_site_key'))
-            && ! empty(config('constants.cloudflare_turnstile_secret_key'));
+        $turnstileActive = Turnstile::isEnabled();
 
         if ($turnstileActive) {
             $rules['cf-turnstile-response'] = ['required', new Turnstile];

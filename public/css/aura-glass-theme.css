@@ -2000,6 +2000,28 @@ table.table td .display_currency {
   color: var(--aura-text-muted) !important;
 }
 
+/* Sleek non-blocking DataTables processing indicator (replaces full blocking overlay) */
+div.dataTables_wrapper div.dataTables_processing {
+  top: 10px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 6px 18px !important;
+  border-radius: 999px !important;
+  background: var(--aura-glass-bg-strong) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--aura-glass-border) !important;
+  box-shadow: var(--aura-shadow-dropdown) !important;
+  color: var(--aura-primary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  pointer-events: none !important;
+  z-index: 25 !important;
+}
+
 html.aura-dark .close {
   color: var(--aura-text) !important;
   text-shadow: none;

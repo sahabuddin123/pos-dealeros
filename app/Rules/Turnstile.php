@@ -2,11 +2,34 @@
 
 namespace App\Rules;
 
+use App\System;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Http;
 
 class Turnstile implements Rule
 {
+    public static function isEnabled(): bool
+    {
+        $sysVal = System::getProperty('enable_turnstile');
+        $enabled = $sysVal !== null ? ($sysVal === '1' || $sysVal === 1 || $sysVal === true) : (bool) config('constants.enable_turnstile');
+
+        return $enabled && self::siteKey() !== '' && self::secretKey() !== '';
+    }
+
+    public static function siteKey(): string
+    {
+        $sysVal = trim((string) (System::getProperty('cloudflare_turnstile_site_key') ?? ''));
+
+        return $sysVal !== '' ? $sysVal : trim((string) config('constants.cloudflare_turnstile_site_key'));
+    }
+
+    public static function secretKey(): string
+    {
+        $sysVal = trim((string) (System::getProperty('cloudflare_turnstile_secret_key') ?? ''));
+
+        return $sysVal !== '' ? $sysVal : trim((string) config('constants.cloudflare_turnstile_secret_key'));
+    }
+
     /**
      * Verify the Cloudflare Turnstile response token via Cloudflare Siteverify API.
      *
@@ -16,7 +39,7 @@ class Turnstile implements Rule
      */
     public function passes($attribute, $value)
     {
-        $secret = (string) config('constants.cloudflare_turnstile_secret_key');
+        $secret = self::secretKey();
         if (empty($secret) || ! is_string($value) || trim($value) === '') {
             return false;
         }

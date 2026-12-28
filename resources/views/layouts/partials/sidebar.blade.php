@@ -28,7 +28,7 @@
                 <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/>
                 <path d="M21 21l-6 -6"/>
             </svg>
-            <input type="text" id="sidebar-search" placeholder="Search..."
+            <input type="text" id="sidebar-search" placeholder="{{ app()->getLocale() === 'bn' ? 'মেনু খুঁজুন...' : 'Search...' }}"
                 class="tw-grow tw-min-w-0 !tw-bg-transparent !tw-outline-none !tw-border-none !tw-shadow-none !tw-p-0"
                 autocomplete="off" />
             <span class="aura-kbd-badge">⌘K</span>
@@ -48,7 +48,7 @@
 
     <!-- No results message -->
     <p id="sidebar-no-results" class="tw-hidden tw-px-4 tw-py-3 tw-text-xs tw-text-center" style="color: var(--aura-text-muted);">
-        No menu items found.
+        {{ app()->getLocale() === 'bn' ? 'কোনো মেনু পাওয়া যায়নি।' : 'No menu items found.' }}
     </p>
 
     <!-- Bottom Utilities & Profile Card (Matching Reference Sidebar Footer) -->
@@ -59,7 +59,7 @@
                     <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
                     <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
                 </svg>
-                <span>Dark Mode</span>
+                <span>{{ app()->getLocale() === 'bn' ? 'ডার্ক মোড' : 'Dark Mode' }}</span>
             </span>
             <button type="button" id="aura-dark-mode-toggle" class="aura-switch" aria-label="Dark Mode Switch"></button>
         </div>

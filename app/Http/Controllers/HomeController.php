@@ -320,6 +320,20 @@ class HomeController extends Controller
                 $permitted_locations
             ) ?? 0);
 
+            // Low-stock product count (including 0-stock items where manage stock is enabled)
+            $low_stock_query = \DB::table('variation_location_details as vld')
+                ->join('products as p', 'vld.product_id', '=', 'p.id')
+                ->where('p.business_id', $business_id)
+                ->where('p.enable_stock', 1)
+                ->where('p.is_inactive', 0)
+                ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)');
+            if (! empty($location_id)) {
+                $low_stock_query->where('vld.location_id', $location_id);
+            } elseif (! empty($permitted_locations) && $permitted_locations != 'all') {
+                $low_stock_query->whereIn('vld.location_id', $permitted_locations);
+            }
+            $output['low_stock_count'] = (int) $low_stock_query->count();
+
             return $output;
         }
     }

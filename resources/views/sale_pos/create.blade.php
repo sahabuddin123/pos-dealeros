@@ -15,6 +15,17 @@
             $is_discount_enabled = $pos_settings['disable_discount'] != 1 ? true : false;
             $is_rp_enabled = session('business.enable_rp') == 1 ? true : false;
         @endphp
+        @if (isset($register_is_open) && !$register_is_open)
+            <div class="alert alert-info tw-flex tw-items-center tw-justify-between tw-gap-2 tw-flex-wrap tw-py-2 tw-px-3 tw-mb-2 tw-rounded-xl">
+                <span class="tw-text-xs sm:tw-text-sm tw-font-medium">
+                    <i class="fa fa-info-circle"></i>
+                    {{ app()->getLocale() === 'bn' ? 'ব্রাউজ / মূল্য যাচাই মোড: ক্যাশ রেজিস্টার খোলা নেই। চূড়ান্ত বিক্রয় করতে ক্যাশ রেজিস্টার খুলুন।' : 'Browse / Price-Check Mode: Cash register is not open. Open register to complete final checkout.' }}
+                </span>
+                <a href="{{ action([\App\Http\Controllers\CashRegisterController::class, 'create'], ['sub_type' => $sub_type ?? null]) }}" class="btn btn-primary btn-xs">
+                    <i class="fa fa-cash-register"></i> @lang('cash_register.open_register')
+                </a>
+            </div>
+        @endif
         {!! Form::open([
             'url' => action([\App\Http\Controllers\SellPosController::class, 'store']),
             'method' => 'post',

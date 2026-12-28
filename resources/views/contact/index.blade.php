@@ -138,7 +138,10 @@
                     auth()->user()->can('supplier.view_own') ||
                     auth()->user()->can('customer.view_own'))
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped" id="contact_table">
+                    <table class="table table-bordered table-striped" id="contact_table"
+                        data-add-url="{{ action([\App\Http\Controllers\ContactController::class, 'create'], ['type' => $type]) }}"
+                        data-import-url="{{ action([\App\Http\Controllers\ContactController::class, 'getImportContacts']) }}"
+                        data-contact-type="{{ $type }}">
                         <thead>
                             <tr>
                                 <th class="tw-w-full not-export">@lang('messages.action')</th>
@@ -178,34 +181,34 @@
                                 @php
                                     $custom_labels = json_decode(session('business.custom_labels'), true);
                                 @endphp
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_1']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_1'] ?? __('lang_v1.contact_custom_field1') }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_2']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_2'] ?? __('lang_v1.contact_custom_field2') }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_3']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_3'] ?? __('lang_v1.contact_custom_field3') }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_4']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_4'] ?? __('lang_v1.contact_custom_field4') }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_5']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_5'] ?? __('lang_v1.custom_field', ['number' => 5]) }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_6']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_6'] ?? __('lang_v1.custom_field', ['number' => 6]) }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_7']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_7'] ?? __('lang_v1.custom_field', ['number' => 7]) }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_8']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_8'] ?? __('lang_v1.custom_field', ['number' => 8]) }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_9']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_9'] ?? __('lang_v1.custom_field', ['number' => 9]) }}
                                 </th>
-                                <th>
+                                <th class="contact-cf-th" data-cf-enabled="{{ !empty($custom_labels['contact']['custom_field_10']) ? '1' : '0' }}">
                                     {{ $custom_labels['contact']['custom_field_10'] ?? __('lang_v1.custom_field', ['number' => 10]) }}
                                 </th>
                             </tr>

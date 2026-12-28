@@ -183,11 +183,11 @@
                             </label>
                         </div>
 
-                        @if (config('constants.enable_turnstile') && ! empty(config('constants.cloudflare_turnstile_site_key')) && ! empty(config('constants.cloudflare_turnstile_secret_key')))
+                        @if (\App\Rules\Turnstile::isEnabled())
                             <div class="form-group has-feedback {{ $errors->has('cf-turnstile-response') ? ' has-error' : '' }}" style="margin-top: 8px; margin-bottom: 12px; width: 100%;">
                                 <div style="display: flex; justify-content: center; width: 100%; max-width: 100%; overflow: hidden;">
                                     <div class="cf-turnstile"
-                                        data-sitekey="{{ config('constants.cloudflare_turnstile_site_key') }}"
+                                        data-sitekey="{{ \App\Rules\Turnstile::siteKey() }}"
                                         data-size="flexible"
                                         data-theme="light"
                                         style="width: 100%;"></div>

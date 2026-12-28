@@ -10,7 +10,7 @@
                     {{ __('home.welcome_message', ['name' => Session::get('user.first_name')]) }}
                 </h1>
                 <p class="tw-text-sm tw-mt-1 tw-mb-0" style="color: var(--aura-text-muted);">
-                    Overview of your sales, revenue, inventory &amp; daily operations
+                    {{ app()->getLocale() === 'bn' ? 'বিক্রয়, আয়, স্টক ও দৈনন্দিন ব্যবসার সারসংক্ষেপ' : 'Overview of your sales, revenue, inventory & daily operations' }}
                 </p>
             </div>
 
@@ -50,6 +50,36 @@
 
         @if (auth()->user()->can('dashboard.data'))
             @if ($is_admin)
+                @php $is_bn_home = app()->getLocale() === 'bn'; @endphp
+                {{-- Quick Actions & Low-Stock Alert Strip --}}
+                <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-mt-4">
+                    @can('sell.create')
+                        <a href="{{ action([\App\Http\Controllers\SellPosController::class, 'create']) }}" class="aura-primary-cta tw-h-9">
+                            <i class="fa fa-cash-register"></i> {{ $is_bn_home ? 'নতুন বিক্রয় (POS)' : 'New POS Sale' }}
+                        </a>
+                    @endcan
+                    @can('purchase.create')
+                        <a href="{{ action([\App\Http\Controllers\PurchaseController::class, 'create']) }}" class="aura-glass-btn tw-h-9">
+                            <i class="fa fa-arrow-circle-down text-primary"></i> {{ $is_bn_home ? 'নতুন ক্রয়' : 'New Purchase' }}
+                        </a>
+                    @endcan
+                    @can('product.create')
+                        <a href="{{ action([\App\Http\Controllers\ProductController::class, 'create']) }}" class="aura-glass-btn tw-h-9">
+                            <i class="fa fa-plus-circle text-success"></i> {{ $is_bn_home ? 'পণ্য যোগ করুন' : 'Add Product' }}
+                        </a>
+                    @endcan
+                    @can('expense.add')
+                        <a href="{{ action([\App\Http\Controllers\ExpenseController::class, 'create']) }}" class="aura-glass-btn tw-h-9">
+                            <i class="fa fa-minus-circle text-warning"></i> {{ $is_bn_home ? 'খরচ যোগ' : 'Add Expense' }}
+                        </a>
+                    @endcan
+                    <a href="#stock_alert_table" class="aura-glass-btn tw-h-9" style="margin-left: auto;">
+                        <i class="fa fa-exclamation-triangle text-warning"></i>
+                        <span>{{ $is_bn_home ? 'কম স্টক' : 'Low Stock' }}:</span>
+                        <span class="label label-warning low_stock_badge_count">0</span>
+                    </a>
+                </div>
+
                 <!-- Row 1: Primary Revenue & Sales KPI Sparkline Cards -->
                 <div class="aura-kpi-grid aura-kpi-grid--4 tw-mt-4 sm:tw-mt-6">
                     <!-- Total Sell -->
@@ -1006,7 +1036,7 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/home.js?v=' . $asset_v . '_3') }}"></script>
+    <script src="{{ asset('js/home.js?v=' . $asset_v . '_4') }}"></script>
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     @includeIf('sales_order.common_js')
     @includeIf('purchase_order.common_js')

@@ -107,22 +107,45 @@
 
 
 <div class="col-md-12 col-sm-12 @if(!empty($for_pdf)) width-100 @endif">
+	@php
+		$is_bn_ldg = app()->getLocale() === 'bn';
+		$ldg_due_current = 0; $ldg_due_30 = 0; $ldg_due_60 = 0; $ldg_due_90 = 0; $ldg_due_over90 = 0;
+		foreach (($ledger_details['ledger'] ?? []) as $ld) {
+			if (!empty($ld['transaction_type']) && in_array($ld['transaction_type'], ['sell', 'purchase', 'opening_balance']) && !empty($ld['total_due']) && $ld['total_due'] > 0) {
+				$days = !empty($ld['date']) ? \Carbon::parse($ld['date'])->diffInDays(\Carbon::now()) : 0;
+				if ($days <= 0) $ldg_due_current += (float) $ld['total_due'];
+				elseif ($days <= 30) $ldg_due_30 += (float) $ld['total_due'];
+				elseif ($days <= 60) $ldg_due_60 += (float) $ld['total_due'];
+				elseif ($days <= 90) $ldg_due_90 += (float) $ld['total_due'];
+				else $ldg_due_over90 += (float) $ld['total_due'];
+			}
+		}
+	@endphp
+	@if(empty($for_pdf) && ($ldg_due_current + $ldg_due_30 + $ldg_due_60 + $ldg_due_90 + $ldg_due_over90) > 0)
+	<div class="tw-flex tw-flex-wrap tw-gap-2 tw-mb-3 tw-justify-center">
+		<span class="label label-default tw-px-3 tw-py-1.5">{{ $is_bn_ldg ? 'চলতি' : 'Current' }}: @format_currency($ldg_due_current)</span>
+		<span class="label label-info tw-px-3 tw-py-1.5">{{ $is_bn_ldg ? '১-৩০ দিন' : '1-30d' }}: @format_currency($ldg_due_30)</span>
+		<span class="label label-warning tw-px-3 tw-py-1.5">{{ $is_bn_ldg ? '৩১-৬০ দিন' : '31-60d' }}: @format_currency($ldg_due_60)</span>
+		<span class="label label-warning tw-px-3 tw-py-1.5">{{ $is_bn_ldg ? '৬১-৯০ দিন' : '61-90d' }}: @format_currency($ldg_due_90)</span>
+		<span class="label label-danger tw-px-3 tw-py-1.5">{{ $is_bn_ldg ? '৯০+ দিন' : '90+d' }}: @format_currency($ldg_due_over90)</span>
+	</div>
+	@endif
 	<p class="text-center" style="text-align: center;"><strong>@lang('lang_v1.ledger_table_heading', ['start_date' => $ledger_details['start_date'], 'end_date' => $ledger_details['end_date']])</strong></p>
 	<div class="table-responsive">
 	<table class="table table-striped @if(!empty($for_pdf)) table-pdf td-border @endif" id="ledger_table">
 		<thead>
 			<tr class="row-border blue-heading">
-				<th width="18%" class="text-center">@lang('lang_v1.date')</th>
+				<th width="16%" class="text-center">@lang('lang_v1.date')</th>
 				<th width="9%" class="text-center">@lang('purchase.ref_no')</th>
 				<th width="8%" class="text-center">@lang('lang_v1.type')</th>
-				<th width="10%" class="text-center">@lang('sale.location')</th>
-				<th width="5%" class="text-center">@lang('sale.payment_status')</th>
+				<th width="9%" class="text-center">@lang('sale.location')</th>
+				<th width="6%" class="text-center">@lang('sale.payment_status')</th>
 				{{--<th width="10%" class="text-center">@lang('sale.total')</th>--}}
 				<th width="10%" class="text-center">@lang('account.debit')</th>
 				<th width="10%" class="text-center">@lang('account.credit')</th>
-				{{-- <th width="10%" class="text-center summary_hidden">@lang('lang_v1.balance')</th> --}}
-				<th width="5%" class="text-center">@lang('lang_v1.payment_method')</th>
-				<th width="15%" class="text-center">@lang('report.others')</th>
+				<th width="11%" class="text-center">@lang('lang_v1.balance')</th>
+				<th width="7%" class="text-center">@lang('lang_v1.payment_method')</th>
+				<th width="14%" class="text-center">@lang('report.others')</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -141,7 +164,7 @@
 					{{--<td class="ws-nowrap align-right">@if($data['total'] !== '') @format_currency($data['total']) @endif</td>--}}
 					<td class="ws-nowrap align-right">@if($data['debit'] != '') @format_currency($data['debit']) @endif</td>
 					<td class="ws-nowrap align-right">@if($data['credit'] != '') @format_currency($data['credit']) @endif</td>
-					{{--<td class="ws-nowrap align-right summary_hidden">{{$data['balance']}}</td>--}}
+					<td class="ws-nowrap align-right"><strong>{{$data['balance'] ?? ''}}</strong></td>
 					<td>{{$data['payment_method']}}</td>
 					<td>
 						{!! $data['others'] !!}

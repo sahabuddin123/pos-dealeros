@@ -102,6 +102,49 @@ $(document).ready(function () {
         }
     });
 
+    // Disable Export/Print/Pagination when DataTable has 0 rows + show Onboarding CTAs for empty Contacts
+    $(document).on('draw.dt', function (e, settings) {
+        if (!settings || !settings.oInstance) return;
+        var api = new $.fn.dataTable.Api(settings);
+        var $wrapper = $(api.table().container());
+        var rowCount = api.rows({ filter: 'applied' }).count();
+        var isEmpty = rowCount === 0;
+
+        $wrapper.find('.dt-buttons .dt-button').prop('disabled', isEmpty).toggleClass('disabled', isEmpty).css({
+            opacity: isEmpty ? 0.45 : '',
+            'pointer-events': isEmpty ? 'none' : ''
+        });
+        $wrapper.find('.dataTables_paginate .paginate_button').toggleClass('disabled', isEmpty).css({
+            'pointer-events': isEmpty ? 'none' : ''
+        });
+
+        var $tbl = $(api.table().node());
+        if (isEmpty && $tbl.attr('id') === 'contact_table' && api.page.info().recordsTotal === 0) {
+            var addUrl = $tbl.data('add-url');
+            var importUrl = $tbl.data('import-url');
+            var cType = $tbl.data('contact-type') || 'supplier';
+            var isBn = (document.documentElement.getAttribute('lang') || 'en').toLowerCase() === 'bn';
+            var addLabel = cType === 'supplier'
+                ? (isBn ? 'প্রথম সরবরাহকারী যোগ করুন' : 'Add First Supplier')
+                : (isBn ? 'প্রথম ক্রেতা যোগ করুন' : 'Add First Customer');
+            var importLabel = isBn ? 'Excel থেকে আমদানি' : 'Import from Excel';
+            var $emptyCell = $tbl.find('td.dataTables_empty');
+            if ($emptyCell.length && addUrl) {
+                $emptyCell.html(
+                    '<div class="tw-py-6 tw-flex tw-flex-col tw-items-center tw-gap-3">' +
+                        '<div class="tw-text-sm tw-font-medium" style="color: var(--aura-text-muted);">' +
+                            (isBn ? 'এখনও কোনো তথ্য যোগ করা হয়নি' : 'No records yet') +
+                        '</div>' +
+                        '<div class="tw-flex tw-flex-wrap tw-justify-center tw-gap-2">' +
+                            '<a href="#" class="btn btn-primary btn-sm btn-modal" data-href="' + addUrl + '" data-container=".contact_modal"><i class="fa fa-plus"></i> ' + addLabel + '</a>' +
+                            (importUrl ? '<a href="' + importUrl + '" class="btn btn-default btn-sm"><i class="fa fa-file-excel"></i> ' + importLabel + '</a>' : '') +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+        }
+    });
+
     $.ajaxSetup({
         beforeSend: function (jqXHR, settings) {
             if (!__is_online()) {

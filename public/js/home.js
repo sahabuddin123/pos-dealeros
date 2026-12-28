@@ -256,6 +256,7 @@ function update_statistics(start, end) {
             $('.net').html(__currency_trans_from_en(data.net, true));
             $('.stock_value_by_pp').html(__currency_trans_from_en(data.stock_value_by_pp || 0, true));
             $('.stock_value_by_sp').html(__currency_trans_from_en(data.stock_value_by_sp || 0, true));
+            $('.low_stock_badge_count').text(data.low_stock_count || 0);
 
             setKpiZeroState('.total_purchase', data.total_purchase);
             setKpiZeroState('.purchase_due', data.purchase_due);

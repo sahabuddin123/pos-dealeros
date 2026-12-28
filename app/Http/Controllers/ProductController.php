@@ -277,9 +277,18 @@ class ProductController extends Controller
                 })
                 ->editColumn('current_stock', function ($row) {
                     if ($row->enable_stock) {
+                        $rawStock = (float) ($row->current_stock ?? 0);
+                        $alertQty = (float) ($row->alert_quantity ?? 0);
                         $stock = $this->productUtil->num_f($row->current_stock, false, null, true);
+                        $isBn = app()->getLocale() === 'bn';
+                        $badge = '';
+                        if ($rawStock <= 0) {
+                            $badge = ' <span class="label label-danger tw-ml-1">' . ($isBn ? 'স্টক শেষ' : 'Out of Stock') . '</span>';
+                        } elseif ($alertQty > 0 && $rawStock <= $alertQty) {
+                            $badge = ' <span class="label label-warning tw-ml-1">' . ($isBn ? 'কম স্টক' : 'Low Stock') . '</span>';
+                        }
 
-                        return '<span data-is_quantity="true" class="current_stock" data-orig-value="'.$stock.'" data-unit="'.$row->unit.'" >'.$stock.'</span> '.$row->unit;
+                        return '<span data-is_quantity="true" class="current_stock" data-orig-value="'.$stock.'" data-unit="'.$row->unit.'" >'.$stock.'</span> '.$row->unit.$badge;
                     } else {
                         return '--';
                     }

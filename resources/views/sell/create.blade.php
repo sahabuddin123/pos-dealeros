@@ -72,6 +72,7 @@
 					@if(count($price_groups) > 1)
 						<div class="col-sm-4">
 							<div class="form-group">
+								{!! Form::label('price_group', __('lang_v1.price_group') . ':') !!}
 								<div class="input-group">
 									<span class="input-group-addon">
 										<i class="fas fa-money-bill-alt"></i>
@@ -225,7 +226,7 @@
 					<div class="@if(!empty($commission_agent)) col-sm-3 @else col-sm-4 @endif">
 						<div class="form-group">
 							{!! Form::label('status', __('sale.status') . ':*') !!}
-							{!! Form::select('status', $statuses, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
+							{!! Form::select('status', $statuses, 'final', ['class' => 'form-control select2', 'placeholder' => __('messages.please_select'), 'required']); !!}
 						</div>
 					</div>
 				@endif
