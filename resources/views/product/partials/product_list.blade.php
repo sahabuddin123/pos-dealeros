@@ -41,7 +41,7 @@
     <tfoot>
         <tr>
             <td colspan="{{$colspan}}">
-            <div style="display: flex; width: 100%;">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; width: 100%;">
                 @can('product.delete')
                     {!! Form::open(['url' => action([\App\Http\Controllers\ProductController::class, 'massDestroy']), 'method' => 'post', 'id' => 'mass_delete_form' ]) !!}
                     {!! Form::hidden('selected_rows', null, ['id' => 'selected_rows']); !!}

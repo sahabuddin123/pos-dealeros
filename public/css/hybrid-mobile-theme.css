@@ -686,28 +686,146 @@ html.aura-dark {
   }
 
   body.lockscreen #product_list_body {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
     padding: 4px !important;
   }
 
-  body.lockscreen #product_list_body > div {
+  body.lockscreen #product_list_items {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  body.lockscreen #product_list_body > .pos-product-col,
+  body.lockscreen #product_list_items > .pos-product-col {
     width: 100% !important;
     max-width: 100% !important;
+    flex: none !important;
     padding: 0 !important;
     margin: 0 !important;
     float: none !important;
+    display: flex !important;
   }
 
-  body.lockscreen #product_list_body .product_box {
+  body.lockscreen #product_list_body .product_box,
+  body.lockscreen #product_list_items .product_box {
     background: var(--hm-surface) !important;
     border: 1px solid var(--hm-border) !important;
     border-radius: 16px !important;
     padding: 10px !important;
     box-shadow: var(--hm-shadow-card) !important;
     height: 100% !important;
+    width: 100% !important;
+    min-height: 150px !important;
     margin: 0 !important;
+  }
+
+  /* Fix Products & Report DataTable mobile overflow + clipping at 390px */
+  .table-responsive,
+  .dataTables_wrapper,
+  .dataTables_scroll,
+  .dataTables_scrollBody {
+    overflow-x: visible !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border: 0 !important;
+  }
+
+  .dataTables_scrollHead {
+    display: none !important;
+  }
+
+  #product_table,
+  #contact_table,
+  #product_table > thead,
+  #contact_table > thead,
+  #product_table > tbody,
+  #contact_table > tbody,
+  #product_table > tfoot,
+  #contact_table > tfoot {
+    max-width: 100% !important;
+  }
+
+  #product_table,
+  #contact_table {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #product_table > thead,
+  #contact_table > thead {
+    display: none !important;
+  }
+
+  #product_table > tbody,
+  #contact_table > tbody {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  #product_table > tbody > tr,
+  #contact_table > tbody > tr {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    background: var(--hm-surface) !important;
+    border: 1px solid var(--hm-border) !important;
+    border-radius: 16px !important;
+    padding: 12px 14px !important;
+    box-shadow: var(--hm-shadow-card) !important;
+    overflow: visible !important;
+  }
+
+  #product_table > tbody > tr > td:not(.dataTables_empty),
+  #contact_table > tbody > tr > td:not(.dataTables_empty) {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    position: static !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-bottom: 1px dashed var(--hm-border) !important;
+    padding: 6px 0 !important;
+    text-align: right !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  #product_table > tbody > tr > td:last-child,
+  #contact_table > tbody > tr > td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  #product_table > tbody > tr > td[data-label]::before,
+  #contact_table > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--hm-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  #product_table > tfoot,
+  #product_table > tfoot > tr,
+  #product_table > tfoot > tr > td {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px 0 !important;
+    border: 0 !important;
   }
 
   body.lockscreen .pos-form-actions {
@@ -784,10 +902,12 @@ html.aura-dark {
     margin: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    transform: none !important;
   }
 
   #modal_payment .modal-content,
