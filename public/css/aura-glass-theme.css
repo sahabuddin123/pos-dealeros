@@ -2357,14 +2357,103 @@ html.aura-dark .close {
     display: flex !important;
   }
 
-  /* Card-style rows on mobile for primary list tables */
+  /* Contain DataTables wrappers strictly within mobile viewport */
+  .tw-flow-root > .tw-overflow-x-auto {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    overflow-x: visible !important;
+  }
+
+  .tw-flow-root .tw-inline-block.tw-min-w-full {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .dataTables_wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .dataTables_wrapper > .row {
+    margin: 0 0 12px 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-align: center !important;
+  }
+
+  .dataTables_wrapper > .row > [class*="col-"] {
+    width: 100% !important;
+    float: none !important;
+    padding: 0 !important;
+  }
+
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_length {
+    float: none !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  .dataTables_wrapper .dataTables_filter label {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_paginate {
+    float: none !important;
+    text-align: center !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+
+  /* Hide cloned scroll header and unclamp table width on card tables */
+  .dataTables_scrollHead {
+    display: none !important;
+  }
+
+  .dataTables_scrollBody {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  .dataTables_scrollBody > table.dataTable {
+    width: 100% !important;
+  }
+
+  /* Card-style rows on mobile for primary list & dashboard tables */
   #product_table,
   #contact_table,
   #sell_table,
   #purchase_table,
   #expense_table,
   #stock_transfer_table,
-  #stock_adjustment_table {
+  #stock_adjustment_table,
+  #sales_order_table,
+  #shipments_table,
+  #stock_alert_table,
+  #stock_expiry_alert_table,
+  #sales_payment_dues_table,
+  #purchase_payment_dues_table,
+  #purchase_order_table,
+  #purchase_requisition_table,
+  #cash_flow_table {
+    width: 100% !important;
     border: 0 !important;
     background: transparent !important;
   }
@@ -2375,7 +2464,16 @@ html.aura-dark .close {
   #purchase_table > thead,
   #expense_table > thead,
   #stock_transfer_table > thead,
-  #stock_adjustment_table > thead {
+  #stock_adjustment_table > thead,
+  #sales_order_table > thead,
+  #shipments_table > thead,
+  #stock_alert_table > thead,
+  #stock_expiry_alert_table > thead,
+  #sales_payment_dues_table > thead,
+  #purchase_payment_dues_table > thead,
+  #purchase_order_table > thead,
+  #purchase_requisition_table > thead,
+  #cash_flow_table > thead {
     display: none !important;
   }
 
@@ -2385,7 +2483,16 @@ html.aura-dark .close {
   #purchase_table > tbody,
   #expense_table > tbody,
   #stock_transfer_table > tbody,
-  #stock_adjustment_table > tbody {
+  #stock_adjustment_table > tbody,
+  #sales_order_table > tbody,
+  #shipments_table > tbody,
+  #stock_alert_table > tbody,
+  #stock_expiry_alert_table > tbody,
+  #sales_payment_dues_table > tbody,
+  #purchase_payment_dues_table > tbody,
+  #purchase_order_table > tbody,
+  #purchase_requisition_table > tbody,
+  #cash_flow_table > tbody {
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
@@ -2397,7 +2504,16 @@ html.aura-dark .close {
   #purchase_table > tbody > tr,
   #expense_table > tbody > tr,
   #stock_transfer_table > tbody > tr,
-  #stock_adjustment_table > tbody > tr {
+  #stock_adjustment_table > tbody > tr,
+  #sales_order_table > tbody > tr,
+  #shipments_table > tbody > tr,
+  #stock_alert_table > tbody > tr,
+  #stock_expiry_alert_table > tbody > tr,
+  #sales_payment_dues_table > tbody > tr,
+  #purchase_payment_dues_table > tbody > tr,
+  #purchase_order_table > tbody > tr,
+  #purchase_requisition_table > tbody > tr,
+  #cash_flow_table > tbody > tr {
     display: block !important;
     background: var(--aura-glass-bg-strong, #ffffff) !important;
     border: 1px solid var(--aura-glass-border, rgba(148, 163, 184, 0.25)) !important;
@@ -2406,13 +2522,22 @@ html.aura-dark .close {
     box-shadow: var(--aura-shadow-card, 0 2px 8px rgba(15, 23, 42, 0.04)) !important;
   }
 
-  #product_table > tbody > tr > td,
-  #contact_table > tbody > tr > td,
-  #sell_table > tbody > tr > td,
-  #purchase_table > tbody > tr > td,
-  #expense_table > tbody > tr > td,
-  #stock_transfer_table > tbody > tr > td,
-  #stock_adjustment_table > tbody > tr > td {
+  #product_table > tbody > tr > td:not(.dataTables_empty),
+  #contact_table > tbody > tr > td:not(.dataTables_empty),
+  #sell_table > tbody > tr > td:not(.dataTables_empty),
+  #purchase_table > tbody > tr > td:not(.dataTables_empty),
+  #expense_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_transfer_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_adjustment_table > tbody > tr > td:not(.dataTables_empty),
+  #sales_order_table > tbody > tr > td:not(.dataTables_empty),
+  #shipments_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_alert_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_expiry_alert_table > tbody > tr > td:not(.dataTables_empty),
+  #sales_payment_dues_table > tbody > tr > td:not(.dataTables_empty),
+  #purchase_payment_dues_table > tbody > tr > td:not(.dataTables_empty),
+  #purchase_order_table > tbody > tr > td:not(.dataTables_empty),
+  #purchase_requisition_table > tbody > tr > td:not(.dataTables_empty),
+  #cash_flow_table > tbody > tr > td:not(.dataTables_empty) {
     display: flex !important;
     align-items: center;
     justify-content: space-between;
@@ -2430,7 +2555,16 @@ html.aura-dark .close {
   #purchase_table > tbody > tr > td:last-child,
   #expense_table > tbody > tr > td:last-child,
   #stock_transfer_table > tbody > tr > td:last-child,
-  #stock_adjustment_table > tbody > tr > td:last-child {
+  #stock_adjustment_table > tbody > tr > td:last-child,
+  #sales_order_table > tbody > tr > td:last-child,
+  #shipments_table > tbody > tr > td:last-child,
+  #stock_alert_table > tbody > tr > td:last-child,
+  #stock_expiry_alert_table > tbody > tr > td:last-child,
+  #sales_payment_dues_table > tbody > tr > td:last-child,
+  #purchase_payment_dues_table > tbody > tr > td:last-child,
+  #purchase_order_table > tbody > tr > td:last-child,
+  #purchase_requisition_table > tbody > tr > td:last-child,
+  #cash_flow_table > tbody > tr > td:last-child {
     border-bottom: 0 !important;
   }
 
@@ -2440,7 +2574,16 @@ html.aura-dark .close {
   #purchase_table > tbody > tr > td[data-label]::before,
   #expense_table > tbody > tr > td[data-label]::before,
   #stock_transfer_table > tbody > tr > td[data-label]::before,
-  #stock_adjustment_table > tbody > tr > td[data-label]::before {
+  #stock_adjustment_table > tbody > tr > td[data-label]::before,
+  #sales_order_table > tbody > tr > td[data-label]::before,
+  #shipments_table > tbody > tr > td[data-label]::before,
+  #stock_alert_table > tbody > tr > td[data-label]::before,
+  #stock_expiry_alert_table > tbody > tr > td[data-label]::before,
+  #sales_payment_dues_table > tbody > tr > td[data-label]::before,
+  #purchase_payment_dues_table > tbody > tr > td[data-label]::before,
+  #purchase_order_table > tbody > tr > td[data-label]::before,
+  #purchase_requisition_table > tbody > tr > td[data-label]::before,
+  #cash_flow_table > tbody > tr > td[data-label]::before {
     content: attr(data-label);
     font-size: 11px;
     font-weight: 600;
@@ -2449,13 +2592,10 @@ html.aura-dark .close {
     flex-shrink: 0;
   }
 
-  #product_table > tbody > tr > td.dataTables_empty,
-  #contact_table > tbody > tr > td.dataTables_empty,
-  #sell_table > tbody > tr > td.dataTables_empty,
-  #purchase_table > tbody > tr > td.dataTables_empty,
-  #expense_table > tbody > tr > td.dataTables_empty {
+  .dataTables_wrapper td.dataTables_empty {
     display: block !important;
     text-align: center !important;
+    width: 100% !important;
     border-bottom: 0 !important;
   }
 

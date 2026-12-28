@@ -132,7 +132,11 @@ $(document).ready(function () {
         // Mobile Card Labels & Sticky Action Column detection (P1 #11, #15)
         var headers = [];
         var actionColIdx = -1;
-        $tbl.find('thead tr:first th').each(function (idx) {
+        var $headerThs = $wrapper.find('.dataTables_scrollHead thead tr:first th');
+        if (!$headerThs.length) {
+            $headerThs = $tbl.find('thead tr:first th');
+        }
+        $headerThs.each(function (idx) {
             var $th = $(this);
             var txt = $th.text().replace(/\s+/g, ' ').trim();
             headers[idx] = txt;
@@ -167,7 +171,7 @@ $(document).ready(function () {
         // Mobile Overflow "⋯" menu for DataTable Export buttons (P1 #15)
         var $dtButtons = $wrapper.find('.dt-buttons');
         if ($dtButtons.length && !$dtButtons.siblings('.aura-dt-export-toggle').length) {
-            var toggleLabel = isBn ? '⋯ রপ্তানি / প্রিন্ট' : '⋯ Export / Print';
+            var toggleLabel = isBn ? 'রপ্তানি / প্রিন্ট' : 'Export / Print';
             var $toggleBtn = $('<button type="button" class="btn btn-default btn-xs aura-dt-export-toggle"><i class="fa fa-ellipsis-h"></i> ' + toggleLabel + '</button>');
             $toggleBtn.on('click', function (ev) {
                 ev.preventDefault();

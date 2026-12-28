@@ -38,9 +38,6 @@
                 <h2 class="tw-truncate">{{ app()->getLocale() === 'bn' ? 'হ্যালো, ' . Auth::user()->first_name : 'Hi, ' . Auth::user()->first_name }}</h2>
                 <p class="tw-truncate">{{ app()->getLocale() === 'bn' ? Session::get('business.name', config('app.name', 'Dealer OS')) . '-এ স্বাগতম' : 'Welcome back to ' . Session::get('business.name', config('app.name', 'Dealer OS')) }}</p>
             </div>
-            <div class="sm:tw-hidden tw-min-w-0 tw-max-w-[140px]">
-                <span class="tw-block tw-text-sm tw-font-bold tw-truncate" style="color: var(--aura-text);">{{ Session::get('business.name', config('app.name', 'Dealer OS')) }}</span>
-            </div>
         </div>
 
         {{-- Showing active package for SaaS Superadmin --}}
