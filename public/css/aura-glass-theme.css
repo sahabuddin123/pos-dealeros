@@ -1141,20 +1141,68 @@ label {
 /* ==========================================================================
    9. POS Screen Enhancements
    ========================================================================== */
-.pos_product_div .product_box {
+#add_pos_sell_form .box-body.pb-0,
+#edit_pos_sell_form .box-body.pb-0 {
+  padding: 10px 14px 10px 14px !important;
+}
+
+#add_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .form-control,
+#edit_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .form-control,
+#add_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .select2-selection--single,
+#edit_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .select2-selection--single {
+  height: 36px !important;
+  border-color: #cbd5e1;
+}
+
+#add_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .select2-selection__rendered,
+#edit_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .select2-selection__rendered {
+  line-height: 34px !important;
+}
+
+#add_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .input-group-addon,
+#add_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .input-group-btn .btn,
+#edit_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .input-group-addon,
+#edit_pos_sell_form .box-body.pb-0 > .row:not(:has(.pos_product_div)) .input-group-btn .btn {
+  height: 36px !important;
+}
+
+body.lockscreen #pos_table > tbody > tr.pos-empty-state-row,
+body.lockscreen #pos_table > tbody > tr.pos-empty-state-row:hover {
+  background: transparent !important;
+}
+
+.pos-sidebar-root {
   background: var(--aura-glass-bg) !important;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--aura-glass-border) !important;
+  border-radius: var(--aura-radius-xl) !important;
+  box-shadow: var(--aura-shadow-card) !important;
+  padding: 10px !important;
+}
+
+.pos_product_div .product_box,
+#product_list_body .product_box {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
   border-radius: 14px !important;
-  box-shadow: var(--aura-shadow-card);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   cursor: pointer;
 }
 
-.pos_product_div .product_box:hover {
+#product_list_body .product_box.product_out_of_stock {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-style: dashed !important;
+  border-color: #fecdd3 !important;
+  opacity: 1 !important;
+}
+
+.pos_product_div .product_box:hover,
+#product_list_body .product_box:hover {
   transform: translateY(-2px);
   border-color: var(--aura-primary) !important;
-  box-shadow: var(--aura-shadow-card-hover);
+  box-shadow: 0 10px 22px -6px rgba(43, 127, 255, 0.24) !important;
 }
 
 .pos-form-actions {
@@ -1162,6 +1210,18 @@ label {
   backdrop-filter: blur(20px);
   border-top: 1px solid var(--aura-glass-border) !important;
   box-shadow: 0 -8px 28px rgba(30, 41, 82, 0.08);
+}
+
+.pos-footer-secondary > button:not(.js-pos-cancel):not(.js-pos-delete) {
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.pos-footer-secondary > button:not(.js-pos-cancel):not(.js-pos-delete):hover {
+  background: rgba(43, 127, 255, 0.08);
 }
 
 /* ==========================================================================

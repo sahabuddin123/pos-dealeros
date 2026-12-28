@@ -27,10 +27,10 @@
     <input type="hidden" id="pos_redirect_url" value="{{ $pos_redirect_url }}">
     <div
         class="tw-flex tw-flex-col md:tw-flex-row tw-items-center tw-justify-between tw-shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] tw-bg-white tw-rounded-xl tw-mx-0 tw-mt-1 tw-mb-0 md:tw-mb-0" style="padding: 4px 12px !important; min-height: 0;">
-        <div class="tw-w-full md:tw-w-1/3">
-            <div class="tw-flex tw-items-center tw-gap-2">
-                <p><strong>@lang('sale.location'): &nbsp;</strong></p>
-                <div style="width: 28%">
+        <div class="tw-w-full md:tw-w-auto tw-flex-1 tw-min-w-0">
+            <div class="tw-flex tw-items-center tw-gap-2.5 tw-flex-wrap md:tw-flex-nowrap">
+                <p class="tw-m-0 tw-whitespace-nowrap tw-text-sm tw-text-slate-600"><strong>@lang('sale.location'):</strong></p>
+                <div class="tw-min-w-0" style="{{ count($business_locations) > 1 ? 'min-width: 150px; max-width: 220px;' : 'max-width: 260px;' }}">
                     @if (empty($transaction->location_id))
                         @if (count($business_locations) > 1)
                             {!! Form::select(
@@ -41,16 +41,20 @@
                                 $bl_attributes,
                             ) !!}
                         @else
-                            {{ $default_location->name }}
+                            <span class="tw-inline-block tw-truncate tw-font-semibold tw-text-sm tw-text-slate-800 tw-bg-slate-100/80 tw-px-2.5 tw-py-1 tw-rounded-lg" style="max-width: 240px;" title="{{ $default_location->name }}">
+                                {{ $default_location->name }}
+                            </span>
                         @endif
                     @else
-                    {{ $transaction->location->name }}
+                        <span class="tw-inline-block tw-truncate tw-font-semibold tw-text-sm tw-text-slate-800 tw-bg-slate-100/80 tw-px-2.5 tw-py-1 tw-rounded-lg" style="max-width: 240px;" title="{{ $transaction->location->name }}">
+                            {{ $transaction->location->name }}
+                        </span>
                     @endif
                 </div>
                 <div
-                    class="tw-hidden md:tw-flex tw-items-center tw-gap-1.5 tw-bg-[#646EE4] hover:tw-bg-[#414aac] tw-h-10 tw-px-3 tw-rounded-md">
+                    class="tw-hidden md:tw-flex tw-items-center tw-gap-1.5 tw-bg-[#646EE4] hover:tw-bg-[#414aac] tw-h-9 tw-px-3 tw-rounded-full tw-shadow-sm tw-flex-shrink-0">
                     <span class="curr_datetime text-white tw-font-semibold tw-text-xs tw-leading-none">{{ @format_datetime('now') }}</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-keyboard hover-q text-white tw-opacity-70 tw-cursor-pointer" width="14" height="14" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('sale_pos.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z"/><path d="M6 10l0 .01"/><path d="M10 10l0 .01"/><path d="M14 10l0 .01"/><path d="M18 10l0 .01"/><path d="M6 14l0 .01"/><path d="M18 14l0 .01"/><path d="M10 14l4 0"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-keyboard hover-q text-white tw-opacity-80 tw-cursor-pointer" width="14" height="14" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('sale_pos.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z"/><path d="M6 10l0 .01"/><path d="M10 10l0 .01"/><path d="M14 10l0 .01"/><path d="M18 10l0 .01"/><path d="M6 14l0 .01"/><path d="M18 14l0 .01"/><path d="M10 14l4 0"/></svg>
                 </div>
 
                 @if (empty($pos_settings['hide_product_suggestion']))

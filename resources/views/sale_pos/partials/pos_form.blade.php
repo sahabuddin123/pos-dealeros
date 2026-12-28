@@ -1,5 +1,5 @@
 <div class="row">
-	<div class="col-md-4">
+	<div class="col-md-5">
 		<div class="form-group">
 			<div class="input-group">
 				<span class="input-group-addon">
@@ -29,7 +29,7 @@
 			<small class="text-danger hide contact_due_text"><strong>@lang('account.customer_due'):</strong> <span></span></small>
 		</div>
 	</div>
-	<div class="col-md-8">
+	<div class="col-md-7">
 		<div class="form-group">
 			<div class="input-group">
 				<div class="input-group-btn">
@@ -245,14 +245,14 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr class="pos-empty-state-row">
-					<td colspan="100" class="!tw-border-0 !tw-p-0">
-						<div class="tw-flex tw-flex-col tw-items-center tw-justify-center tw-text-center tw-py-10 md:tw-py-14 tw-px-6 tw-gap-3">
-							<div class="tw-w-16 tw-h-16 tw-rounded-full tw-bg-slate-100 tw-flex tw-items-center tw-justify-center tw-text-slate-400">
-								<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
+				<tr class="pos-empty-state-row" style="background: transparent !important;">
+					<td colspan="100" class="!tw-border-0 !tw-p-0" style="background: transparent !important;">
+						<div class="pos-empty-cart-box tw-flex tw-flex-col tw-items-center tw-justify-center tw-text-center tw-px-6 tw-gap-3" style="min-height: calc(100vh - 305px);">
+							<div class="tw-w-16 tw-h-16 tw-rounded-2xl tw-bg-blue-50/90 tw-border tw-border-blue-100 tw-flex tw-items-center tw-justify-center tw-text-blue-500 tw-shadow-sm">
+								<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
 							</div>
-							<div class="tw-text-[15px] tw-font-semibold tw-text-slate-600">@lang('lang_v1.cart_is_empty')</div>
-							<div class="tw-text-[13px] tw-text-slate-400 tw-leading-relaxed tw-max-w-sm">@lang('lang_v1.cart_is_empty_hint')</div>
+							<div class="tw-text-[15px] tw-font-bold tw-text-slate-700">@lang('lang_v1.cart_is_empty')</div>
+							<div class="tw-text-[13px] tw-text-slate-500 tw-leading-relaxed tw-max-w-sm">@lang('lang_v1.cart_is_empty_hint')</div>
 						</div>
 					</td>
 				</tr>

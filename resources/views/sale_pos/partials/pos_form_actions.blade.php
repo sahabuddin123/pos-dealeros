@@ -3,9 +3,9 @@
 @endphp
 <div class="row" style="margin:0;">
     <div
-        class="pos-form-actions tw-fixed tw-bottom-0 tw-left-0 tw-right-0 tw-w-full tw-z-[1000] !tw-mt-0 tw-bg-[#f8fafc] tw-border-t-0 tw-shadow-[0_-2px_10px_rgba(0,0,0,0.06)] tw-rounded-tl-xl tw-rounded-tr-xl">
+        class="pos-form-actions tw-fixed tw-bottom-0 tw-left-0 tw-right-0 tw-w-full tw-z-[1000] !tw-mt-0 tw-bg-white/90 tw-border-t tw-border-slate-200/80 tw-shadow-[0_-6px_24px_rgba(15,23,42,0.08)] tw-rounded-tl-2xl tw-rounded-tr-2xl">
         <div
-            class="tw-flex tw-items-center tw-justify-between tw-flex-col sm:tw-flex-row md:tw-flex-row lg:tw-flex-row xl:tw-flex-row tw-gap-2 tw-overflow-x-auto tw-w-full tw-px-4 tw-py-[6px] tw-min-h-[52px]">
+            class="tw-flex tw-items-center tw-justify-between tw-flex-col sm:tw-flex-row md:tw-flex-row lg:tw-flex-row xl:tw-flex-row tw-gap-2 tw-overflow-x-auto tw-w-full tw-px-4 tw-py-2 tw-min-h-[58px]">
 
             <div class="!tw-w-full md:!tw-w-none !tw-flex md:!tw-hidden !tw-flex-row !tw-items-center !tw-gap-3">
                 @if (empty($edit))
@@ -37,11 +37,12 @@
                 <div class="!tw-hidden md:!tw-flex md:tw-items-center md:tw-gap-3">
                     @if (empty($edit))
                         <button type="button"
-                            class="tw-leading-none tw-whitespace-nowrap tw-font-bold tw-text-red-600 tw-cursor-pointer tw-text-xs md:tw-text-sm tw-bg-white tw-border-2 tw-border-red-400 tw-p-2 tw-rounded-md tw-w-[8.5rem] tw-flex tw-flex-row tw-items-center tw-justify-center tw-gap-1 active:tw-scale-95 tw-transition-transform js-pos-cancel"> <i
-                                class="fas fa-window-close"></i> @lang('sale.cancel')</button>
+                            class="tw-leading-none tw-whitespace-nowrap tw-font-semibold tw-text-rose-600 tw-cursor-pointer tw-text-xs md:tw-text-sm tw-bg-rose-50 hover:tw-bg-rose-100 tw-border tw-border-rose-200 tw-px-4 tw-h-10 tw-rounded-xl tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5 active:tw-scale-95 tw-transition-all js-pos-cancel"
+                            style="background:#fff1f2; color:#e11d48; border-color:#fecdd3;"> <i
+                                class="fas fa-times-circle"></i> @lang('sale.cancel')</button>
                     @else
                         <button type="button"
-                            class="tw-leading-none tw-whitespace-nowrap tw-font-bold tw-text-white tw-cursor-pointer tw-text-xs md:tw-text-sm tw-bg-red-600 tw-p-2 tw-rounded-md tw-w-[8.5rem] tw-flex tw-flex-row tw-items-center tw-justify-center tw-gap-1 hide active:tw-scale-95 tw-transition-transform js-pos-delete"
+                            class="tw-leading-none tw-whitespace-nowrap tw-font-semibold tw-text-white tw-cursor-pointer tw-text-xs md:tw-text-sm tw-bg-rose-600 tw-px-4 tw-h-10 tw-rounded-xl tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5 hide active:tw-scale-95 tw-transition-all js-pos-delete"
                             @if (!empty($only_payment)) disabled @endif> <i
                                 class="fas fa-trash-alt"></i> @lang('messages.delete')</button>
                     @endif
@@ -98,14 +99,16 @@
                     <span class="pos-footer-divider tw-inline-block tw-w-px tw-h-7 tw-bg-[#e2e8f0] tw-flex-shrink-0 tw-self-center tw-rounded-[1px] tw-mx-1"></span>
                     @if (!Gate::check('disable_pay_checkout') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
                         <button type="button"
-                            class="pos-finalize tw-leading-none tw-whitespace-nowrap tw-flex tw-flex-row tw-items-center tw-justify-center tw-gap-1 tw-font-bold tw-text-white tw-cursor-pointer tw-text-xs md:tw-text-sm tw-bg-[#001F3E] tw-rounded-md tw-p-2 tw-w-[8.5rem] no-print @if ($pos_settings['disable_pay_checkout'] != 0) hide @endif"
+                            class="pos-finalize tw-leading-none tw-whitespace-nowrap tw-flex tw-flex-row tw-items-center tw-justify-center tw-gap-1.5 tw-font-bold tw-text-white tw-cursor-pointer tw-text-xs md:tw-text-sm tw-rounded-xl tw-px-5 tw-h-10 tw-shadow-sm active:tw-scale-95 tw-transition-all no-print @if ($pos_settings['disable_pay_checkout'] != 0) hide @endif"
+                            style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);"
                             title="@lang('lang_v1.tooltip_checkout_multi_pay')"><i class="fas fa-money-check-alt"
                                 aria-hidden="true"></i> @lang('lang_v1.checkout_multi_pay') </button>
                     @endif
 
                     @if (!Gate::check('disable_express_checkout') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
                         <button type="button"
-                            class="tw-leading-none tw-whitespace-nowrap tw-font-bold tw-text-white tw-cursor-pointer tw-text-xs md:tw-text-sm tw-bg-[rgb(40,183,123)] tw-p-2 tw-rounded-md tw-w-[8.5rem] tw-flex tw-flex-row tw-items-center tw-justify-center tw-gap-1 active:tw-scale-95 tw-transition-transform no-print @if ($pos_settings['disable_express_checkout'] != 0 || !array_key_exists('cash', $payment_types)) hide @endif pos-express-finalize"
+                            class="tw-leading-none tw-whitespace-nowrap tw-font-bold tw-text-white tw-cursor-pointer tw-text-xs md:tw-text-sm tw-px-5 tw-h-10 tw-rounded-xl tw-shadow-sm tw-flex tw-flex-row tw-items-center tw-justify-center tw-gap-1.5 active:tw-scale-95 tw-transition-all no-print @if ($pos_settings['disable_express_checkout'] != 0 || !array_key_exists('cash', $payment_types)) hide @endif pos-express-finalize"
+                            style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);"
                             data-pay_method="cash" title="@lang('tooltip.express_checkout')"> <i class="fas fa-money-bill-alt"
                                 aria-hidden="true"></i> @lang('lang_v1.express_checkout_cash')</button>
                     @endif
