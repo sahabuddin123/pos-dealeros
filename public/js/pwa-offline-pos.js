@@ -1597,4 +1597,70 @@
     openQueueModal: openQueueModal,
     updateStatusUI: updateStatusUI
   };
+
+  // Phase 5: Mobile Pull-to-Refresh & Subtle Touch Haptics (<= 991px)
+  $(function () {
+    if (window.matchMedia && !window.matchMedia('(max-width: 991px)').matches) {
+      return;
+    }
+
+    $(document).on('click', '.aura-mbnav-item, .aura-mbnav-fab, .hm-service-tile', function () {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(8); } catch (e) {}
+      }
+    });
+
+    var startY = 0;
+    var pulling = false;
+    var triggered = false;
+    var $pill = $('<div id="hm_pull_refresh_pill" class="hm-pull-refresh-pill" style="display:none;"><i class="fa fa-sync"></i> <span>' + t('Pull to refresh…', 'রিফ্রেশ করতে টানুন…') + '</span></div>');
+    $('body').append($pill);
+
+    function topScrollY() {
+      var sc = document.getElementById('scrollable-container');
+      var elTop = sc ? sc.scrollTop : 0;
+      return Math.max(window.scrollY || 0, elTop);
+    }
+
+    document.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if ($('.modal.in, .modal.show').length) return;
+      if (topScrollY() <= 2) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+        triggered = false;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+      if (!pulling || !e.touches || e.touches.length !== 1) return;
+      var dy = e.touches[0].clientY - startY;
+      if (dy > 38 && topScrollY() <= 2) {
+        $pill.show();
+        if (dy >= 84) {
+          triggered = true;
+          $pill.addClass('is-ready').find('span').text(t('Release to refresh', 'রিফ্রেশ করতে ছেড়ে দিন'));
+        } else {
+          triggered = false;
+          $pill.removeClass('is-ready').find('span').text(t('Pull to refresh…', 'রিফ্রেশ করতে টানুন…'));
+        }
+      } else if (dy < 0) {
+        pulling = false;
+        $pill.hide();
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', function () {
+      if (pulling && triggered && navigator.onLine) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(12); } catch (e) {}
+        }
+        $pill.find('i').addClass('fa-spin');
+        window.location.reload();
+      } else {
+        $pill.hide().removeClass('is-ready');
+      }
+      pulling = false;
+    }, { passive: true });
+  });
 })(window, window.jQuery);

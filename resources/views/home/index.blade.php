@@ -101,7 +101,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="total_sell aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--up">↑ Sales Revenue</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--up">{{ app()->getLocale() === 'bn' ? '↑ বিক্রয় আয়' : '↑ Sales Revenue' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <defs>
@@ -131,7 +131,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="net aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--up">↑ Net Earnings</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--up">{{ app()->getLocale() === 'bn' ? '↑ নিট আয়' : '↑ Net Earnings' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <defs>
@@ -162,7 +162,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="invoice_due aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--warn">Receivables</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--warn">{{ app()->getLocale() === 'bn' ? 'বকেয়া আদায়' : 'Receivables' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <defs>
@@ -198,7 +198,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="total_sell_return aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--down">↓ Returns</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--down">{{ app()->getLocale() === 'bn' ? '↓ বিক্রয় ফেরত' : '↓ Returns' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <defs>
@@ -231,7 +231,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="total_purchase aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--info">Stock In</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--info">{{ app()->getLocale() === 'bn' ? 'ক্রয় ও স্টক' : 'Stock In' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <path d="M2 29 C20 26, 30 16, 46 19 C58 22, 66 9, 78 6 L78 36 L2 36 Z" fill="url(#spBlue1)"/>
@@ -256,7 +256,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="purchase_due aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--warn">Payables</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--warn">{{ app()->getLocale() === 'bn' ? 'সরবরাহকারী দেনা' : 'Payables' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <path d="M2 25 C16 18, 28 27, 44 21 C56 16, 66 14, 78 10 L78 36 L2 36 Z" fill="url(#spAmber1)"/>
@@ -286,7 +286,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="total_purchase_return aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--down">Vendor Returns</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--down">{{ app()->getLocale() === 'bn' ? 'ক্রয় ফেরত' : 'Vendor Returns' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <path d="M2 27 C18 23, 30 15, 44 21 C58 26, 66 13, 78 9 L78 36 L2 36 Z" fill="url(#spRose1)"/>
@@ -310,7 +310,7 @@
                         <div class="aura-kpi-body">
                             <div class="tw-min-w-0">
                                 <p class="total_expense aura-kpi-value tw-truncate"></p>
-                                <span class="aura-kpi-sub aura-kpi-sub--down">Operating Cost</span>
+                                <span class="aura-kpi-sub aura-kpi-sub--down">{{ app()->getLocale() === 'bn' ? 'পরিচালন খরচ' : 'Operating Cost' }}</span>
                             </div>
                             <svg class="aura-sparkline" viewBox="0 0 80 36" fill="none" aria-hidden="true">
                                 <path d="M2 29 C16 20, 26 24, 40 17 C54 10, 64 19, 78 12 L78 36 L2 36 Z" fill="url(#spRose1)"/>

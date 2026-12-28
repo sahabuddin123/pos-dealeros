@@ -6,8 +6,8 @@
     $is_home = ($seg1 === 'home' || empty($seg1));
     $is_products = ($seg1 === 'products' || $seg1 === 'brands' || $seg1 === 'categories' || $seg1 === 'units' || $seg1 === 'warranties');
     $is_pos = ($seg1 === 'pos' || $seg1 === 'sells');
-    $is_reports = ($seg1 === 'reports' || ($seg1 === 'mobile' && $seg2 === 'reports'));
-    $is_menu = ($seg1 === 'mobile' && $seg2 === 'menu');
+    $is_reports = ($seg1 === 'reports' || ($seg1 === 'mobile' && ($seg2 === 'reports' || $seg2 === 'analytics')));
+    $is_menu = ($seg1 === 'mobile' && in_array($seg2, ['menu', 'sync', 'notifications', 'profile', 'service-jobs', 'warranty-claims', 'setup-wizard', 'security-lock']));
 @endphp
 <nav class="aura-mobile-bottom-nav no-print lg:tw-hidden" aria-label="Mobile Navigation">
     <a href="{{ route('home') }}" class="aura-mbnav-item {{ $is_home ? 'is-active' : '' }}">
