@@ -51,7 +51,7 @@
         @if (auth()->user()->can('dashboard.data'))
             @if ($is_admin)
                 <!-- Row 1: Primary Revenue & Sales KPI Sparkline Cards -->
-                <div class="tw-grid tw-grid-cols-2 tw-gap-3 tw-mt-4 sm:tw-mt-6 xl:tw-grid-cols-4 sm:tw-gap-5">
+                <div class="aura-kpi-grid aura-kpi-grid--4 tw-mt-4 sm:tw-mt-6">
                     <!-- Total Sell -->
                     <div class="aura-kpi-card">
                         <div class="aura-kpi-header">
@@ -182,7 +182,7 @@
                 </div>
 
                 <!-- Row 2: Purchases & Expenses KPI Sparkline Cards -->
-                <div class="tw-grid tw-grid-cols-2 tw-gap-3 tw-mt-3 sm:tw-mt-5 xl:tw-grid-cols-4 sm:tw-gap-5">
+                <div class="aura-kpi-grid aura-kpi-grid--4 tw-mt-3 sm:tw-mt-5">
                     <!-- Total Purchase -->
                     <div class="aura-kpi-card">
                         <div class="aura-kpi-header">
@@ -288,7 +288,7 @@
                 </div>
 
                 <!-- Row 3: Inventory Valuation KPI Sparkline Cards -->
-                <div class="tw-grid tw-grid-cols-2 tw-gap-3 tw-mt-3 sm:tw-mt-5 sm:tw-gap-5">
+                <div class="aura-kpi-grid aura-kpi-grid--2 tw-mt-3 sm:tw-mt-5">
                     <!-- Stock Value by Purchase -->
                     <div class="aura-kpi-card">
                         <div class="aura-kpi-header">

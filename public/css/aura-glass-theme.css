@@ -1771,6 +1771,27 @@ html.aura-dark .tw-ring-gray-200 {
   display: none;
 }
 
+.aura-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .aura-kpi-grid {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .aura-kpi-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .aura-kpi-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 991px) {
   .aura-topbar {
     position: sticky;
