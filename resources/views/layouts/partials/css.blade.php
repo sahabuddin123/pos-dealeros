@@ -95,7 +95,7 @@
 <!-- Aura Glassmorphism Design System -->
 <link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_22') }}">
 <!-- Hybrid Modern Mobile Design System (V4) -->
-<link rel="stylesheet" href="{{ asset('css/hybrid-mobile-theme.css?v='.$asset_v.'_1') }}">
+<link rel="stylesheet" href="{{ asset('css/hybrid-mobile-theme.css?v='.$asset_v.'_2') }}">
 
 @if(isset($pos_layout) && $pos_layout)
 	<style type="text/css">

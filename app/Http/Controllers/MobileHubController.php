@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Business;
+use App\SellingPriceGroup;
 use App\Utils\BusinessTypeUtil;
 use App\Utils\BusinessUtil;
 use App\Utils\ModuleUtil;
+use App\VariationGroupPrice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MobileHubController extends Controller
 {
@@ -250,5 +253,116 @@ class MobileHubController extends Controller
             'business_type' => BusinessTypeUtil::resolveType($business),
             'tiles' => BusinessTypeUtil::resolveHomeTiles($business),
         ]);
+    }
+
+    /**
+     * Standalone Mobile Price Check screen (works without an open cash register, PDF Screen #55).
+     */
+    public function priceCheck(Request $request)
+    {
+        $business_id = (int) $request->session()->get('user.business_id');
+        $is_bn = app()->getLocale() === 'bn';
+        $products = $this->queryPriceCheckProducts($business_id, (string) $request->get('q', ''));
+
+        return view('mobile.price_check', compact('products', 'is_bn'));
+    }
+
+    public function priceCheckSearch(Request $request)
+    {
+        $business_id = (int) $request->session()->get('user.business_id');
+        $is_bn = app()->getLocale() === 'bn';
+        $products = $this->queryPriceCheckProducts($business_id, (string) $request->get('q', ''));
+
+        $html = '';
+        foreach ($products as $item) {
+            $html .= view('mobile.partials.price_check_card', ['item' => $item, 'is_bn' => $is_bn])->render();
+        }
+
+        return response()->json([
+            'count' => count($products),
+            'html' => $html,
+        ]);
+    }
+
+    private function queryPriceCheckProducts(int $business_id, string $q = ''): array
+    {
+        $price_groups = SellingPriceGroup::where('business_id', $business_id)
+            ->active()
+            ->pluck('name', 'id')
+            ->toArray();
+
+        $query = DB::table('products as p')
+            ->join('variations as v', 'v.product_id', '=', 'p.id')
+            ->leftJoin('brands as b', 'p.brand_id', '=', 'b.id')
+            ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
+            ->leftJoin('variation_location_details as vld', 'vld.variation_id', '=', 'v.id')
+            ->where('p.business_id', $business_id)
+            ->where('p.is_inactive', 0)
+            ->whereNull('v.deleted_at');
+
+        $term = trim($q);
+        if ($term !== '') {
+            $like = '%' . $term . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('p.name', 'like', $like)
+                    ->orWhere('p.sku', 'like', $like)
+                    ->orWhere('p.generic_name', 'like', $like)
+                    ->orWhere('v.sub_sku', 'like', $like);
+            });
+        }
+
+        $rows = $query->select(
+            'p.id as product_id',
+            'p.name',
+            'p.sku',
+            'p.generic_name',
+            'p.alert_quantity',
+            'b.name as brand_name',
+            'u.short_name as unit_name',
+            'v.id as variation_id',
+            'v.name as variation_name',
+            'v.sell_price_inc_tax',
+            DB::raw('COALESCE(SUM(vld.qty_available), 0) as total_stock')
+        )
+            ->groupBy('p.id', 'p.name', 'p.sku', 'p.generic_name', 'p.alert_quantity', 'b.name', 'u.short_name', 'v.id', 'v.name', 'v.sell_price_inc_tax')
+            ->orderBy('p.name')
+            ->limit(20)
+            ->get();
+
+        $variation_ids = $rows->pluck('variation_id')->unique()->toArray();
+        $group_prices_map = [];
+        if (! empty($variation_ids) && ! empty($price_groups)) {
+            $vgp_rows = VariationGroupPrice::whereIn('variation_id', $variation_ids)
+                ->whereIn('price_group_id', array_keys($price_groups))
+                ->get();
+            foreach ($vgp_rows as $vgp) {
+                $calc = $vgp->price_type === 'percentage'
+                    ? (float) ($rows->firstWhere('variation_id', $vgp->variation_id)->sell_price_inc_tax ?? 0) * ((float) $vgp->price_inc_tax / 100)
+                    : (float) $vgp->price_inc_tax;
+                $group_prices_map[$vgp->variation_id][] = [
+                    'name' => $price_groups[$vgp->price_group_id] ?? '',
+                    'price' => round($calc, 2),
+                ];
+            }
+        }
+
+        $out = [];
+        foreach ($rows as $row) {
+            $full_name = $row->name . ($row->variation_name && $row->variation_name !== 'DUMMY' ? ' (' . $row->variation_name . ')' : '');
+            $out[] = [
+                'product_id' => $row->product_id,
+                'name' => $full_name,
+                'sku' => $row->sku,
+                'generic_name' => $row->generic_name,
+                'brand' => $row->brand_name ?? '',
+                'unit' => $row->unit_name ?? '',
+                'alert_qty' => (float) ($row->alert_quantity ?? 0),
+                'stock' => (float) $row->total_stock,
+                'retail_price' => (float) $row->sell_price_inc_tax,
+                'group_prices' => $group_prices_map[$row->variation_id] ?? [],
+            ];
+        }
+
+        return $out;
     }
 }

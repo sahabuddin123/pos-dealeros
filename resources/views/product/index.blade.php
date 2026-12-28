@@ -38,7 +38,7 @@
                     <div class="col-md-3">
                         <div class="form-group">
                             {!! Form::label('category_id', __('product.category') . ':') !!}
-                            {!! Form::select('category_id', $categories, null, [
+                            {!! Form::select('category_id', $categories, request('category_id'), [
                                 'class' => 'form-control select2',
                                 'style' => 'width:100%',
                                 'id' => 'product_list_filter_category_id',
@@ -46,6 +46,7 @@
                             ]) !!}
                         </div>
                     </div>
+                    <input type="hidden" id="product_list_filter_low_stock" value="{{ request('low_stock', 0) }}">
 
                     <div class="col-md-3">
                         <div class="form-group">
@@ -138,6 +139,19 @@
             </div>
         </div>
         @can('product.view')
+            <div class="hm-mobile-chips lg:tw-hidden no-print" aria-label="Quick product filters">
+                <button type="button" class="hm-chip js-prod-chip {{ empty(request('category_id')) && empty(request('low_stock')) ? 'is-active' : '' }}" data-cat="" data-low="0">
+                    {{ app()->getLocale() === 'bn' ? 'সব' : 'All' }}
+                </button>
+                <button type="button" class="hm-chip hm-chip--alert js-prod-chip {{ request('low_stock') == 1 ? 'is-active' : '' }}" data-cat="" data-low="1">
+                    <i class="fa fa-exclamation-triangle"></i> {{ app()->getLocale() === 'bn' ? 'কম স্টক' : 'Low Stock' }}
+                </button>
+                @foreach(($categories ?? []) as $cat_id => $cat_name)
+                    <button type="button" class="hm-chip js-prod-chip {{ (string) request('category_id') === (string) $cat_id ? 'is-active' : '' }}" data-cat="{{ $cat_id }}" data-low="0">
+                        {{ $cat_name }}
+                    </button>
+                @endforeach
+            </div>
             <div class="row">
                 <div class="col-md-12">
                     <!-- Custom Tabs -->
@@ -247,6 +261,7 @@
                         d.tax_id = $('#product_list_filter_tax_id').val();
                         d.active_state = $('#active_state').val();
                         d.not_for_selling = $('#not_for_selling').is(':checked');
+                        d.low_stock = $('#product_list_filter_low_stock').val();
                         d.location_id = $('#location_id').val();
                         if ($('#repair_model_id').length == 1) {
                             d.repair_model_id = $('#repair_model_id').val();
@@ -886,6 +901,19 @@
                     }
                 },
             });
+        });
+
+        $(document).on('click', '.js-prod-chip', function() {
+            var $c = $(this);
+            $('.js-prod-chip').removeClass('is-active');
+            $c.addClass('is-active');
+            var catId = $c.data('cat');
+            var low = $c.data('low') || 0;
+            $('#product_list_filter_low_stock').val(low);
+            $('#product_list_filter_category_id').val(catId || '').trigger('change');
+            if (typeof product_table !== 'undefined' && product_table) {
+                product_table.ajax.reload();
+            }
         });
     </script>
 @endsection

@@ -598,10 +598,380 @@ html.aura-dark {
   @keyframes hm-shimmer {
     100% { transform: translateX(100%); }
   }
+
+  /* ========================================================================
+     PHASE 2: MOBILE FILTER CHIPS, POS APP VIEW, BOTTOM SHEETS & REPORT CARDS
+     ======================================================================== */
+  .hm-mobile-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 12px 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .hm-mobile-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hm-chip {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hm-border);
+    background: var(--hm-surface);
+    color: var(--hm-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hm-chip.is-active {
+    background: var(--hm-primary);
+    border-color: var(--hm-primary);
+    color: #FFFFFF;
+  }
+
+  .hm-chip--alert.is-active {
+    background: var(--hm-red);
+    border-color: var(--hm-red);
+    color: #FFFFFF;
+  }
+
+  /* Mobile POS Tabs, 2-Column Product Cards & Sticky Cart Bar */
+  .hm-pos-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--hm-surface);
+    border: 1px solid var(--hm-border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 10px;
+  }
+
+  .hm-pos-tab-btn {
+    min-height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hm-muted);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .hm-pos-tab-btn.is-active {
+    background: var(--hm-primary);
+    color: #FFFFFF;
+  }
+
+  body.lockscreen[data-hm-pos-tab="catalog"] .hm-pos-cart-section,
+  body.lockscreen[data-hm-pos-tab="catalog"] .pos_form_totals {
+    display: none !important;
+  }
+
+  body.lockscreen[data-hm-pos-tab="cart"] .hm-pos-catalog-section {
+    display: none !important;
+  }
+
+  body.lockscreen #product_list_body {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    padding: 4px !important;
+  }
+
+  body.lockscreen #product_list_body > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    float: none !important;
+  }
+
+  body.lockscreen #product_list_body .product_box {
+    background: var(--hm-surface) !important;
+    border: 1px solid var(--hm-border) !important;
+    border-radius: 16px !important;
+    padding: 10px !important;
+    box-shadow: var(--hm-shadow-card) !important;
+    height: 100% !important;
+    margin: 0 !important;
+  }
+
+  body.lockscreen .pos-form-actions {
+    bottom: 58px !important;
+    border-radius: 0 !important;
+    border-top: 1px solid var(--hm-border) !important;
+  }
+
+  body.lockscreen #scrollable-container {
+    padding-bottom: 132px !important;
+  }
+
+  .hm-pos-sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 58px;
+    background: var(--hm-surface);
+    border-top: 1px solid var(--hm-border);
+    box-shadow: 0 -6px 22px rgba(11, 21, 38, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom)) 12px;
+    z-index: 1040;
+  }
+
+  .hm-pos-sticky-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    text-align: left;
+  }
+
+  .hm-pos-sticky-badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--hm-muted);
+  }
+
+  .hm-pos-sticky-total {
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--hm-text);
+  }
+
+  .hm-pos-sticky-pay {
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--hm-green);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+  }
+
+  /* Bottom Sheet Modals for POS Payment, Discount & Product View */
+  #modal_payment .modal-dialog,
+  #posEditDiscountModal .modal-dialog,
+  .row_edit_product_price_model .modal-dialog,
+  .view_modal .modal-dialog {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  #modal_payment .modal-content,
+  #posEditDiscountModal .modal-content,
+  .row_edit_product_price_model .modal-content,
+  .view_modal .modal-content {
+    border-radius: 24px 24px 0 0 !important;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  /* Reports & Ledger Mobile Card View */
+  #profit_by_products_table,
+  #profit_by_categories_table,
+  #profit_by_brands_table,
+  #profit_by_locations_table,
+  #profit_by_invoice_table,
+  #profit_by_date_table,
+  #profit_by_customer_table,
+  #stock_report_table,
+  #stock_expiry_report_table,
+  #customer_group_report_table,
+  #supplier_report_table,
+  #expense_report_table,
+  #lot_report_table,
+  #trending_products_table,
+  #items_report_table,
+  #product_purchase_report_table,
+  #product_sell_report_table,
+  #register_report_table,
+  #purchase_payment_report_table,
+  #sell_payment_report_table,
+  #ledger_table {
+    width: 100% !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  #profit_by_products_table > thead,
+  #profit_by_categories_table > thead,
+  #profit_by_brands_table > thead,
+  #profit_by_locations_table > thead,
+  #profit_by_invoice_table > thead,
+  #profit_by_date_table > thead,
+  #profit_by_customer_table > thead,
+  #stock_report_table > thead,
+  #stock_expiry_report_table > thead,
+  #customer_group_report_table > thead,
+  #supplier_report_table > thead,
+  #expense_report_table > thead,
+  #lot_report_table > thead,
+  #trending_products_table > thead,
+  #items_report_table > thead,
+  #product_purchase_report_table > thead,
+  #product_sell_report_table > thead,
+  #register_report_table > thead,
+  #purchase_payment_report_table > thead,
+  #sell_payment_report_table > thead,
+  #ledger_table > thead {
+    display: none !important;
+  }
+
+  #profit_by_products_table > tbody,
+  #profit_by_categories_table > tbody,
+  #profit_by_brands_table > tbody,
+  #profit_by_locations_table > tbody,
+  #profit_by_invoice_table > tbody,
+  #profit_by_date_table > tbody,
+  #profit_by_customer_table > tbody,
+  #stock_report_table > tbody,
+  #stock_expiry_report_table > tbody,
+  #customer_group_report_table > tbody,
+  #supplier_report_table > tbody,
+  #expense_report_table > tbody,
+  #lot_report_table > tbody,
+  #trending_products_table > tbody,
+  #items_report_table > tbody,
+  #product_purchase_report_table > tbody,
+  #product_sell_report_table > tbody,
+  #register_report_table > tbody,
+  #purchase_payment_report_table > tbody,
+  #sell_payment_report_table > tbody,
+  #ledger_table > tbody {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #profit_by_products_table > tbody > tr,
+  #profit_by_categories_table > tbody > tr,
+  #profit_by_brands_table > tbody > tr,
+  #profit_by_locations_table > tbody > tr,
+  #profit_by_invoice_table > tbody > tr,
+  #profit_by_date_table > tbody > tr,
+  #profit_by_customer_table > tbody > tr,
+  #stock_report_table > tbody > tr,
+  #stock_expiry_report_table > tbody > tr,
+  #customer_group_report_table > tbody > tr,
+  #supplier_report_table > tbody > tr,
+  #expense_report_table > tbody > tr,
+  #lot_report_table > tbody > tr,
+  #trending_products_table > tbody > tr,
+  #items_report_table > tbody > tr,
+  #product_purchase_report_table > tbody > tr,
+  #product_sell_report_table > tbody > tr,
+  #register_report_table > tbody > tr,
+  #purchase_payment_report_table > tbody > tr,
+  #sell_payment_report_table > tbody > tr,
+  #ledger_table > tbody > tr {
+    display: block !important;
+    background: var(--hm-surface) !important;
+    border: 1px solid var(--hm-border) !important;
+    border-radius: 16px !important;
+    padding: 10px 12px !important;
+    box-shadow: var(--hm-shadow-card) !important;
+  }
+
+  #profit_by_products_table > tbody > tr > td:not(.dataTables_empty),
+  #profit_by_categories_table > tbody > tr > td:not(.dataTables_empty),
+  #profit_by_brands_table > tbody > tr > td:not(.dataTables_empty),
+  #profit_by_locations_table > tbody > tr > td:not(.dataTables_empty),
+  #profit_by_invoice_table > tbody > tr > td:not(.dataTables_empty),
+  #profit_by_date_table > tbody > tr > td:not(.dataTables_empty),
+  #profit_by_customer_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_report_table > tbody > tr > td:not(.dataTables_empty),
+  #stock_expiry_report_table > tbody > tr > td:not(.dataTables_empty),
+  #customer_group_report_table > tbody > tr > td:not(.dataTables_empty),
+  #supplier_report_table > tbody > tr > td:not(.dataTables_empty),
+  #expense_report_table > tbody > tr > td:not(.dataTables_empty),
+  #lot_report_table > tbody > tr > td:not(.dataTables_empty),
+  #trending_products_table > tbody > tr > td:not(.dataTables_empty),
+  #items_report_table > tbody > tr > td:not(.dataTables_empty),
+  #product_purchase_report_table > tbody > tr > td:not(.dataTables_empty),
+  #product_sell_report_table > tbody > tr > td:not(.dataTables_empty),
+  #register_report_table > tbody > tr > td:not(.dataTables_empty),
+  #purchase_payment_report_table > tbody > tr > td:not(.dataTables_empty),
+  #sell_payment_report_table > tbody > tr > td:not(.dataTables_empty),
+  #ledger_table > tbody > tr > td:not(.dataTables_empty) {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 0 !important;
+    border-bottom: 1px dashed var(--hm-border) !important;
+    padding: 6px 2px !important;
+    text-align: right !important;
+    white-space: normal !important;
+  }
+
+  #profit_by_products_table > tbody > tr > td[data-label]::before,
+  #profit_by_categories_table > tbody > tr > td[data-label]::before,
+  #profit_by_brands_table > tbody > tr > td[data-label]::before,
+  #profit_by_locations_table > tbody > tr > td[data-label]::before,
+  #profit_by_invoice_table > tbody > tr > td[data-label]::before,
+  #profit_by_date_table > tbody > tr > td[data-label]::before,
+  #profit_by_customer_table > tbody > tr > td[data-label]::before,
+  #stock_report_table > tbody > tr > td[data-label]::before,
+  #stock_expiry_report_table > tbody > tr > td[data-label]::before,
+  #customer_group_report_table > tbody > tr > td[data-label]::before,
+  #supplier_report_table > tbody > tr > td[data-label]::before,
+  #expense_report_table > tbody > tr > td[data-label]::before,
+  #lot_report_table > tbody > tr > td[data-label]::before,
+  #trending_products_table > tbody > tr > td[data-label]::before,
+  #items_report_table > tbody > tr > td[data-label]::before,
+  #product_purchase_report_table > tbody > tr > td[data-label]::before,
+  #product_sell_report_table > tbody > tr > td[data-label]::before,
+  #register_report_table > tbody > tr > td[data-label]::before,
+  #purchase_payment_report_table > tbody > tr > td[data-label]::before,
+  #sell_payment_report_table > tbody > tr > td[data-label]::before,
+  #ledger_table > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--hm-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
 }
 
 @media (min-width: 992px) {
-  .hm-mobile-home {
+  .hm-mobile-home,
+  .hm-mobile-chips,
+  .hm-pos-mobile-tabs,
+  .hm-pos-sticky-bar {
     display: none !important;
   }
   .hm-desktop-home-wrap {

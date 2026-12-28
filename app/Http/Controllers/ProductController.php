@@ -181,6 +181,11 @@ class ProductController extends Controller
                 $products->ProductNotForSales();
             }
 
+            if (request()->get('low_stock') == 1) {
+                $products->where('products.enable_stock', 1)
+                    ->whereRaw('COALESCE(vld.qty_available, 0) <= COALESCE(products.alert_quantity, 0)');
+            }
+
             $woocommerce_enabled = request()->get('woocommerce_enabled', 0);
             if ($woocommerce_enabled == 1) {
                 $products->where('products.woocommerce_disable_sync', 0);

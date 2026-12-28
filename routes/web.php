@@ -144,6 +144,8 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/home', [HomeController::class, 'index'])->name('home');
     Route::get('/mobile/menu', [MobileHubController::class, 'menu'])->name('mobile.menu');
     Route::get('/mobile/reports', [MobileHubController::class, 'reports'])->name('mobile.reports');
+    Route::get('/mobile/price-check', [MobileHubController::class, 'priceCheck'])->name('mobile.price-check');
+    Route::get('/mobile/price-check/search', [MobileHubController::class, 'priceCheckSearch'])->name('mobile.price-check.search');
     Route::post('/mobile/save-home-tiles', [MobileHubController::class, 'saveHomeTiles'])->name('mobile.save-home-tiles');
     Route::get('/home/get-totals', [HomeController::class, 'getTotals']);
     Route::get('/home/product-stock-alert', [HomeController::class, 'getProductStockAlert']);

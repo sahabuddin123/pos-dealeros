@@ -267,19 +267,37 @@
                     </div>
                 </div>
 
-                {{-- Hidden/optional legacy fields (IMEI/serial, warranty, brochure, prep timer) kept non-intrusive --}}
+                @php
+                    $cur_b_type = \App\Utils\BusinessTypeUtil::resolveType(\App\Business::find(session('user.business_id')));
+                    $show_tech_fields = in_array($cur_b_type, ['computer_shop', 'electric_shop', 'restaurant', 'general']);
+                @endphp
+                {{-- Optional trade fields (IMEI/serial, warranty, brochure, prep timer) available under Advanced --}}
                 @if(!empty($common_settings['enable_product_warranty']))
-                <div class="col-sm-4 hide">
+                <div class="col-sm-4 @if(!$show_tech_fields && $cur_b_type !== 'general') hide @endif">
                     <div class="form-group">
                         {!! Form::label('warranty_id', __('lang_v1.warranty') . ':') !!}
                         {!! Form::select('warranty_id', $warranties, null, ['class' => 'form-control select2', 'placeholder' => __('messages.please_select')]); !!}
                     </div>
                 </div>
                 @endif
-                <div class="col-sm-4 hide">
+                <div class="col-sm-4">
                     <div class="form-group">
-                        {!! Form::checkbox('enable_sr_no', 1, !(empty($duplicate_product)) ? $duplicate_product->enable_sr_no : false, ['class' => 'input-icheck']); !!}
+                        <br>
+                        <label>
+                            {!! Form::checkbox('enable_sr_no', 1, !(empty($duplicate_product)) ? $duplicate_product->enable_sr_no : false, ['class' => 'input-icheck']); !!}
+                            <strong>{{ $is_bn_prod ? 'IMEI / সিরিয়াল নম্বর ট্র্যাক করুন' : __('lang_v1.enable_imei_or_sr_no') }}</strong>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-4 @if($cur_b_type !== 'restaurant') hide @endif">
+                    <div class="form-group">
+                        {!! Form::label('preparation_time_in_minutes', __('lang_v1.preparation_time_in_minutes') . ':') !!}
                         {!! Form::number('preparation_time_in_minutes', !empty($duplicate_product->preparation_time_in_minutes) ? $duplicate_product->preparation_time_in_minutes : null, ['class' => 'form-control']); !!}
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        {!! Form::label('product_brochure', __('lang_v1.product_brochure') . ':') !!}
                         {!! Form::file('product_brochure', ['id' => 'product_brochure', 'accept' => implode(',', array_keys(config('constants.document_upload_mimes_types')))]); !!}
                     </div>
                 </div>

@@ -12,6 +12,18 @@
 						{{$product->sku }}<br>
 						<b>@lang('product.brand'): </b>
 						{{$product->brand->name ?? '--' }}<br>
+						@if(!empty($product->generic_name))
+							<b>জেনেরিক নাম: </b> {{$product->generic_name}}<br>
+						@endif
+						@if(!empty($product->composition))
+							<b>কম্পোজিশন: </b> {{$product->composition}}<br>
+						@endif
+						@if(!empty($product->dose))
+							<b>মাত্রা / ডোজ: </b> {{$product->dose}}<br>
+						@endif
+						@if(!empty($product->pack_size_label) || !empty($product->pack_size_qty))
+							<b>প্যাক কনভার্সন: </b> ১ {{$product->pack_size_label ?? 'প্যাক'}} = {{@format_quantity($product->pack_size_qty)}} {{$product->unit->short_name ?? ''}}<br>
+						@endif
 						<b>@lang('product.unit'): </b>
 						{{$product->unit->short_name ?? '--' }}<br>
 						<b>@lang('product.barcode_type'): </b>

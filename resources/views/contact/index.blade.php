@@ -112,6 +112,23 @@
             </div>
         @endcomponent
         <input type="hidden" value="{{ $type }}" id="contact_type">
+        <div class="hm-mobile-chips lg:tw-hidden no-print" aria-label="Quick contact filters">
+            <button type="button" class="hm-chip js-contact-chip is-active" data-due="0" data-cg="">
+                {{ app()->getLocale() === 'bn' ? 'সব' : 'All' }}
+            </button>
+            <button type="button" class="hm-chip hm-chip--alert js-contact-chip" data-due="1" data-cg="">
+                {{ app()->getLocale() === 'bn' ? ($type === 'supplier' ? 'দেনা আছে' : 'বাকি আছে') : 'Has Due' }}
+            </button>
+            @if ($type === 'customer' && !empty($customer_groups))
+                @foreach($customer_groups as $cg_id => $cg_name)
+                    @if(!empty($cg_id))
+                        <button type="button" class="hm-chip js-contact-chip" data-due="0" data-cg="{{ $cg_id }}">
+                            {{ $cg_name }}
+                        </button>
+                    @endif
+                @endforeach
+            @endif
+        </div>
         @component('components.widget', [
             'class' => 'box-primary',
             'title' => __('contact.all_your_contact', ['contacts' => __('lang_v1.' . $type . 's')]),
@@ -359,4 +376,27 @@
             });
         </script>
     @endif
+    <script type="text/javascript">
+        $(document).on('click', '.js-contact-chip', function() {
+            var $c = $(this);
+            $('.js-contact-chip').removeClass('is-active');
+            $c.addClass('is-active');
+            var wantDue = String($c.data('due')) === '1';
+            var cgId = $c.data('cg') || '';
+            var dueSel = $('#contact_type').val() === 'supplier' ? '#has_purchase_due' : '#has_sell_due';
+            if ($(dueSel).length) {
+                if (typeof $.fn.iCheck === 'function') {
+                    $(dueSel).iCheck(wantDue ? 'check' : 'uncheck');
+                } else {
+                    $(dueSel).prop('checked', wantDue).trigger('change');
+                }
+            }
+            if ($('#cg_filter').length) {
+                $('#cg_filter').val(cgId).trigger('change');
+            }
+            if (typeof contact_table !== 'undefined' && contact_table) {
+                contact_table.ajax.reload();
+            }
+        });
+    </script>
 @endsection
