@@ -1,11 +1,12 @@
 /* Dealer OS PWA Service Worker — App Shell, POS Page Cache & Runtime Static Cache */
-const SW_VERSION = 'dealeros-pwa-v11';
+const SW_VERSION = 'dealeros-pwa-v12';
 const SHELL_CACHE = SW_VERSION + '-shell';
 const PAGES_CACHE = SW_VERSION + '-pages';
 const RUNTIME_CACHE = SW_VERSION + '-runtime';
 
 const APP_SHELL_PAGE_PREFIXES = [
   '/home',
+  '/mobile',
   '/pos',
   '/sells',
   '/purchases',

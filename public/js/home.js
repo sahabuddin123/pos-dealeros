@@ -300,3 +300,62 @@ function update_statistics(start, end) {
         },
     });
 }
+
+$(document).on('click', '#hm_save_tiles_btn', function () {
+    var $btn = $(this);
+    var tiles = [];
+    $('.js-hm-tile-check:checked').each(function () {
+        tiles.push($(this).val());
+    });
+    if (tiles.length === 0) {
+        toastr.warning('অন্তত একটি সেবা নির্বাচন করুন');
+        return;
+    }
+    $btn.prop('disabled', true);
+    $.ajax({
+        method: 'POST',
+        url: '/mobile/save-home-tiles',
+        data: {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            business_type: $('#hm_business_type_select').val(),
+            tiles: tiles,
+        },
+        success: function (res) {
+            if (res && res.success) {
+                toastr.success(res.msg);
+                window.location.reload();
+            } else {
+                toastr.error((res && res.msg) || 'Error');
+            }
+        },
+        error: function () {
+            toastr.error('সংরক্ষণ করা যায়নি');
+        },
+        complete: function () {
+            $btn.prop('disabled', false);
+        },
+    });
+});
+
+$(document).on('click', '#hm_reset_default_tiles', function () {
+    var $btn = $(this);
+    $btn.prop('disabled', true);
+    $.ajax({
+        method: 'POST',
+        url: '/mobile/save-home-tiles',
+        data: {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            business_type: $('#hm_business_type_select').val(),
+            reset_default: 1,
+        },
+        success: function (res) {
+            if (res && res.success) {
+                toastr.success(res.msg);
+                window.location.reload();
+            }
+        },
+        complete: function () {
+            $btn.prop('disabled', false);
+        },
+    });
+});

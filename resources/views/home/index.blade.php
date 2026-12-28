@@ -3,6 +3,9 @@
 
 @section('content')
 
+    @include('home.partials.mobile_home')
+
+    <div class="hm-desktop-home-wrap">
     <div class="tw-px-5 tw-pt-5 tw-pb-2">
         <div class="tw-flex tw-flex-col sm:tw-flex-row sm:tw-items-center sm:tw-justify-between tw-gap-4">
             <div>
@@ -1023,6 +1026,7 @@
             </div>
         </div>
     @endif
+    </div>
 
 @endsection
 
@@ -1042,7 +1046,7 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/home.js?v=' . $asset_v . '_5') }}"></script>
+    <script src="{{ asset('js/home.js?v=' . $asset_v . '_6') }}"></script>
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     @includeIf('sales_order.common_js')
     @includeIf('purchase_order.common_js')

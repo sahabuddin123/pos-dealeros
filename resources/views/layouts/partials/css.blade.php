@@ -1,6 +1,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="{{ asset('css/tailwind/app.css?v='.$asset_v) }}" rel="stylesheet">
 
 @php
@@ -94,6 +94,8 @@
 <link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
 <!-- Aura Glassmorphism Design System -->
 <link rel="stylesheet" href="{{ asset('css/aura-glass-theme.css?v='.$asset_v.'_22') }}">
+<!-- Hybrid Modern Mobile Design System (V4) -->
+<link rel="stylesheet" href="{{ asset('css/hybrid-mobile-theme.css?v='.$asset_v.'_1') }}">
 
 @if(isset($pos_layout) && $pos_layout)
 	<style type="text/css">

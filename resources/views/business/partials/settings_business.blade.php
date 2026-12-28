@@ -138,6 +138,13 @@
                 {!! Form::select('quantity_precision', [0 =>0, 1=>1, 2=>2, 3=>3,4=>4], $business->quantity_precision, ['class' => 'form-control select2', 'required']); !!}
             </div>
         </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                {!! Form::label('business_type', app()->getLocale() === 'bn' ? 'ব্যবসার ধরন (টেমপ্লেট):' : 'Business Type Template:') !!}
+                {!! Form::select('business_type', $business_types ?? \App\Utils\BusinessTypeUtil::dropdown(app()->getLocale() === 'bn'), $selected_business_type ?? 'general', ['class' => 'form-control select2']); !!}
+                <p class="help-block tw-text-xs">{{ app()->getLocale() === 'bn' ? 'মোবাইল হোম টাইল ও পণ্যের ফিল্ড ব্যবসার ধরন অনুযায়ী সাজবে' : 'Controls default mobile home service tiles and product field emphasis' }}</p>
+            </div>
+        </div>
     </div>
      {{-- code --}}
     <div class="row hide">

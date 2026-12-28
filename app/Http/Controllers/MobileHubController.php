@@ -1,0 +1,254 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Business;
+use App\Utils\BusinessTypeUtil;
+use App\Utils\BusinessUtil;
+use App\Utils\ModuleUtil;
+use Illuminate\Http\Request;
+
+class MobileHubController extends Controller
+{
+    protected $moduleUtil;
+
+    protected $businessUtil;
+
+    public function __construct(ModuleUtil $moduleUtil, BusinessUtil $businessUtil)
+    {
+        $this->moduleUtil = $moduleUtil;
+        $this->businessUtil = $businessUtil;
+    }
+
+    /**
+     * All Modules Menu Hub (Screen #21 in Mobile UI Design V4).
+     */
+    public function menu()
+    {
+        $user = auth()->user();
+        $business_id = request()->session()->get('user.business_id');
+        $business = Business::find($business_id);
+        $enabled_modules = ! empty($business->enabled_modules) ? $business->enabled_modules : [];
+        $is_bn = app()->getLocale() === 'bn';
+
+        $is_admin = $this->businessUtil->is_admin($user, $business_id);
+
+        $groups = [];
+
+        // 1. Sell & POS Group
+        $sell_items = [];
+        if ($user->can('sell.create') && in_array('pos_sale', $enabled_modules)) {
+            $sell_items[] = ['label' => $is_bn ? 'POS বিক্রয় কাউন্টার' : 'POS Counter', 'sub' => $is_bn ? 'দ্রুত বিল ও বারকোড স্ক্যান' : 'Fast billing counter', 'icon' => 'cart', 'tint' => 'green', 'url' => action([SellPosController::class, 'create'])];
+        }
+        if ($user->can('sell.view') || $user->can('direct_sell.view') || $user->can('view_own_sell_only')) {
+            $sell_items[] = ['label' => $is_bn ? 'সকল বিক্রয়' : 'All Sales', 'sub' => $is_bn ? 'ইনভয়েস তালিকা ও পেমেন্ট' : 'Invoices & payments', 'icon' => 'receipt', 'tint' => 'blue', 'url' => action([SellController::class, 'index'])];
+        }
+        if (($user->can('sell.create') || $user->can('direct_sell.access')) && in_array('add_sale', $enabled_modules)) {
+            $sell_items[] = ['label' => $is_bn ? 'নতুন বিক্রয় (বিস্তারিত)' : 'Add Sale', 'sub' => $is_bn ? 'ডিলার ও বাকি ইনভয়েস' : 'Dealer & credit invoice', 'icon' => 'file', 'tint' => 'blue', 'url' => action([SellController::class, 'create'])];
+        }
+        if ($user->can('draft.view_all') || $user->can('draft.view_own')) {
+            $sell_items[] = ['label' => $is_bn ? 'ড্রাফট বিক্রয়' : 'Drafts', 'sub' => $is_bn ? 'অসম্পূর্ণ বিলসমূহ' : 'Saved draft bills', 'icon' => 'file', 'tint' => 'slate', 'url' => url('/sells/drafts')];
+        }
+        if ($user->can('quotation.view_all') || $user->can('quotation.view_own')) {
+            $sell_items[] = ['label' => $is_bn ? 'কোটেশন' : 'Quotations', 'sub' => $is_bn ? 'মূল্য প্রস্তাব তালিকা' : 'Price quotes', 'icon' => 'file', 'tint' => 'indigo', 'url' => url('/sells/quotations')];
+        }
+        if ($user->can('access_sell_return') || $user->can('access_own_sell_return')) {
+            $sell_items[] = ['label' => $is_bn ? 'বিক্রয় রিটার্ন' : 'Sell Return', 'sub' => $is_bn ? 'পণ্য ফেরত ও সমন্বয়' : 'Customer returns', 'icon' => 'rotate', 'tint' => 'red', 'url' => url('/sell-return')];
+        }
+        if ($user->can('discount.access')) {
+            $sell_items[] = ['label' => $is_bn ? 'ডিসকাউন্ট' : 'Discounts', 'sub' => $is_bn ? 'অফার ও ছাড় নিয়ম' : 'Discount rules', 'icon' => 'tag', 'tint' => 'amber', 'url' => url('/discount')];
+        }
+        if ($user->can('access_shipping') || $user->can('access_own_shipping')) {
+            $sell_items[] = ['label' => $is_bn ? 'শিপমেন্ট' : 'Shipments', 'sub' => $is_bn ? 'ডেলিভারি ট্র্যাকিং' : 'Delivery tracking', 'icon' => 'truck', 'tint' => 'cyan', 'url' => url('/shipments')];
+        }
+        if (in_array('subscription', $enabled_modules)) {
+            $sell_items[] = ['label' => $is_bn ? 'সাবস্ক্রিপশন বিল' : 'Subscriptions', 'sub' => $is_bn ? 'নিয়মিত সরবরাহ' : 'Recurring invoices', 'icon' => 'rotate', 'tint' => 'blue', 'url' => url('/sells/subscriptions')];
+        }
+        if (! empty($sell_items)) {
+            $groups[] = ['title' => $is_bn ? 'বিক্রয় ও POS' : 'Sales & POS', 'items' => $sell_items];
+        }
+
+        // 2. Products Group
+        $prod_items = [];
+        if ($user->can('product.view')) {
+            $prod_items[] = ['label' => $is_bn ? 'পণ্যের তালিকা' : 'Products List', 'sub' => $is_bn ? 'স্টক, দাম ও মেয়াদ দেখুন' : 'View products & stock', 'icon' => 'box', 'tint' => 'blue', 'url' => action([ProductController::class, 'index'])];
+        }
+        if ($user->can('product.create')) {
+            $prod_items[] = ['label' => $is_bn ? 'নতুন পণ্য যোগ' : 'Add Product', 'sub' => $is_bn ? 'জেনেরিক, ডোজ ও প্যাকসহ' : 'Add SKU / agro item', 'icon' => 'box', 'tint' => 'green', 'url' => action([ProductController::class, 'create'])];
+            $prod_items[] = ['label' => $is_bn ? 'মূল্য আপডেট' : 'Update Price', 'sub' => $is_bn ? 'এক্সেল থেকে দাম বদলান' : 'Bulk price update', 'icon' => 'tag', 'tint' => 'amber', 'url' => url('/update-product-price')];
+            $prod_items[] = ['label' => $is_bn ? 'লেবেল / বারকোড প্রিন্ট' : 'Print Labels', 'sub' => $is_bn ? 'শিট ২০/৩০/৪০ ও রোল প্রিন্টার' : 'Barcode label sheets', 'icon' => 'file', 'tint' => 'slate', 'url' => url('/labels/show')];
+            $prod_items[] = ['label' => $is_bn ? 'পণ্য ইম্পোর্ট (Excel)' : 'Import Products', 'sub' => $is_bn ? 'CSV/Excel আপলোড' : 'Bulk import products', 'icon' => 'download', 'tint' => 'blue', 'url' => url('/import-products')];
+        }
+        if ($user->can('unit.view')) {
+            $prod_items[] = ['label' => $is_bn ? 'ইউনিট ও প্যাক কনভার্সন' : 'Units', 'sub' => $is_bn ? 'পিস, বস্তা, কার্টন' : 'Units & conversions', 'icon' => 'grid', 'tint' => 'indigo', 'url' => url('/units')];
+        }
+        if ($user->can('category.view')) {
+            $prod_items[] = ['label' => $is_bn ? 'ক্যাটাগরি' : 'Categories', 'sub' => $is_bn ? 'ব্যবসার শ্রেণিবিভাগ' : 'Product categories', 'icon' => 'tag', 'tint' => 'green', 'url' => url('/taxonomies?type=product')];
+        }
+        if ($user->can('brand.view')) {
+            $prod_items[] = ['label' => $is_bn ? 'ব্র্যান্ড / কোম্পানি' : 'Brands', 'sub' => $is_bn ? 'উৎপাদক ও কোম্পানি' : 'Brands & manufacturers', 'icon' => 'shield', 'tint' => 'blue', 'url' => url('/brands')];
+        }
+        if ($user->can('product.view') && session('business.common_settings.enable_product_warranty')) {
+            $prod_items[] = ['label' => $is_bn ? 'ওয়ারেন্টি' : 'Warranties', 'sub' => $is_bn ? 'ওয়ারেন্টি শর্তাবলী' : 'Warranty terms', 'icon' => 'shield', 'tint' => 'amber', 'url' => url('/warranties')];
+        }
+        if ($user->can('selling_price_group.view')) {
+            $prod_items[] = ['label' => $is_bn ? 'মূল্য গ্রুপ (Dealer/Wholesale/Retail)' : 'Selling Price Groups', 'sub' => $is_bn ? 'স্তরভিত্তিক দাম' : 'Price tiers', 'icon' => 'tag', 'tint' => 'indigo', 'url' => url('/selling-price-group')];
+        }
+        if (! empty($prod_items)) {
+            $groups[] = ['title' => $is_bn ? 'পণ্য ও ইনভেন্টরি' : 'Products & Catalog', 'items' => $prod_items];
+        }
+
+        // 3. Purchase & Stock Group
+        $stock_items = [];
+        if (($user->can('purchase.view') || $user->can('view_own_purchase')) && in_array('purchases', $enabled_modules)) {
+            $stock_items[] = ['label' => $is_bn ? 'ক্রয় তালিকা' : 'Purchases', 'sub' => $is_bn ? 'সব সরবরাহকারী ক্রয়' : 'Purchase list', 'icon' => 'download', 'tint' => 'blue', 'url' => url('/purchases')];
+        }
+        if ($user->can('purchase.create') && in_array('purchases', $enabled_modules)) {
+            $stock_items[] = ['label' => $is_bn ? 'নতুন ক্রয় (ব্যাচ ও মেয়াদসহ)' : 'Add Purchase', 'sub' => $is_bn ? 'লট নম্বর ও এক্সপায়ারি এন্ট্রি' : 'Batch & expiry entry', 'icon' => 'download', 'tint' => 'green', 'url' => url('/purchases/create')];
+            $stock_items[] = ['label' => $is_bn ? 'ক্রয় রিটার্ন' : 'Purchase Return', 'sub' => $is_bn ? 'সরবরাহকারী ফেরত' : 'Supplier returns', 'icon' => 'rotate', 'tint' => 'red', 'url' => url('/purchase-return')];
+        }
+        if ($user->can('stock_transfer.view') && in_array('stock_transfers', $enabled_modules)) {
+            $stock_items[] = ['label' => $is_bn ? 'স্টক ট্রান্সফার' : 'Stock Transfers', 'sub' => $is_bn ? 'এক শাখা থেকে অন্য শাখা' : 'Between locations', 'icon' => 'truck', 'tint' => 'cyan', 'url' => url('/stock-transfers')];
+        }
+        if ($user->can('stock_adjustment.view') && in_array('stock_adjustment', $enabled_modules)) {
+            $stock_items[] = ['label' => $is_bn ? 'স্টক সমন্বয়' : 'Stock Adjustments', 'sub' => $is_bn ? 'ক্ষতি, নষ্ট বা গণনা মিল' : 'Damage & audit', 'icon' => 'wrench', 'tint' => 'amber', 'url' => url('/stock-adjustments')];
+        }
+        if (! empty($stock_items)) {
+            $groups[] = ['title' => $is_bn ? 'ক্রয় ও স্টক ব্যবস্থাপনা' : 'Purchases & Stock', 'items' => $stock_items];
+        }
+
+        // 4. Contacts & Baki Group
+        $contact_items = [];
+        if ($user->can('customer.view') || $user->can('customer.view_own')) {
+            $contact_items[] = ['label' => $is_bn ? 'ক্রেতা ও বাকি / লেজার' : 'Customers & Baki', 'sub' => $is_bn ? 'বাকি আদায় ও রিমাইন্ডার' : 'Ledger & reminders', 'icon' => 'users', 'tint' => 'blue', 'url' => url('/contacts?type=customer')];
+        }
+        if ($user->can('supplier.view') || $user->can('supplier.view_own')) {
+            $contact_items[] = ['label' => $is_bn ? 'সরবরাহকারী ও কোম্পানি ম্যাপিং' : 'Suppliers & Brands', 'sub' => $is_bn ? 'দেনা, ব্র্যান্ড ও ক্রয় ইতিহাস' : 'Company purchase history', 'icon' => 'truck', 'tint' => 'indigo', 'url' => url('/contacts?type=supplier')];
+        }
+        if ($user->can('customer.create') || $user->can('supplier.create')) {
+            $contact_items[] = ['label' => $is_bn ? 'কাস্টমার গ্রুপ' : 'Customer Groups', 'sub' => $is_bn ? 'ডিলার, পাইকারি, খুচরা গ্রুপ' : 'Price tier groups', 'icon' => 'users', 'tint' => 'slate', 'url' => url('/customer-group')];
+            $contact_items[] = ['label' => $is_bn ? 'কন্টাক্ট ইম্পোর্ট (Excel)' : 'Import Contacts', 'sub' => $is_bn ? 'Excel থেকে আমদানি' : 'Bulk Excel import', 'icon' => 'download', 'tint' => 'green', 'url' => url('/contacts/import')];
+        }
+        if (! empty($contact_items)) {
+            $groups[] = ['title' => $is_bn ? 'ক্রেতা, সরবরাহকারী ও বাকি' : 'Contacts & Baki', 'items' => $contact_items];
+        }
+
+        // 5. Accounts, Expenses & Reports Group
+        $fin_items = [];
+        if ($user->can('account.access') && in_array('account', $enabled_modules)) {
+            $fin_items[] = ['label' => $is_bn ? 'অ্যাকাউন্টস (ক্যাশ / ব্যাংক / বিকাশ / নগদ)' : 'Accounts & Cash Book', 'sub' => $is_bn ? 'ব্যালেন্স ও ফান্ড ট্রান্সফার' : 'Cash, Bank, bKash, Nagad', 'icon' => 'wallet', 'tint' => 'green', 'url' => url('/account/account')];
+            $fin_items[] = ['label' => $is_bn ? 'ক্যাশ ফ্লো ও ট্রায়াল ব্যালেন্স' : 'Cash Flow & Statements', 'sub' => $is_bn ? 'নগদ প্রবাহ হিসাব' : 'Cash flow statement', 'icon' => 'chart', 'tint' => 'blue', 'url' => url('/account/cash-flow')];
+        }
+        if ($user->can('expense.access') && in_array('expenses', $enabled_modules)) {
+            $fin_items[] = ['label' => $is_bn ? 'খরচসমূহ' : 'Expenses', 'sub' => $is_bn ? 'দৈনিক খরচ ও তালিকা' : 'All business expenses', 'icon' => 'receipt', 'tint' => 'red', 'url' => url('/expenses')];
+            $fin_items[] = ['label' => $is_bn ? 'নতুন খরচ যোগ' : 'Add Expense', 'sub' => $is_bn ? 'ভাড়া, বেতন, পরিবহন' : 'Record new expense', 'icon' => 'receipt', 'tint' => 'amber', 'url' => url('/expenses/create')];
+        }
+        $fin_items[] = ['label' => $is_bn ? 'সব ২০টি রিপোর্ট' : 'All 20 Reports', 'sub' => $is_bn ? 'লাভ-ক্ষতি, স্টক, বাকি ও মেয়াদ রিপোর্ট' : 'Complete business reports', 'icon' => 'chart', 'tint' => 'blue', 'url' => route('mobile.reports')];
+        $groups[] = ['title' => $is_bn ? 'হিসাব, খরচ ও রিপোর্ট' : 'Accounts, Expenses & Reports', 'items' => $fin_items];
+
+        // 6. Settings, Templates & Users Group
+        $set_items = [];
+        if ($user->can('send_notifications')) {
+            $set_items[] = ['label' => $is_bn ? 'নোটিফিকেশন টেমপ্লেট' : 'Notification Templates', 'sub' => $is_bn ? 'SMS, WhatsApp ও বাকি রিমাইন্ডার' : 'SMS / WhatsApp templates', 'icon' => 'file', 'tint' => 'blue', 'url' => url('/notification-templates')];
+        }
+        if ($user->can('business_settings.access')) {
+            $set_items[] = ['label' => $is_bn ? 'ব্যবসার সেটিংস ও ধরন' : 'Business Settings & Type', 'sub' => $is_bn ? 'ব্যবসার ধরন, ক্যাপচা, ট্যাক্স ও পেমেন্ট' : 'Trade template & core config', 'icon' => 'settings', 'tint' => 'indigo', 'url' => url('/business/settings')];
+            $set_items[] = ['label' => $is_bn ? 'ব্যবসার লোকেশন' : 'Business Locations', 'sub' => $is_bn ? 'শাখা ও রিসিপ্ট সেটআপ' : 'Stores & branches', 'icon' => 'settings', 'tint' => 'slate', 'url' => url('/business-location')];
+            $set_items[] = ['label' => $is_bn ? 'বারকোড, প্রিন্টার ও ইনভয়েস' : 'Invoice & Print Settings', 'sub' => $is_bn ? 'ইনভয়েস স্কিম, লেবেল ও প্রিন্টার' : 'Schemes, barcodes, printers', 'icon' => 'settings', 'tint' => 'cyan', 'url' => url('/invoice-schemes')];
+            $set_items[] = ['label' => $is_bn ? 'ট্যাক্স রেট' : 'Tax Rates', 'sub' => $is_bn ? 'VAT ও ট্যাক্স কনফিগারেশন' : 'Manage taxes', 'icon' => 'settings', 'tint' => 'amber', 'url' => url('/tax-rates')];
+        }
+        if ($user->can('user.view') || $user->can('roles.view')) {
+            $set_items[] = ['label' => $is_bn ? 'ব্যবহারকারী ও রোল' : 'Users & Roles', 'sub' => $is_bn ? 'স্টাফ, ক্যাশিয়ার ও পারমিশন' : 'Staff access & roles', 'icon' => 'users', 'tint' => 'green', 'url' => url('/users')];
+        }
+        $set_items[] = ['label' => $is_bn ? 'ক্যাশ রেজিস্টার' : 'Cash Register', 'sub' => $is_bn ? 'রেজিস্টার খুলুন বা সারাংশ দেখুন' : 'Open / inspect register', 'icon' => 'wallet', 'tint' => 'green', 'url' => url('/cash-register/create')];
+        if ($is_admin && $user->can('backup')) {
+            $set_items[] = ['label' => $is_bn ? 'ব্যাকআপ' : 'Backup', 'sub' => $is_bn ? 'ডেটাবেস ব্যাকআপ ও ডাউনলোড' : 'System backups', 'icon' => 'download', 'tint' => 'slate', 'url' => url('/backup')];
+        }
+        $groups[] = ['title' => $is_bn ? 'সেটিংস, টেমপ্লেট ও ব্যবহারকারী' : 'Settings, Templates & Users', 'items' => $set_items];
+
+        $business_type_label = BusinessTypeUtil::types()[BusinessTypeUtil::resolveType($business)][$is_bn ? 'label_bn' : 'label_en'] ?? '';
+
+        return view('mobile.menu', compact('groups', 'business', 'business_type_label', 'is_bn'));
+    }
+
+    /**
+     * All 20 Reports Card Hub (Screen #49 in Mobile UI Design V4).
+     */
+    public function reports()
+    {
+        $user = auth()->user();
+        $is_bn = app()->getLocale() === 'bn';
+
+        $all_reports = [
+            ['title' => $is_bn ? 'লাভ-ক্ষতি রিপোর্ট' : 'Profit / Loss Report', 'sub' => $is_bn ? 'মোট বিক্রয়, COGS, খরচ ও নিট লাভ' : 'Net profit & margin analysis', 'icon' => 'chart', 'tint' => 'green', 'url' => url('/reports/profit-loss'), 'perm' => 'profit_loss_report.view'],
+            ['title' => $is_bn ? 'ক্রয়-বিক্রয় রিপোর্ট' : 'Purchase & Sale', 'sub' => $is_bn ? 'মোট ক্রয় বনাম মোট বিক্রয়' : 'Purchase vs sale summary', 'icon' => 'cart', 'tint' => 'blue', 'url' => url('/reports/purchase-sell'), 'perm' => 'purchase_n_sell_report.view'],
+            ['title' => $is_bn ? 'স্টক রিপোর্ট' : 'Stock Report', 'sub' => $is_bn ? 'পণ্যভিত্তিক স্টক ও স্টক মূল্য' : 'Current inventory & stock value', 'icon' => 'box', 'tint' => 'indigo', 'url' => url('/reports/stock-report'), 'perm' => 'stock_report.view'],
+            ['title' => $is_bn ? 'মেয়াদ শেষের রিপোর্ট (Expiry)' : 'Stock Expiry Report', 'sub' => $is_bn ? 'মেয়াদোত্তীর্ণ ও আসন্ন মেয়াদের পণ্য' : 'Batches expiring soon', 'icon' => 'alert', 'tint' => 'red', 'url' => url('/reports/stock-expiry'), 'perm' => 'stock_report.view'],
+            ['title' => $is_bn ? 'লট / ব্যাচ রিপোর্ট' : 'Lot / Batch Report', 'sub' => $is_bn ? 'ব্যাচভিত্তিক ক্রয় ও বিক্রয় হিসাব' : 'Batch stock & expiry tracking', 'icon' => 'tag', 'tint' => 'amber', 'url' => url('/reports/lot-report'), 'perm' => 'stock_report.view'],
+            ['title' => $is_bn ? 'বাকি বয়স রিপোর্ট (Aging)' : 'Payment Aging Report', 'sub' => $is_bn ? '৩০ / ৬০ / ৯০+ দিনের বকেয়া বিশ্লেষণ' : 'Due aging breakdown', 'icon' => 'wallet', 'tint' => 'red', 'url' => url('/reports/payment-by-age-report'), 'perm' => 'contacts_report.view'],
+            ['title' => $is_bn ? 'ক্রেতা ও সরবরাহকারী রিপোর্ট' : 'Customer & Supplier Report', 'sub' => $is_bn ? 'পার্টিভিত্তিক মোট ক্রয়-বিক্রয় ও বাকি' : 'Due & transaction totals', 'icon' => 'users', 'tint' => 'blue', 'url' => url('/reports/customer-supplier'), 'perm' => 'contacts_report.view'],
+            ['title' => $is_bn ? 'কাস্টমার গ্রুপ রিপোর্ট' : 'Customer Group Report', 'sub' => $is_bn ? 'Dealer / Wholesale / Retail বিক্রয়' : 'Sales by price group', 'icon' => 'users', 'tint' => 'indigo', 'url' => url('/reports/customer-group'), 'perm' => 'contacts_report.view'],
+            ['title' => $is_bn ? 'স্টক সমন্বয় রিপোর্ট' : 'Stock Adjustment Report', 'sub' => $is_bn ? 'ক্ষতি ও গণনা সমন্বয় হিসাব' : 'Stock losses & recoveries', 'icon' => 'wrench', 'tint' => 'amber', 'url' => url('/reports/stock-adjustment-report'), 'perm' => 'stock_report.view'],
+            ['title' => $is_bn ? 'ট্রেন্ডিং পণ্য রিপোর্ট' : 'Trending Products', 'sub' => $is_bn ? 'সবচেয়ে বেশি বিক্রিত পণ্য' : 'Top selling SKUs', 'icon' => 'chart', 'tint' => 'green', 'url' => url('/reports/trending-products'), 'perm' => 'trending_product_report.view'],
+            ['title' => $is_bn ? 'আইটেম রিপোর্ট' : 'Items Report', 'sub' => $is_bn ? 'প্রতিটি পণ্যের ক্রয়-বিক্রয় তালিকা' : 'Item purchase & sale lines', 'icon' => 'box', 'tint' => 'cyan', 'url' => url('/reports/items-report'), 'perm' => 'purchase_n_sell_report.view'],
+            ['title' => $is_bn ? 'পণ্য ক্রয় রিপোর্ট' : 'Product Purchase Report', 'sub' => $is_bn ? 'কোন পণ্য কত কেনা হয়েছে' : 'Product purchase history', 'icon' => 'download', 'tint' => 'blue', 'url' => url('/reports/product-purchase-report'), 'perm' => 'purchase_n_sell_report.view'],
+            ['title' => $is_bn ? 'পণ্য বিক্রয় রিপোর্ট' : 'Product Sell Report', 'sub' => $is_bn ? 'কোন পণ্য কত বিক্রি ও লাভ হয়েছে' : 'Product sales breakdown', 'icon' => 'cart', 'tint' => 'green', 'url' => url('/reports/product-sell-report'), 'perm' => 'purchase_n_sell_report.view'],
+            ['title' => $is_bn ? 'ক্রয় পেমেন্ট রিপোর্ট' : 'Purchase Payment Report', 'sub' => $is_bn ? 'সরবরাহকারীকে পরিশোধের হিসাব' : 'Payments made to suppliers', 'icon' => 'receipt', 'tint' => 'slate', 'url' => url('/reports/purchase-payment-report'), 'perm' => 'purchase_n_sell_report.view'],
+            ['title' => $is_bn ? 'বিক্রয় পেমেন্ট রিপোর্ট' : 'Sell Payment Report', 'sub' => $is_bn ? 'নগদ, বিকাশ ও ব্যাংক আদায়' : 'Customer collections', 'icon' => 'wallet', 'tint' => 'green', 'url' => url('/reports/sell-payment-report'), 'perm' => 'purchase_n_sell_report.view'],
+            ['title' => $is_bn ? 'খরচ রিপোর্ট' : 'Expense Report', 'sub' => $is_bn ? 'খাতভিত্তিক মাসিক খরচ' : 'Expenses by category', 'icon' => 'receipt', 'tint' => 'red', 'url' => url('/reports/expense-report'), 'perm' => 'expense_report.view'],
+            ['title' => $is_bn ? 'ট্যাক্স রিপোর্ট' : 'Tax Report', 'sub' => $is_bn ? 'ইনপুট ও আউটপুট VAT/Tax' : 'Tax collected & paid', 'icon' => 'file', 'tint' => 'amber', 'url' => url('/reports/tax-report'), 'perm' => 'tax_report.view'],
+            ['title' => $is_bn ? 'রেজিস্টার রিপোর্ট' : 'Register Report', 'sub' => $is_bn ? 'ক্যাশিয়ার ও শিফটভিত্তিক হিসাব' : 'Cash register shifts', 'icon' => 'wallet', 'tint' => 'blue', 'url' => url('/reports/register-report'), 'perm' => 'register_report.view'],
+            ['title' => $is_bn ? 'বিক্রয় প্রতিনিধি রিপোর্ট' : 'Sales Representative', 'sub' => $is_bn ? 'কর্মীভিত্তিক বিক্রয় ও কমিশন' : 'Staff sales & commission', 'icon' => 'users', 'tint' => 'indigo', 'url' => url('/reports/sales-representative-report'), 'perm' => 'sales_representative.view'],
+            ['title' => $is_bn ? 'পেমেন্ট অ্যাকাউন্ট রিপোর্ট' : 'Payment Account Report', 'sub' => $is_bn ? 'অ্যাকাউন্টে যুক্ত ও অযুক্ত পেমেন্ট' : 'Account payment reconciliation', 'icon' => 'wallet', 'tint' => 'cyan', 'url' => url('/account/payment-account-report'), 'perm' => 'account.access'],
+        ];
+
+        $reports = array_values(array_filter($all_reports, function ($r) use ($user) {
+            return empty($r['perm']) || $user->can($r['perm']);
+        }));
+
+        return view('mobile.reports', compact('reports', 'is_bn'));
+    }
+
+    /**
+     * Save configurable Home service tiles & Business Type template.
+     */
+    public function saveHomeTiles(Request $request)
+    {
+        $business_id = $request->session()->get('user.business_id');
+        $user = auth()->user();
+
+        if (! $this->businessUtil->is_admin($user, $business_id) && ! $user->can('business_settings.access')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $business = Business::findOrFail($business_id);
+        $catalog = BusinessTypeUtil::tileCatalog((int) $business_id);
+
+        if ($request->filled('business_type') && array_key_exists($request->input('business_type'), BusinessTypeUtil::types())) {
+            $business->business_type = $request->input('business_type');
+        }
+
+        $tiles_input = $request->input('tiles');
+        if ($request->boolean('reset_default')) {
+            $business->mobile_home_tiles = BusinessTypeUtil::defaultTileKeysForType(BusinessTypeUtil::resolveType($business));
+        } elseif (is_array($tiles_input)) {
+            $valid = [];
+            foreach ($tiles_input as $key) {
+                if (isset($catalog[$key]) && ! in_array($key, $valid)) {
+                    $valid[] = $key;
+                }
+            }
+            $business->mobile_home_tiles = array_slice($valid, 0, 12);
+        }
+
+        $business->save();
+        $request->session()->put('business', $business);
+
+        return response()->json([
+            'success' => true,
+            'msg' => app()->getLocale() === 'bn' ? 'হোম টাইলস সংরক্ষণ করা হয়েছে।' : 'Home tiles updated.',
+            'business_type' => BusinessTypeUtil::resolveType($business),
+            'tiles' => BusinessTypeUtil::resolveHomeTiles($business),
+        ]);
+    }
+}

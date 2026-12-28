@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Business;
 use App\BusinessLocation;
+use App\CashRegister;
 use App\Charts\CommonChart;
 use App\Currency;
 use App\Media;
 use App\Transaction;
 use App\User;
+use App\Utils\BusinessTypeUtil;
 use App\Utils\BusinessUtil;
 use App\Utils\ModuleUtil;
 use App\Utils\RestaurantUtil;
@@ -99,9 +102,10 @@ class HomeController extends Controller
         $business_id = request()->session()->get('user.business_id');
 
         $is_admin = $this->businessUtil->is_admin(auth()->user());
+        $mobile_home_data = $this->buildMobileHomeData($business_id, $user);
 
         if (! auth()->user()->can('dashboard.data')) {
-            return view('home.index');
+            return view('home.index', compact('mobile_home_data'));
         }
 
         $fy = $this->businessUtil->getCurrentFinancialYear($business_id);
@@ -237,7 +241,7 @@ class HomeController extends Controller
         $common_settings = ! empty(session('business.common_settings')) ? session('business.common_settings') : [];
 
 
-        return view('home.index', compact('sells_chart_1', 'sells_chart_2', 'widgets', 'all_locations', 'common_settings', 'is_admin'));
+        return view('home.index', compact('sells_chart_1', 'sells_chart_2', 'widgets', 'all_locations', 'common_settings', 'is_admin', 'mobile_home_data'));
     }
 
     /**
@@ -706,5 +710,123 @@ class HomeController extends Controller
         $response = $this->moduleUtil->getLocationFromCoordinates($latlng_array[0], $latlng_array[1]);
 
         return ['address' => $response];
+    }
+
+    /**
+     * Build Hybrid Modern Mobile Home payload (Owner & Cashier roles, dynamic trade tiles).
+     */
+    private function buildMobileHomeData(int $business_id, $user): array
+    {
+        $business = Business::find($business_id);
+        $is_bn = app()->getLocale() === 'bn';
+        $business_type = BusinessTypeUtil::resolveType($business);
+        $tiles = BusinessTypeUtil::resolveHomeTiles($business);
+        $available_tiles = BusinessTypeUtil::tileCatalog($business_id);
+        $selected_tile_keys = array_map(fn ($t) => $t['id'], $tiles);
+
+        $first_loc = BusinessLocation::where('business_id', $business_id)
+            ->orderBy('id')
+            ->first(['location_id', 'name', 'landmark', 'city']);
+        $loc_parts = array_filter([
+            $first_loc->location_id ?? '',
+            $first_loc->landmark ?? ($first_loc->city ?? ($first_loc->name ?? '')),
+        ]);
+        $location_label = implode(' · ', $loc_parts);
+
+        $today = \Carbon::today()->format('Y-m-d');
+        $tomorrow = \Carbon::tomorrow()->format('Y-m-d');
+
+        $can_dashboard = $user->can('dashboard.data');
+        $can_edit_tiles = $this->businessUtil->is_admin($user, $business_id) || $user->can('business_settings.access');
+
+        $today_sales = 0.0;
+        $total_due = 0.0;
+        $today_collected = 0.0;
+        $low_stock_count = 0;
+        $low_stock_items = collect();
+
+        if ($can_dashboard) {
+            $today_sell_totals = $this->transactionUtil->getSellTotals($business_id, $today, $tomorrow);
+            $today_sales = (float) ($today_sell_totals['total_sell_inc_tax'] ?? 0);
+
+            $all_sell_totals = $this->transactionUtil->getSellTotals($business_id, null, null);
+            $total_due = (float) ($all_sell_totals['invoice_due'] ?? 0);
+
+            $today_collected = (float) DB::table('transaction_payments as tp')
+                ->join('transactions as t', 'tp.transaction_id', '=', 't.id')
+                ->where('t.business_id', $business_id)
+                ->where('t.type', 'sell')
+                ->where('tp.is_return', 0)
+                ->whereDate('tp.paid_on', $today)
+                ->sum('tp.amount');
+
+            $low_stock_base = DB::table('variation_location_details as vld')
+                ->join('products as p', 'vld.product_id', '=', 'p.id')
+                ->leftJoin('units as u', 'p.unit_id', '=', 'u.id')
+                ->where('p.business_id', $business_id)
+                ->where('p.enable_stock', 1)
+                ->where('p.is_inactive', 0)
+                ->whereRaw('vld.qty_available <= COALESCE(p.alert_quantity, 0)');
+
+            $low_stock_count = (int) (clone $low_stock_base)->count();
+            $low_stock_items = (clone $low_stock_base)
+                ->select('p.id', 'p.name', 'p.sku', 'vld.qty_available', 'u.short_name as unit_name')
+                ->orderBy('vld.qty_available', 'asc')
+                ->limit(5)
+                ->get();
+        }
+
+        // Cashier stats
+        $cashier_today_sales = (float) Transaction::where('business_id', $business_id)
+            ->where('type', 'sell')
+            ->where('status', 'final')
+            ->where('created_by', $user->id)
+            ->whereDate('transaction_date', $today)
+            ->sum('final_total');
+        $cashier_bill_count = (int) Transaction::where('business_id', $business_id)
+            ->where('type', 'sell')
+            ->where('status', 'final')
+            ->where('created_by', $user->id)
+            ->whereDate('transaction_date', $today)
+            ->count();
+
+        $open_register = CashRegister::where('user_id', $user->id)
+            ->where('business_id', $business_id)
+            ->where('status', 'open')
+            ->first();
+
+        $recent_sales_query = Transaction::where('transactions.business_id', $business_id)
+            ->where('transactions.type', 'sell')
+            ->where('transactions.status', 'final')
+            ->leftJoin('contacts as c', 'transactions.contact_id', '=', 'c.id')
+            ->select('transactions.id', 'transactions.invoice_no', 'transactions.final_total', 'transactions.transaction_date', 'c.name as customer_name')
+            ->orderBy('transactions.transaction_date', 'desc')
+            ->limit(5);
+        if (! $can_dashboard) {
+            $recent_sales_query->where('transactions.created_by', $user->id);
+        }
+        $recent_sales = $recent_sales_query->get();
+
+        return [
+            'business_name' => $business->name ?? config('app.name', 'Dealer OS'),
+            'location_label' => $location_label,
+            'business_type' => $business_type,
+            'business_types' => BusinessTypeUtil::types(),
+            'tiles' => $tiles,
+            'available_tiles' => $available_tiles,
+            'selected_tile_keys' => $selected_tile_keys,
+            'can_dashboard' => $can_dashboard,
+            'can_edit_tiles' => $can_edit_tiles,
+            'today_sales' => $today_sales,
+            'total_due' => $total_due,
+            'today_collected' => $today_collected,
+            'low_stock_count' => $low_stock_count,
+            'low_stock_items' => $low_stock_items,
+            'cashier_today_sales' => $cashier_today_sales,
+            'cashier_bill_count' => $cashier_bill_count,
+            'register_open' => ! empty($open_register),
+            'recent_sales' => $recent_sales,
+            'is_bn' => $is_bn,
+        ];
     }
 }
