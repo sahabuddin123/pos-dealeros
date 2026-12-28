@@ -15,6 +15,142 @@ function pos_sync_empty_state() {
     $('#pos_table').toggleClass('pos-has-rows', hasRows);
     $('#add_pos_sell_form, #edit_pos_sell_form').toggleClass('pos-has-rows', hasRows);
 }
+
+function pos_has_positive_qty_rows() {
+    var hasPositive = false;
+    $('table#pos_table tbody').find('tr.product_row').each(function() {
+        var qty = __read_number($(this).find('input.pos_quantity'));
+        if (!isNaN(qty) && qty > 0) {
+            hasPositive = true;
+            return false;
+        }
+    });
+    return hasPositive;
+}
+
+function pos_serialize_positive_qty_form(form_obj) {
+    var temp_disabled = [];
+    $(form_obj).find('table#pos_table tbody tr.product_row').each(function() {
+        var qty = __read_number($(this).find('input.pos_quantity'));
+        if (isNaN(qty) || qty <= 0) {
+            $(this).find(':input:not(:disabled)').each(function() {
+                $(this).prop('disabled', true);
+                temp_disabled.push(this);
+            });
+        }
+    });
+    try {
+        return $(form_obj).serialize();
+    } finally {
+        for (var i = 0; i < temp_disabled.length; i++) {
+            $(temp_disabled[i]).prop('disabled', false);
+        }
+    }
+}
+
+function pos_load_brand_products_to_cart(brand_id) {
+    if (!brand_id) {
+        return;
+    }
+
+    var location_id = $('input#location_id').val();
+    if (!location_id) {
+        toastr.warning(LANG.select_location);
+        return;
+    }
+
+    // Remove untouched 0-qty rows from earlier selections while keeping any >0 qty rows
+    $('#pos_table tbody tr.product_row').each(function() {
+        var qty = __read_number($(this).find('input.pos_quantity'));
+        if (isNaN(qty) || qty <= 0) {
+            $(this).remove();
+        }
+    });
+
+    var existing_variation_ids = [];
+    $('#pos_table tbody tr.product_row').each(function() {
+        var vid = $(this).find('.row_variation_id').val();
+        if (vid) {
+            existing_variation_ids.push(vid);
+        }
+    });
+
+    var product_row = parseInt($('input#product_row_count').val(), 10) || 0;
+    var customer_id = $('select#customer_id').val();
+    var price_group = '';
+    if ($('#price_group').length > 0 && $('#price_group').val() !== '') {
+        price_group = parseInt($('#price_group').val(), 10);
+    }
+    if ($('#default_price_group').length > 0 && price_group === '') {
+        price_group = $('#default_price_group').val();
+    }
+    if ($('#types_of_service_price_group').length > 0 && $('#types_of_service_price_group').val()) {
+        price_group = $('#types_of_service_price_group').val();
+    }
+
+    var is_direct_sell = $('input[name="is_direct_sale"]').length > 0 && $('input[name="is_direct_sale"]').val() == 1;
+    var disable_qty_alert = $('#disable_qty_alert').length > 0;
+    var is_sales_order = $('#sale_type').length && $('#sale_type').val() == 'sales_order';
+    var is_draft = $('#status').length && ($('#status').val() == 'quotation' || $('#status').val() == 'draft');
+    var is_serial_no = $('input[name="is_serial_no"]').length > 0 && $('input[name="is_serial_no"]').val() == 1;
+
+    var selector = $('#pos_brand_cart_selector');
+    selector.prop('disabled', true);
+
+    $.ajax({
+        method: 'GET',
+        url: '/sells/pos/get-brand-products-rows',
+        data: {
+            brand_id: brand_id,
+            location_id: location_id,
+            product_row: product_row,
+            customer_id: customer_id,
+            price_group: price_group,
+            is_direct_sell: is_direct_sell,
+            disable_qty_alert: disable_qty_alert,
+            is_sales_order: is_sales_order,
+            is_draft: is_draft,
+            is_serial_no: is_serial_no,
+            existing_variation_ids: existing_variation_ids
+        },
+        dataType: 'json',
+        success: function(result) {
+            if (result && result.success) {
+                if (result.count > 0 && result.html_content) {
+                    var tbody = $('table#pos_table tbody');
+                    var $inserted = $(result.html_content);
+                    tbody.append($inserted);
+                    $('input#product_row_count').val(result.next_row_count);
+                    $inserted.filter('tr.product_row').each(function() {
+                        var $row = $(this);
+                        pos_each_row($row);
+                        if (__getUnitMultiplier($row) > 1) {
+                            $row.find('select.sub_unit').trigger('change');
+                        }
+                        round_row_to_iraqi_dinnar($row);
+                        __currency_convert_recursively($row);
+                    });
+                    pos_sync_empty_state();
+                    pos_total_row();
+                    pos_play_success_sound();
+                    toastr.success(__translate('brand_products_loaded', { count: result.count }));
+                } else {
+                    pos_sync_empty_state();
+                    pos_total_row();
+                    toastr.info(LANG.no_brand_products_found);
+                }
+            } else {
+                toastr.error((result && result.msg) ? result.msg : LANG.some_error_in_input_field);
+            }
+        },
+        error: function() {
+            toastr.error(LANG.some_error_in_input_field);
+        },
+        complete: function() {
+            selector.prop('disabled', false);
+        }
+    });
+}
 $(document).ready(function() {
     pos_sync_empty_state();
     customer_set = false;
@@ -399,6 +535,13 @@ $(document).ready(function() {
         };
     }
 
+    $(document).on('change', '#pos_brand_cart_selector', function() {
+        var brand_id = $(this).val();
+        if (brand_id) {
+            pos_load_brand_products_to_cart(brand_id);
+        }
+    });
+
     //Update line total and check for quantity not greater than max quantity
     $('table#pos_table tbody').on('change', 'input.pos_quantity', function() {
         pos_play_success_sound();
@@ -414,6 +557,7 @@ $(document).ready(function() {
         
 
         var tr = $(this).parents('tr');
+        tr.toggleClass('pos-row-zero-qty', isNaN(entered_qty) || entered_qty <= 0);
 
         var unit_price_inc_tax = __read_number(tr.find('input.pos_unit_price_inc_tax'));
         var line_total = entered_qty * unit_price_inc_tax;
@@ -620,8 +764,8 @@ $(document).ready(function() {
 
     //Save invoice as draft
     $('button#pos-draft').click(function() {
-        //Check if product is present or not.
-        if ($('table#pos_table tbody').find('.product_row').length <= 0) {
+        //Check if product with qty > 0 is present or not.
+        if (!pos_has_positive_qty_rows()) {
             toastr.warning(LANG.no_products_added);
             return false;
         }
@@ -631,7 +775,7 @@ $(document).ready(function() {
             return;
         }
 
-        var data = pos_form_obj.serialize();
+        var data = pos_serialize_positive_qty_form(pos_form_obj);
         data = data + '&status=draft';
         var url = pos_form_obj.attr('action');
 
@@ -655,8 +799,8 @@ $(document).ready(function() {
 
     //Save invoice as Quotation
     $('button#pos-quotation').click(function() {
-        //Check if product is present or not.
-        if ($('table#pos_table tbody').find('.product_row').length <= 0) {
+        //Check if product with qty > 0 is present or not.
+        if (!pos_has_positive_qty_rows()) {
             toastr.warning(LANG.no_products_added);
             return false;
         }
@@ -666,7 +810,7 @@ $(document).ready(function() {
             return;
         }
 
-        var data = pos_form_obj.serialize();
+        var data = pos_serialize_positive_qty_form(pos_form_obj);
         data = data + '&status=quotation';
         var url = pos_form_obj.attr('action');
 
@@ -695,8 +839,8 @@ $(document).ready(function() {
 
     //Finalize invoice, open payment modal
     $(document).on('click', 'button.pos-finalize', function() {
-        //Check if product is present or not.
-        if ($('table#pos_table tbody').find('.product_row').length <= 0) {
+        //Check if product with qty > 0 is present or not.
+        if (!pos_has_positive_qty_rows()) {
             toastr.warning(LANG.no_products_added);
             return false;
         }
@@ -727,8 +871,8 @@ $(document).ready(function() {
     //Finalize without showing payment options
     $('button.pos-express-finalize').click(function() {
 
-        //Check if product is present or not.
-        if ($('table#pos_table tbody').find('.product_row').length <= 0) {
+        //Check if product with qty > 0 is present or not.
+        if (!pos_has_positive_qty_rows()) {
             toastr.warning(LANG.no_products_added);
             return false;
         }
@@ -922,10 +1066,15 @@ $(document).ready(function() {
                 return false;
             }
 
+            if (!pos_has_positive_qty_rows()) {
+                toastr.warning(LANG.no_products_added);
+                return false;
+            }
+
             if (cnf) {
                 disable_pos_form_actions();
 
-                var data = $(form).serialize();
+                var data = pos_serialize_positive_qty_form(form);
                 data = data + '&status=final';
                 var url = $(form).attr('action');
                 $.ajax({
@@ -1715,7 +1864,7 @@ $(document).ready(function() {
     //Confirmation before page load.
     window.onbeforeunload = function() {
         if($('form#edit_pos_sell_form').length == 0){
-            if($('table#pos_table tbody').find('.product_row').length > 0) {
+            if(pos_has_positive_qty_rows()) {
                 return LANG.sure;
             } else {
                 return null;
@@ -2434,7 +2583,7 @@ function isValidPosForm() {
         $(error).insertAfter($('select#customer_id').parent('div'));
     }
 
-    if ($('tr.product_row').length == 0) {
+    if (!pos_has_positive_qty_rows()) {
         flag = false;
         error = '<span class="error">' + LANG.no_products + '</span>';
         $(error).insertAfter($('input#search_product').parent('div'));
@@ -2470,6 +2619,10 @@ function reset_pos_form(){
 	set_location();
 
 	$('tr.product_row').remove();
+	pos_sync_empty_state();
+	if ($('#pos_brand_cart_selector').length > 0) {
+		$('#pos_brand_cart_selector').val('').trigger('change.select2');
+	}
 	$('span.total_quantity, span.price_total, span#total_discount, span#order_tax, span#total_payable, span#shipping_charges_amount, span#loyalty_amount_display').text(0);
 	$('span.total_payable_span', 'span.total_paying', 'span.balance_due').text(0);
 

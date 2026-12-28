@@ -334,6 +334,23 @@ class SellPosController extends Controller
         try {
             $input = $request->except('_token');
 
+            // Drop zero-quantity rows (e.g. untouched brand bulk-loaded items) before invoicing
+            $had_products_input = !empty($input['products']) && is_array($input['products']);
+            if ($had_products_input) {
+                $input['products'] = array_values(array_filter($input['products'], function ($product) {
+                    return isset($product['quantity']) && $this->productUtil->num_uf($product['quantity']) > 0;
+                }));
+            }
+
+            if ($had_products_input && empty($input['products'])) {
+                $output = ['success' => 0, 'msg' => __('lang_v1.no_products_added')];
+                if (!$is_direct_sale) {
+                    return $output;
+                }
+
+                return redirect()->back()->with('status', $output);
+            }
+
             $input['is_quotation'] = 0;
             //status is send as quotation from Add sales screen.
             if ($input['status'] == 'quotation') {
@@ -1142,6 +1159,13 @@ class SellPosController extends Controller
         try {
             $input = $request->except('_token');
 
+            // Drop zero-quantity rows (e.g. untouched brand bulk-loaded items) before updating invoice
+            if (!empty($input['products']) && is_array($input['products'])) {
+                $input['products'] = array_values(array_filter($input['products'], function ($product) {
+                    return isset($product['quantity']) && $this->productUtil->num_uf($product['quantity']) > 0;
+                }));
+            }
+
             //status is send as quotation from edit sales screen.
             $input['is_quotation'] = 0;
             if ($input['status'] == 'quotation') {
@@ -1659,6 +1683,96 @@ class SellPosController extends Controller
     {
         // Delegate to ProductUtil - all business logic is there
         return $this->productUtil->getPosProductRow($variation_id, $location_id);
+    }
+
+    /**
+     * Returns HTML rows for all active sellable variations of a brand at the location with qty 0.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function getBrandProductsRows(Request $request)
+    {
+        $business_id = $request->session()->get('user.business_id');
+
+        if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.create') || auth()->user()->can('sell.update') || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') && auth()->user()->can('repair.create')))) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        try {
+            $brand_id = (int) $request->input('brand_id');
+            $location_id = (int) $request->input('location_id');
+            $row_count = max(0, (int) $request->input('product_row', 0));
+
+            if ($brand_id <= 0 || $location_id <= 0) {
+                return ['success' => false, 'msg' => __('messages.something_went_wrong')];
+            }
+
+            BusinessLocation::where('business_id', $business_id)->findOrFail($location_id);
+            Brands::where('business_id', $business_id)->findOrFail($brand_id);
+
+            $existing_ids = array_values(array_filter(array_map('intval', (array) $request->input('existing_variation_ids', []))));
+            $is_direct_sell = $request->input('is_direct_sell') === 'true';
+            $is_serial_no = $request->input('is_serial_no') === 'true';
+
+            $variations = Variation::join('products as p', 'variations.product_id', '=', 'p.id')
+                ->join('product_locations as pl', function ($join) use ($location_id) {
+                    $join->on('pl.product_id', '=', 'p.id')
+                        ->where('pl.location_id', '=', $location_id);
+                })
+                ->leftJoin('variation_location_details as vld', function ($join) use ($location_id) {
+                    $join->on('vld.variation_id', '=', 'variations.id')
+                        ->where('vld.location_id', '=', $location_id);
+                })
+                ->where('p.business_id', $business_id)
+                ->where('p.brand_id', $brand_id)
+                ->where('p.type', '!=', 'modifier')
+                ->where('p.is_inactive', 0)
+                ->where('p.not_for_selling', 0)
+                ->when(!empty($existing_ids), function ($q) use ($existing_ids) {
+                    $q->whereNotIn('variations.id', $existing_ids);
+                })
+                ->select('variations.id', DB::raw('COALESCE(vld.qty_available, 0) as qty_available'))
+                ->orderBy('p.name', 'asc')
+                ->orderBy('variations.id', 'asc')
+                ->get();
+
+            $html_content = '';
+            $added_count = 0;
+
+            foreach ($variations as $variation) {
+                $row_count++;
+                $row_result = $this->productUtil->getSellLineRow(
+                    $variation->id,
+                    $location_id,
+                    0,
+                    $row_count,
+                    $is_direct_sell,
+                    $is_serial_no,
+                    null,
+                    [
+                        'is_brand_bulk_row' => true,
+                        'location_qty_available' => (float) $variation->qty_available,
+                    ]
+                );
+
+                if (!empty($row_result['success']) && !empty($row_result['html_content'])) {
+                    $html_content .= $row_result['html_content'];
+                    $added_count++;
+                }
+            }
+
+            return [
+                'success' => true,
+                'html_content' => $html_content,
+                'count' => $added_count,
+                'next_row_count' => $row_count,
+            ];
+        } catch (\Exception $e) {
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            return ['success' => false, 'msg' => __('messages.something_went_wrong')];
+        }
     }
 
     /**

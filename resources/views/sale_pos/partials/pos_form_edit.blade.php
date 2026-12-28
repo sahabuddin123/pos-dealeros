@@ -111,6 +111,26 @@
 		</div>
 	@endif
 
+	@if(!empty($brands) && count($brands) > 1)
+		<div class="col-md-4 col-sm-6">
+			<div class="form-group">
+				<div class="input-group">
+					<span class="input-group-addon">
+						<i class="fa fa-tags"></i>
+					</span>
+					<select id="pos_brand_cart_selector" class="form-control select2" style="width: 100%;" data-placeholder="@lang('lang_v1.select_brand_to_load')">
+						<option value="">@lang('lang_v1.select_brand_to_load')</option>
+						@foreach($brands as $brand_id => $brand_name)
+							@if((string) $brand_id !== 'all' && $brand_id !== '')
+								<option value="{{ $brand_id }}">{{ $brand_name }}</option>
+							@endif
+						@endforeach
+					</select>
+				</div>
+			</div>
+		</div>
+	@endif
+
 	@if(in_array('types_of_service', $enabled_modules) && !empty($transaction->types_of_service))
 		<div class="col-md-4 col-sm-6">
 			<div class="form-group">

@@ -13,7 +13,7 @@
 	@endif
 @endforeach
 
-<tr class="product_row" data-row_index="{{$row_count}}" @if(!empty($so_line)) data-so_id="{{$so_line->transaction_id}}" @endif>
+<tr class="product_row @if((float) ($product->quantity_ordered ?? 1) <= 0) pos-row-zero-qty @endif" data-row_index="{{$row_count}}" data-brand_bulk="{{ !empty($is_brand_bulk_row) ? 1 : 0 }}" @if(!empty($so_line)) data-so_id="{{$so_line->transaction_id}}" @endif>
 	@if(!empty($is_serial_no))
 		<td class="serial_no" ></td>
 	@endif
@@ -212,7 +212,7 @@
 		<input type="hidden" value="{{$product->enable_stock}}" 
 			name="products[{{$row_count}}][enable_stock]">
 		
-		@if(empty($product->quantity_ordered))
+		@if(!isset($product->quantity_ordered) || $product->quantity_ordered === null || $product->quantity_ordered === '')
 			@php
 				$product->quantity_ordered = 1;
 			@endphp
@@ -243,9 +243,9 @@
         @endforeach
 		<div class="input-group input-number">
 			<span class="input-group-btn !tw-hidden md:!tw-table-cell"><button type="button" class="btn quantity-down !tw-text-red-600 active:tw-scale-95 tw-transition-transform !tw-border-slate-300 !tw-px-3 tw-inline-flex tw-items-center tw-justify-center tw-leading-none"><i class="fa fa-minus"></i></button></span>
-			<input type="text" data-min="1"
+			<input type="text" data-min="{{ !empty($is_brand_bulk_row) ? 0 : 1 }}"
 				class="form-control pos_quantity input_number mousetrap input_quantity tw-text-center tw-font-bold !tw-w-full md:!tw-w-auto"
-				value="{{@format_quantity($product->quantity_ordered)}}" name="products[{{$row_count}}][quantity]" data-allow-overselling="@if(empty($pos_settings['allow_overselling'])){{'false'}}@else{{'true'}}@endif"
+				value="{{ (float) $product->quantity_ordered == 0 ? 0 : @format_quantity($product->quantity_ordered) }}" name="products[{{$row_count}}][quantity]" data-allow-overselling="@if(empty($pos_settings['allow_overselling'])){{'false'}}@else{{'true'}}@endif"
 				@if($allow_decimal)
 					data-decimal=1
 				@else

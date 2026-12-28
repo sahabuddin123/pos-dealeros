@@ -36,6 +36,8 @@ LANG = {
     'confirm_delete_barcode': 'This barcode setting will be deleted.',
     'add_name_as_new_product': 'Add ":term" as new product',
     'no_products_found': 'No matching product found!',
+    'no_brand_products_found': 'No sellable products found for this brand at this location.',
+    'brand_products_loaded': ':count product(s) loaded with 0 quantity.',
     'cancel': 'Cancel',
     'ok': 'OK',
     'view_stock_details': 'View stock for each variation',

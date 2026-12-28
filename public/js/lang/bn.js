@@ -36,6 +36,8 @@ LANG = {
     'confirm_delete_barcode': 'এই বারকোড সেটিংসটি মুছে ফেলা হবে।',
     'add_name_as_new_product': '":term" কে নতুন পণ্য হিসেবে যোগ করুন',
     'no_products_found': 'কোনো মিল থাকা পণ্য পাওয়া যায়নি!',
+    'no_brand_products_found': 'এই লোকেশনে এই ব্র্যান্ডের বিক্রয়যোগ্য কোনো পণ্য পাওয়া যায়নি।',
+    'brand_products_loaded': ':count টি পণ্য ০ পরিমাণে কার্টে যোগ করা হয়েছে।',
     'cancel': 'বাতিল',
     'ok': 'ঠিক আছে',
     'view_stock_details': 'প্রতিটি ভেরিয়েশনের স্টক দেখুন',

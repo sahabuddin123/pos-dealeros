@@ -1674,4 +1674,5 @@ return [
     'cart_is_empty' => 'Your cart is empty',
     'cart_is_empty_hint' => 'Scan a barcode, tap a product tile, or type to search.',
     'turnstile_failed' => 'Security verification (CAPTCHA) failed. Please try again.',
+    'select_brand_to_load' => 'Select brand to load products',
 ];

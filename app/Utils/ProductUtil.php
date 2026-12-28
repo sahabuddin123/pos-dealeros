@@ -2507,7 +2507,7 @@ class ProductUtil extends Util
      * @param object|null $so_line
      * @return array
      */
-    public function getSellLineRow($variation_id, $location_id, $quantity, $row_count, $is_direct_sell, $is_serial_no, $so_line = null)
+    public function getSellLineRow($variation_id, $location_id, $quantity, $row_count, $is_direct_sell, $is_serial_no, $so_line = null, $options = [])
     {
         $business_id = request()->session()->get('user.business_id');
         $business_util = new BusinessUtil();
@@ -2519,12 +2519,13 @@ class ProductUtil extends Util
 
         $pos_settings = empty($business_details->pos_settings) ? $business_util->defaultPosSettings() : json_decode($business_details->pos_settings, true);
 
+        $is_brand_bulk_row = !empty($options['is_brand_bulk_row']);
         $check_qty = !empty($pos_settings['allow_overselling']) ? false : true;
 
         $is_sales_order = request()->has('is_sales_order') && request()->input('is_sales_order') == 'true' ? true : false;
         $is_draft = request()->has('is_draft') && request()->input('is_draft') == 'true' ? true : false;
 
-        if ($is_sales_order || !empty($so_line) || $is_draft) {
+        if ($is_sales_order || !empty($so_line) || $is_draft || $is_brand_bulk_row) {
             $check_qty = false;
         }
 
@@ -2534,7 +2535,14 @@ class ProductUtil extends Util
 
         $product = $this->getDetailsFromVariation($variation_id, $business_id, $location_id, $check_qty);
 
-        if (!isset($product->quantity_ordered)) {
+        if ($is_brand_bulk_row) {
+            if (array_key_exists('location_qty_available', $options)) {
+                $product->qty_available = (float) $options['location_qty_available'];
+            } else {
+                $product->qty_available = (float) ($product->qty_available ?? 0);
+            }
+            $product->quantity_ordered = 0;
+        } elseif (!isset($product->quantity_ordered)) {
             $product->quantity_ordered = $quantity;
         }
 
@@ -2613,7 +2621,7 @@ class ProductUtil extends Util
             }
 
             $output['html_content'] = view('sale_pos.product_row')
-                ->with(compact('product', 'row_count', 'tax_dropdown', 'enabled_modules', 'pos_settings', 'sub_units', 'discount', 'waiters', 'edit_discount', 'edit_price', 'purchase_line_id', 'warranties', 'quantity', 'is_direct_sell', 'so_line', 'is_sales_order', 'last_sell_line', 'is_serial_no', 'waiters_enabled'))
+                ->with(compact('product', 'row_count', 'tax_dropdown', 'enabled_modules', 'pos_settings', 'sub_units', 'discount', 'waiters', 'edit_discount', 'edit_price', 'purchase_line_id', 'warranties', 'quantity', 'is_direct_sell', 'so_line', 'is_sales_order', 'last_sell_line', 'is_serial_no', 'waiters_enabled', 'is_brand_bulk_row'))
                 ->render();
         }
 
